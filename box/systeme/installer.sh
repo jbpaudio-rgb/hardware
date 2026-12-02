@@ -24,7 +24,10 @@ cmake --build "$B" -j2 2>&1 | grep -E "error|Built target" || true   # -j2: fits
 
 echo "== 4/5 ecran et droits"
 CFG=/boot/firmware/config.txt
-for L in "dtoverlay=vc4-kms-v3d" "dtoverlay=vc4-kms-dsi-ili9881-5inch" "disable_splash=1"; do
+# the HAT: DAC/ADC (HiFiBerry DAC+ADC Pro circuit), I2C for the headphone amp, UART2 (GPIO4/5) for MIDI.
+# Harmless without the HAT: the sound card simply does not appear.
+for L in "dtoverlay=vc4-kms-v3d" "dtoverlay=vc4-kms-dsi-ili9881-5inch" "disable_splash=1" \
+         "dtparam=i2c_arm=on" "dtoverlay=hifiberry-dacplusadcpro" "dtoverlay=uart2-pi5"; do
     grep -q "^$L" "$CFG" || echo "$L" | sudo tee -a "$CFG" >/dev/null
 done
 # a quiet start: no Linux text on the screen, no blinking cursor, no login prompt on it (SSH still works); the screen
@@ -42,7 +45,7 @@ for S in NetworkManager-wait-online.service systemd-networkd-wait-online.service
          apt-daily.timer apt-daily-upgrade.timer man-db.timer e2scrub_reap.service rpi-eeprom-update.service; do
     sudo systemctl disable -q "$S" 2>/dev/null || true
 done
-sudo usermod -aG video,input,audio,render "$U"
+sudo usermod -aG video,input,audio,render,i2c,dialout "$U"
 # no sound card of its own yet (the HAT not mounted): the sound goes to the HDMI screen that is plugged in, through
 # ALSA's hdmi plugin (the Pi's HDMI only takes IEC958 frames). With the HAT, its card is used and this file is removed.
 if ! grep -qi "hifiberry\|pcm5\|pcm1863" /proc/asound/cards 2>/dev/null; then
