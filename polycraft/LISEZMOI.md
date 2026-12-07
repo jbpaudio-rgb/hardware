@@ -7,7 +7,8 @@ Synthé polyphonique hybride à 6 voix, avec un clavier 37 touches à vélocité
 | `cartes/voix/` | Carte voix (2 voix par carte, 3 cartes au total) | v1 routée, à vérifier avant commande |
 | `simulation/` | Simulation ngspice d'une voix (filtre et résonance) | fait |
 | `cartes/principale/` | Teensy 4.1, DAC audio et CV, mixage stéréo SPREAD, MIDI, sorties, alimentation | v1 routée, à vérifier avant commande |
-| `cartes/facade/` | Façade gauche et droite (RP2040, knobs, inverseurs) | à faire |
+| `cartes/facade-gauche/` | LFO, VCO, MIX, RP2040 qui lit toute la façade, molettes | v1 routée, à vérifier avant commande |
+| `cartes/facade-droite/` | VCF, ENV, MASTER, 6 LED de voix (lue par la carte gauche) | v1 routée, à vérifier avant commande |
 | `cartes/clavier/` | Lecture du clavier 37 touches (RP2040) | à faire |
 
 Choix principaux :
