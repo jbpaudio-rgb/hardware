@@ -9,7 +9,7 @@ Synthé polyphonique hybride à 6 voix, avec un clavier 37 touches à vélocité
 | `cartes/principale/` | Teensy 4.1, DAC audio et CV, mixage stéréo SPREAD, MIDI, sorties, alimentation | v1 routée, à vérifier avant commande |
 | `cartes/facade-gauche/` | LFO, VCO, MIX, RP2040 qui lit toute la façade, molettes | v1 routée, à vérifier avant commande |
 | `cartes/facade-droite/` | VCF, ENV, MASTER, 6 LED de voix (lue par la carte gauche) | v1 routée, à vérifier avant commande |
-| `cartes/clavier/` | Lecture du clavier 37 touches (RP2040) | à faire |
+| `cartes/clavier/` | Lecture du clavier Fatar 37 touches avec vélocité (RP2040) | v1 routée, à vérifier avant commande |
 
 Choix principaux :
 - Alimentation : adaptateur 12 V externe.
