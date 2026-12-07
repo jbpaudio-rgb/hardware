@@ -5,3 +5,4 @@ third_party/
 .DS_Store
 node_modules/
 fxrender
+__pycache__/
