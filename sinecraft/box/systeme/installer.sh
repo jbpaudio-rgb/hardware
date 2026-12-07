@@ -1,11 +1,11 @@
 #!/bin/bash
 # Octavio Synth: installs everything on a fresh Raspberry Pi OS (64-bit, Lite or desktop), as the normal user:
-#   curl -sL https://raw.githubusercontent.com/jbpaudio-rgb/hardware/main/box/systeme/installer.sh | bash
+#   curl -sL https://raw.githubusercontent.com/jbpaudio-rgb/hardware/main/sinecraft/box/systeme/installer.sh | bash
 # Run it again to update (it pulls the latest code and rebuilds). Then: sudo reboot.
 # What it does: the packages, the code in ~/hardware, the build, the screen's config.txt lines, and two services
 # that start by themselves at power-on: the synth (octavio-box) and the file transfer page (octavio-transfert).
 # The USB-C file transfer link is a separate step (it changes how the Pi's USB-C port works):
-#   sudo sh ~/hardware/box/systeme/usb-gadget.sh
+#   sudo sh ~/hardware/sinecraft/box/systeme/usb-gadget.sh
 set -e
 U=$(id -un); H=$HOME; SRC=$H/hardware; B=$SRC/build
 [ "$U" = root ] && { echo "Lance-le avec ton utilisateur normal (pas sudo) : il demandera le mot de passe au besoin."; exit 1; }
@@ -18,7 +18,7 @@ echo "== 2/5 code (~/hardware)"
 if [ -d "$SRC/.git" ]; then git -C "$SRC" pull -q --ff-only; else git clone -q --depth 1 https://github.com/jbpaudio-rgb/hardware "$SRC"; fi
 
 echo "== 3/5 compilation (quelques minutes la premiere fois)"
-cmake -S "$SRC/box" -B "$B" -DCMAKE_BUILD_TYPE=Release -DOCTAVIO_SDL=OFF >/dev/null
+cmake -S "$SRC/sinecraft/box" -B "$B" -DCMAKE_BUILD_TYPE=Release -DOCTAVIO_SDL=OFF >/dev/null
 cmake --build "$B" -j2 2>&1 | grep -E "error|Built target" || true   # -j2: fits in a 1 GB Pi (main.cpp takes ~500 MB to compile)
 [ -x "$B/octavio-box" ] || { echo "La compilation a echoue."; exit 1; }
 
@@ -90,8 +90,8 @@ ExecStart=$B/octavio-box --splash --rotate 90
 [Install]
 WantedBy=sysinit.target
 EOF
-sed -e "s#^User=.*#User=$U#" -e "s#^ExecStart=.*#ExecStart=/usr/bin/python3 $SRC/box/systeme/transfert.py --root $H/octavio --port 8080#" \
-    "$SRC/box/systeme/octavio-transfert.service" | sudo tee /etc/systemd/system/octavio-transfert.service >/dev/null
+sed -e "s#^User=.*#User=$U#" -e "s#^ExecStart=.*#ExecStart=/usr/bin/python3 $SRC/sinecraft/box/systeme/transfert.py --root $H/octavio --port 8080#" \
+    "$SRC/sinecraft/box/systeme/octavio-transfert.service" | sudo tee /etc/systemd/system/octavio-transfert.service >/dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable -q octavio-box octavio-transfert octavio-splash
 sudo systemctl restart octavio-box octavio-transfert || true
