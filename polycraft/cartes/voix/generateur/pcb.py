@@ -43,6 +43,8 @@ for p in D.parts:
     x, y, r = p["x"] + OX, p["y"] + OY, p["rot"]
     body = [e for e in fp[2:] if not (isinstance(e, list) and e and e[0] in
                                        ("version", "generator", "tedit", "tstamp", "layer", "at", "path"))]
+    # old-style arcs (start/end/angle) are not valid in a 2021+ board file: drop them (silkscreen only)
+    body = [e for e in body if not (isinstance(e, list) and e and e[0] == "fp_arc" and first(e, "angle") is not None)]
     out = ["footprint", Q(D.FPNAME[p["fp"]]), ["layer", Q("F.Cu")], ["tstamp", uid("fp", p["ref"])],
            ["at", round(x, 4), round(y, 4)] + ([round(r, 3)] if r else [])]
     if p["lcsc"]:
@@ -427,7 +429,7 @@ def write_board(path, segs, vias):
     pts = [(x + OX, y + OY) for x, y in D.OUTLINE]
     for a, b in zip(pts, pts[1:] + pts[:1]):
         out.append(f' (gr_line (start {a[0]} {a[1]}) (end {b[0]} {b[1]}) (layer "Edge.Cuts") (width 0.1))')
-    out.append(f' (gr_text "ocTavio Polycraft - carte voix x2 v1" (at {OX + D.TEXT_POS[0]} {OY + D.TEXT_POS[1]}) (layer "B.SilkS")'
+    out.append(f' (gr_text "ocTavio Polycraft - carte principale v1" (at {OX + D.TEXT_POS[0]} {OY + D.TEXT_POS[1]}) (layer "B.SilkS")'
                ' (effects (font (size 1.5 1.5) (thickness 0.2)) (justify mirror)))')
     for s in segs:
         out.append(f' (segment (start {s["a"][0]:.4f} {s["a"][1]:.4f}) (end {s["b"][0]:.4f} {s["b"][1]:.4f})'
@@ -464,5 +466,5 @@ if __name__ == "__main__":
         st = json.load(open("build/stitch.json"))
         s2 = [dict(x, a=tuple(x["a"]), b=tuple(x["b"])) for x in st["s"]]; v2 = st["v"]
         print("routes", len(segs), "vias", len(vias), "plane stitches", len(v2))
-        write_board("build/polycraft-voix.kicad_pcb", segs + s2, vias + v2)
+        write_board("build/polycraft-principale.kicad_pcb", segs + s2, vias + v2)
         json.dump(dict(segs=segs + s2, vias=vias + v2), open("build/routes.json", "w"))

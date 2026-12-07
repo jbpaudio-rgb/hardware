@@ -8,7 +8,7 @@ import design as D
 from pcb import pads_abs, pad_poly, OX, OY
 
 # through-hole footprints whose origin is pin 1 rather than the body centre
-PIN1_ORIGIN = ("ENC", "POT", "GPIO40", "JACK", "JSTPH3V", "HDR2")
+PIN1_ORIGIN = ("ENC", "POT", "GPIO40", "JACK", "JSTPH3V", "JSTPH4V", "HDR2", "IDC20", "SOCK24", "JACK635", "DCJACK", "TEN10", "SIP3")
 
 # ---- BOM (JLCPCB format) ----
 groups = collections.OrderedDict()
@@ -25,7 +25,7 @@ with open("build/jlcpcb-bom.csv", "w", newline="") as f:
         if refs[0].startswith("R"):
             desc = f"{val} 1%"
         elif refs[0].startswith("C"):
-            desc = {"10uF": "10uF X5R 25V", "100nF": "100nF X7R 50V"}.get(val, f"{val} C0G 50V")
+            desc = f"{val} C0G 50V" if val.endswith(("pF", "nF")) and val != "100nF" else {"100nF": "100nF X7R 50V", "22uF": "22uF X5R 25V", "10uF": "10uF X5R 25V"}.get(val, f"{val} X7R 25V")
         w.writerow([desc, ",".join(refs), fp.split(":")[1], lc.rstrip("?")])
 with open("build/jlcpcb-cpl.csv", "w", newline="") as f:
     w = csv.writer(f)
