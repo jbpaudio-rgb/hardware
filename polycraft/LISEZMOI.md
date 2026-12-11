@@ -1,5 +1,7 @@
 # ocTavio Polycraft
 
+> **Polycraft v2 en préparation : 6 voix entièrement analogiques** (VCO AS3340, enveloppes AS3310). Voir [ANALOGIQUE.md](ANALOGIQUE.md). Ne pas commander les cartes voix et principale v1.
+
 Synthé polyphonique hybride à 6 voix, avec un clavier 37 touches à vélocité. Un Teensy 4.1 calcule les oscillateurs, les enveloppes et le LFO. Chaque voix passe ensuite dans son propre filtre et son propre VCA analogiques (SSI2164).
 
 | Dossier | Contenu | État |
