@@ -92,7 +92,7 @@ Compte environ 250 $ de puces spéciales pour les 6 voix, en plus du reste.
 
 ## Étapes
 
-1. Prototype d'**une** voix v2 (Polymoon + mélangeur + filtre v1), pour valider le VCA exponentiel, l'ENV AMT et l'accordage.
+1. Prototype d'**une** voix v2 (Polymoon + mélangeur + filtre v1), pour valider le VCA exponentiel, l'ENV AMT et l'accordage. **Carte routée : [`cartes/voix-proto/`](cartes/voix-proto/LISEZMOI.md).**
 2. Carte voix v2 en KiCad (générateur dans `cartes/voix/generateur/`).
 3. Carte principale v2.
 4. Firmware Teensy : tensions de hauteur, accordage automatique, nouvelles fonctions de façade.
