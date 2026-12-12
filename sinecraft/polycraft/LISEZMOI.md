@@ -20,5 +20,6 @@ Sous l'écran se trouve la rangée des 16 pas, et devant, la section clavier.
 |---|---|---|
 | `cartes/facade/` | Carte de façade (RP2040, 8 encodeurs, joystick, 40 boutons, 125 LED) | v1 routée, à vérifier avant commande |
 | `cartes/footprints/` | Empreintes partagées (RP2040, LED 2020, joystick) | |
+| `boitier/` | Boîtier imprimé en 3D, en deux moitiés (capot, fond, pont de l'écran, éclisses, capuchons des pas) | v1, à ajuster aux mesures du clavier |
 
-Le firmware de la façade et le boîtier imprimable restent à adapter à partir de ceux du Sinecraft (`sinecraft/box/`).
+Le firmware de la façade reste à adapter à partir de celui du Sinecraft (`sinecraft/box/facade-fw`).
