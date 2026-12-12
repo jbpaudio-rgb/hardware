@@ -33,7 +33,7 @@ struct Sim {
     Lock lock; Host host; std::unique_ptr<Panel> panel; std::unique_ptr<ui::Screen> screen;
     std::unique_ptr<ui::Canvas> canvas; std::vector<uint8_t> rgba;
     std::vector<float> outbox; std::vector<uint8_t> panelOut; std::map<std::string, std::string> presets;
-    float L[1024] {}, R[1024] {}, IL[1024] {}, IR[1024] {}, meters[15 + 16 * 5 + 4] {};   // ..., then the engines' sequencer steps (95-98)
+    float L[1024] {}, R[1024] {}, IL[1024] {}, IR[1024] {}, meters[15 + 16 * 5 + 4 + 1] {};   // ..., then the engines' sequencer steps (95-98), the games' step (99)
     std::string text;   // strings handed to the page
 
     Sim(double fs, bool forUi) : box(fs), ui(forUi) {
@@ -142,6 +142,7 @@ struct Sim {
             for (int q = 0; q < Box::NSYNC; ++q) if (k == Box::SYNC_KEYS[q]) { m.k = (Kind) 103; m.i = q; m.v = (float) v; send(m); }
         }
         else if (c == "play" || c == "stop") { m.k = PLAY; m.i = c == "play"; send(m); }
+        else if (c == "games" && screen) screen->openGames();   // the hidden games
         else if (c == "save") {   // from the panel: "save <dir>/multi-00N.oct"
             std::string f; in >> f; const size_t p = f.find_last_of('/'); if (p != std::string::npos) f = f.substr(p + 1);
             presets[f] = save(); savedName = f;
@@ -205,6 +206,7 @@ EXPORT(ob_meters) float* ob_meters(int h) {   // 4 parts, master, playing
     int n = 0; Msg r; while (n < 16 && s.box.recOut.pop(r)) { float* q = s.meters + 15 + n * 5; q[0] = r.t; q[1] = (float) r.i; q[2] = r.v; q[3] = (float) r.ms; q[4] = 0; ++n; }   // the steps REC wrote
     s.meters[14] = (float) n;
     for (int t = 0; t < NT; ++t) s.meters[95 + t] = (float) s.box.tr[(size_t) t].engStep.load();   // where the engines' sequencers are
+    s.meters[99] = (float) s.box.gStep.load();   // where the hidden games' step player is
     return s.meters;
 }
 
@@ -239,6 +241,7 @@ EXPORT(ob_sampleSet) void ob_sampleSet(int h, int t, int slot, const float* L, c
 EXPORT(ob_fromSound) void ob_fromSound(int h, const float* m) {   // (the page's copy) the sequencers' steps and what REC wrote
     auto& s = *S(h); s.box.recordHere = false;
     for (int t = 0; t < NT; ++t) { s.box.tr[(size_t) t].nsStep = (int) m[10 + t]; s.box.tr[(size_t) t].engStep = (int) m[95 + t]; }
+    s.box.gStep.store((int) m[99]);
     for (int k = 0; k < (int) m[14]; ++k) { const float* q = m + 15 + k * 5; Msg r; r.k = NOTESEQ; r.t = (int8_t) q[0]; r.i = (int) q[1]; r.v = q[2]; r.ms = (int) q[3]; s.box.apply(r); }
 }
 EXPORT(ob_setPeaks) void ob_setPeaks(int h, int ps, const float* L, int n) {   // (the page's copy) a slot's waveform, from its sample

@@ -81,6 +81,25 @@ It is drawn in software (`ui/Canvas.h`, about 2 ms per picture on a desktop CPU)
 plays a finger, `page`, `knob` and `push` play the front panel from the terminal. With a screen, the synth keeps running
 when the terminal closes (as a service). Fonts: DejaVu Sans Condensed (`third_party/fonts`, free licence).
 
+## The hidden games
+
+An easter egg: press the part buttons **4, 3, 2, 1** one after the other within 3 s (or type `games`) and a menu of
+little games takes the screen (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
+PATCH and SINE QUEST (3D); PIXEL JUMP, MONKEY JAM, BRICKS, SIMON, EAR TRAINER, SNAKE and FILTER RIDER (2D); ORBITS,
+RAIN POND, CELLS and BEAT BUGS (generative, they play by themselves). They have no sound of their own: they play the selected part like a
+sequencer, notes on a synth engine and drum hits on DR8, DFAM or SAMPLER, in the part's key (the QUANTIZER's key and
+scale, else A minor pentatonic; a note played on a keyboard sets the key, and the drone follows it) and at the box's
+tempo. Their rhythms go through the box's own step player (`Box::gameRun`, 32 steps x 12 lanes on the audio thread), so
+they stay in time whatever the screen's frame rate. Some move the part's FILTER knob 1 as you play (the plane's altitude, the ball's height, the
+rider's, the brightness of the ambient ones); it goes back where it was when the game ends.
+
+Panel while they run: the joystick moves (its push = A), VOICE = A, `+` = B, ENGINE = back (game -> menu -> synth);
+knobs 1-4 stay on the part's FILTER page (the bars at the bottom of the picture), knob 5 = the drone's level, knob 6 =
+steer, knob 7 = tempo, knob 8 = swing; the part buttons still pick the part and the game follows its engine. They are
+drawn at 400 x 240 and shown 3 x larger. On the Polycraft the menu says POLYCRAFT, steps 1-14 start a game from the
+menu, the 16 step LEDs follow the game's rhythm and OCT - / + still move the keyboard's octave. In a desktop window: `e` back, `v` or space A, `b` B, `[` `]` the menu.
+`facade <b0> <b1> ...` sends front-panel bytes from the terminal, SysEx included (tests).
+
 ## In a web browser
 
 `box/web/` builds the same program for the browser (`WASI_SDK=/path/to/wasi-sdk box/web/build.sh`): the synth, the

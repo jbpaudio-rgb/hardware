@@ -11,6 +11,7 @@
 #include "../Panel.h"
 #include "Canvas.h"
 #include "Font.h"
+#include "Games.h"
 #include <atomic>
 #include <cmath>
 #include <cstdio>
@@ -31,7 +32,12 @@ struct Screen {
     static constexpr Px PLAY = rgb(40, 210, 90), WARN = rgb(255, 70, 60);
     static Px partCol(int t) { const auto* c = box::Panel::COL[t]; return rgb(c[0] * 2, c[1] * 2, c[2] * 2); }   // the panel's LED colours, x2
 
-    Screen(box::Box& b, box::Panel& p, box::PanelHost& h) : box(b), panel(p), host(h), mx(p.mx) {}
+    std::unique_ptr<games::Games> games;   // the hidden games (Games.h): part buttons 4, 3, 2, 1, or the "games" command
+    Screen(box::Box& b, box::Panel& p, box::PanelHost& h) : box(b), panel(p), host(h), mx(p.mx) {
+        games = std::make_unique<games::Games>(b, p, h);
+        games->knobInfo = [this](std::string* n, float* v) { const View V = view(); for (int k = 0; k < 4; ++k) { n[k] = V.cell[k].mode == EMPTY ? "" : V.cell[k].name; v[k] = V.cell[k].norm; } };
+    }
+    void openGames() { box::Guard l(mx); games->open(); }
     bool loadFonts(const std::string& dir) {
         return reg.load(dir + "/DejaVuSansCondensed.ttf") && bold.load(dir + "/DejaVuSansCondensed-Bold.ttf");
     }
@@ -305,6 +311,7 @@ struct Screen {
 
     void render(Canvas& C, double t) {
         box::Guard l(mx); now = t;
+        if (games->on()) { games->frame(C, t); if (games->active) return; }
         if (engineFont == 0) { engineFont = 36; for (int e = 0; e < box::NENG; ++e) while (engineFont > 16 && C.textWidth(bold, engineFont, ENGS[e].name) > 2 * 62 - 26) engineFont -= 1; }
         const View V = view();
         // every page the same: the cells leave room for two rows of buttons whether the page has them or not, so the
@@ -1014,6 +1021,7 @@ struct Screen {
     // 0 = finger down, 1 = moved, 2 = up
     void touch(int what, float x, float y, double now) {
         box::Guard l(mx);
+        if (games->active) { games->touch(what, x, y); return; }
         y += DY;   // the screen's coordinates to the page's
         if (what == 0) {
             drag = Drag(); drag.down = true; drag.x0 = x; drag.y0 = drag.last = y; drag.t0 = now;
@@ -1153,6 +1161,7 @@ struct Screen {
     // a computer keyboard standing in for the front panel (SDL window): 1-4 parts, page letters, [ ] knob 9, space play
     void key(int c) {
         using P = box::Panel;
+        if (games->key(c)) return;
         if (c >= '1' && c <= '4') { host.command("p " + std::string(1, (char) c)); return; }
         if (c == ' ') { push(8); return; }
         if (c == 's') { box::Guard l(panel.mx); panel.openSync(); return; }   // TEMPO & SYNC

@@ -38,7 +38,10 @@ template <typename T, unsigned N> struct Ring {
     }
 };
 
-enum Kind : uint8_t { MIDI, PARAM, FXPARAM, ENGINE, VOL, PAN, MUTE, NOTE, BPM, PLAY, PANIC, FXMOVE, LEARN, CCMAP, PADHIT, ARP, NOTESEQ, BOXMOD, TUNE, VINTAGE, LFOSYNC };
+enum Kind : uint8_t { MIDI, PARAM, FXPARAM, ENGINE, VOL, PAN, MUTE, NOTE, BPM, PLAY, PANIC, FXMOVE, LEARN, CCMAP, PADHIT, ARP, NOTESEQ, BOXMOD, TUNE, VINTAGE, LFOSYNC, GAME };
+// GAME: the hidden games' step player (ui/Games.h). i < G_STEPS * G_LANES: the cell (step i / G_LANES, lane i % G_LANES)
+// plays note ms at velocity v (v 0: empty); i 1000: on (v 1) / off, 1001: length in steps, 1002: swing (0-0.4),
+// 1003: note length ms, 1004: the part it plays
 // LFOSYNC: LFO i (0-3 the engine's, 4-7 the box's) follows the tempo (v 1) or runs free (v 0)
 // TUNE: the part's tuning, v semitones (-12..12). VINTAGE: its analog drift, v 0-1
 // BOXMOD: the box's own LFOs 5-8 and sequencers 5-8, setting i (Track::bm) = v
@@ -189,6 +192,34 @@ struct Box {
         if (T.aNote >= 0) engine(t).noteOff(T.aNote);
         engine(t).noteOn(note, .15 + .85 * T.aVel / 127.0); T.aNote = note;
         T.aOff = now + std::max<int64_t>(64, len * std::clamp(T.arp[4].load(), 5, 100) / 100); T.aNext = (T.aNext > now - len ? T.aNext : now) + len;
+    }
+    // ---- the hidden games' step player (ui/Games.h): 16ths in time with the tempo, on one part ----
+    static constexpr int G_LANES = 12, G_STEPS = 32;
+    uint8_t gNote[G_STEPS][G_LANES] {}, gVel[G_STEPS][G_LANES] {};
+    int gOn = 0, gLen = 16, gGate = 120, gPart = 0, gPos = 0; float gSwing = 0; int64_t gNext = 0;
+    std::atomic<int> gStep { -1 };              // the step it just played (-1: off), for the screen
+    std::atomic<int> inNote { -1 }, inNoteN { 0 };   // the last note played from a keyboard (MIDI in) and a count of them
+    void gameSet(const Msg& m) {
+        if (m.i >= 0 && m.i < G_STEPS * G_LANES) { gNote[m.i / G_LANES][m.i % G_LANES] = (uint8_t) std::clamp(m.ms, 0, 127); gVel[m.i / G_LANES][m.i % G_LANES] = (uint8_t) std::clamp((int) std::lround(m.v * 127), 0, 127); }
+        else if (m.i == 1000) { const int on = m.v > .5f; if (on && !gOn) { gNext = now; gPos = 0; } gOn = on; if (!on) gStep.store(-1); }
+        else if (m.i == 1001) gLen = std::clamp((int) m.v, 1, G_STEPS);
+        else if (m.i == 1002) gSwing = std::clamp(m.v, 0.f, .4f);
+        else if (m.i == 1003) gGate = std::clamp((int) m.v, 10, 4000);
+        else if (m.i == 1004) gPart = std::clamp((int) m.v, 0, NT - 1);
+    }
+    void gameRun(int n) {   // at the start of a block: the steps that fall in it
+        if (!gOn) return;
+        const double st = fs * 60.0 / std::max(20.f, bpm.load(std::memory_order_relaxed)) / 4;
+        if (gNext < now - (int64_t) (st * 4)) gNext = now;   // after a long stall: start again from here
+        while (gNext < now + n) {
+            const int s = gPos % gLen;
+            for (int l = 0; l < G_LANES; ++l) if (gVel[s][l]) {
+                const uint8_t b[3] = { 0x90, gNote[s][l], gVel[s][l] }; midi(gPart, b);
+                for (auto& o : offs) if (o.t < 0) { o = { gPart, gNote[s][l], now + (int64_t) (gGate * fs / 1000) }; break; }
+            }
+            gStep.store(s, std::memory_order_relaxed);
+            gNext += (int64_t) (st * (s % 2 ? 1 - gSwing : 1 + gSwing)); gPos = (s + 1) % gLen;
+        }
     }
     uint32_t rs = 12345;
     double rnd() { rs = rs * 1664525u + 1013904223u; return rs / 2147483648.0 - 1; }
@@ -430,6 +461,7 @@ struct Box {
         while (smpIn.pop(x)) { if (spIdx >= 0) { auto& S = static_cast<oct::Sp64&>(*tr[(size_t) x.t].eng[(size_t) spIdx]); *x.p = S.setSlot(x.slot, std::move(*x.p), x.user); } smpOut.push(x); }
 
         std::memset(outL, 0, sizeof(float) * (size_t) n); std::memset(outR, 0, sizeof(float) * (size_t) n);
+        gameRun(n);
         for (int t = 0; t < NT; ++t) { arpRun(t); nsRun(t); boxMod(t, n); vintage(t, n); }
         rendN = n; pool.run(NT, [](void* b, int t) { static_cast<Box*>(b)->renderPart(t, ((Box*) b)->rendN); }, this, n / fs);   // the parts, in parallel when busy
         sideKey.n = n;   // what the SIDECHAIN effects key on: each part's sound, hits and notes in this block
@@ -511,6 +543,7 @@ struct Box {
         case TUNE: T.tuneSt.store(std::clamp(m.v, -12.f, 12.f)); break;
         case VINTAGE: T.vint.store(std::clamp(m.v, 0.f, 1.f)); break;
         case MUTE: T.mute.store(m.i != 0); break;
+        case GAME: gameSet(m); break;
         case NOTE: {   // as a MIDI note, so the arpeggiator and REC take it too
             const uint8_t b[3] = { 0x90, (uint8_t) std::clamp(m.i, 0, 127), (uint8_t) std::clamp((int) std::lround(m.v * 127), 1, 127) }; midi(t, b); }
             if (m.ms > 0) for (auto& o : offs) if (o.t < 0) { o = { t, m.i, now + (int64_t) (m.ms * fs / 1000) }; break; }
@@ -633,6 +666,7 @@ struct MidiIn {
             if (st == 0x90 && b[2] > 0) sh = (int8_t) (12 * std::clamp(box.kbdOct.load(), -3, 3));
             m.m[1] = (uint8_t) std::clamp(b[1] + sh, 0, 127);
         }
+        if (st == 0x90 && len > 2 && b[2] > 0) { box.inNote.store(m.m[1]); box.inNoteN.fetch_add(1); }   // for the hidden games: a note played sets their key
         bool any = false;
         for (int t = 0; t < NT; ++t) if (box.chan[(size_t) t].load() == ch) { m.t = (int8_t) t; box.fromMidi.push(m); any = true; }
         if (!any) { m.t = (int8_t) box.selected.load(); box.fromMidi.push(m); }
