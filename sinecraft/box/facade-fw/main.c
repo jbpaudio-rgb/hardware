@@ -1,15 +1,17 @@
 // Octavio Synth front panel firmware (RP2040).
 //
 // USB-MIDI device "Octavio Facade". Everything runs on MIDI channel 16; the protocol is in PROTOCOLE.md.
-//   9 encoders (PEC11R, 24 detents)  -> CC 16..24 relative (1..63 up, 127..65 down)
-//   9 encoder pushes                 -> notes 0..8
+//   8 encoders (PEC11R, 24 detents)  -> CC 16..23 relative (1..63 up, 127..65 down); the joystick's tilts -> CC 24
+//   8 encoder pushes, joystick push  -> notes 0..8
 //   10 page buttons / 4 part buttons -> notes 16..25 / 32..35
-//   volume pot                       -> CC 7 (0..127)
+//   volume encoder (v1.4, Sinecraft) -> CC 27 relative, its push note 10 (held 2 s: on / off, note 9)
+//   volume pot (Polycraft)           -> CC 7 (0..127)
 //   host -> panel: CC 16..23 = ring values, SysEx F0 7D 4F ... for colours and single LEDs
 //
 // Pins (see the board): encoder n A/B = GPIO 2n / 2n+1 (n = 0..7), 74HC165 chain CLK 18, SH/LD 19, QH 20,
-// WS2812B data GPIO 22 (through a 5 V buffer), volume on GPIO 26 (ADC0), joystick X on GPIO 27 (ADC1) and Y on
-// GPIO 28 (ADC2); its push is the 74HC165 input of the former encoder 9.
+// WS2812B data GPIO 22 (through a 5 V buffer), the volume encoder's A / B on GPIO 26 / 25 (its push: the last 74HC165
+// input, U6 H), joystick X on GPIO 27 (ADC1) and Y on GPIO 28 (ADC2); its push is the 74HC165 input of the former
+// encoder 9. (The Polycraft: a volume pot on GPIO 26, ADC0.)
 //
 // Built with POLYCRAFT defined (target polycraft_facade), the same program drives the Polycraft's panel
 // (sinecraft/polycraft/cartes/facade): encoder 1 on GPIO 23/24 and encoders 2-8 on GPIO 2..15, 5 x 74HC165 (40 inputs:
@@ -27,14 +29,13 @@
 #include <math.h>
 
 #define FW_MAJOR 1
-#define FW_MINOR 3
+#define FW_MINOR 4
 #ifdef POLYCRAFT
 #define BOARD_ID 1               // identity byte 8: 0 = Sinecraft, 1 = Polycraft
 #else
 #define BOARD_ID 0
 #endif
 
-#define N_ENC 8                  // knobs 1-8; knob 9's turns now come from the joystick (CC 24)
 #define PIN_SR_CLK 18
 #define PIN_SR_LD 19
 #define PIN_SR_QH 20
@@ -53,13 +54,18 @@
 #define N_LOGICAL 126            // LED numbers of the protocol: 0..109 as on the Sinecraft (109, KEYS, absent), 110..125 steps
 #define N_SR 5
 #define IN_PWR 37                // the joystick push (U12 F): DÉFILER, held 2 s = on / off
-static const uint8_t ENC_A[8] = {23, 2, 4, 6, 8, 10, 12, 14};   // B = A + 1
+#define N_ENC 8                  // knobs 1-8 (knob 9's turns come from the joystick, CC 24)
+#define HAS_VOL_POT 1
+static const uint8_t ENC_A[N_ENC] = {23, 2, 4, 6, 8, 10, 12, 14};
+static const uint8_t ENC_B[N_ENC] = {24, 3, 5, 7, 9, 11, 13, 15};
 #else
 #define N_LED 110
 #define N_LOGICAL 110
 #define N_SR 3
-#define IN_PWR 22                // the former encoder 9's push, now the joystick's
-static const uint8_t ENC_A[8] = {0, 2, 4, 6, 8, 10, 12, 14};
+#define IN_PWR 23                // the volume encoder's push (U6 H, v1.4): held 2 s = on / off
+#define N_ENC 9                  // knobs 1-8 and the volume encoder (index 8 -> CC 27)
+static const uint8_t ENC_A[N_ENC] = {0, 2, 4, 6, 8, 10, 12, 14, 26};
+static const uint8_t ENC_B[N_ENC] = {1, 3, 5, 7, 9, 11, 13, 15, 25};
 #endif
 #define N_IN (8 * N_SR)
 #define N_RING 8
@@ -84,7 +90,7 @@ static void send_note(uint8_t note, bool on) {
     midi_send(m, 3);
 }
 static void send_identity(void) {
-    uint8_t m[] = {0xF0, 0x7D, 0x4F, 0x02, FW_MAJOR, FW_MINOR, N_ENC + 1, N_RING, BOARD_ID, 0xF7};   // 8 knobs + the joystick
+    uint8_t m[] = {0xF0, 0x7D, 0x4F, 0x02, FW_MAJOR, FW_MINOR, N_ENC + 1, N_RING, BOARD_ID, 0xF7};   // the encoders + the joystick
     midi_send(m, sizeof m);
 }
 
@@ -98,7 +104,7 @@ static bool enc_sample(struct repeating_timer *t) {
     (void)t;
     uint32_t all = gpio_get_all();
     for (int i = 0; i < N_ENC; i++) {
-        uint8_t cur = (all >> ENC_A[i]) & 3;
+        uint8_t cur = (uint8_t)(((all >> ENC_A[i]) & 1) | (((all >> ENC_B[i]) & 1) << 1));
         uint8_t idx = (uint8_t)((enc_state[i] << 2) | cur);
         enc_state[i] = cur;
         enc_acc[i] += QDEC[idx];
@@ -123,7 +129,7 @@ static void encoders_poll(uint64_t now) {
         else if (dt < 40000) step *= 2;
         if (step > 63) step = 63;
         if (step < -63) step = -63;
-        send_cc((uint8_t)(16 + i), (uint8_t)(step > 0 ? step : 128 + step));
+        send_cc((uint8_t)(i < 8 ? 16 + i : 27), (uint8_t)(step > 0 ? step : 128 + step));   // the 9th: the volume, CC 27
     }
 }
 
@@ -140,14 +146,14 @@ static const uint8_t IN_NOTE[N_IN] = {
     32, 33, 34, 35, 5, 8, 56, 57,                   // U12: parts 1-4, push 6, joystick push, OCT - / +
 };
 #else
-// the Sinecraft's chain: U4 H..A, U5 H..A, U6 H..A. 0..9 page buttons, 10..13 part buttons, 14..22 encoder pushes,
-// 23 tied to 3V3 (chain check)
+// the Sinecraft's chain: U4 H..A, U5 H..A, U6 H..A. 0..9 page buttons, 10..13 part buttons, 14..21 encoder pushes,
+// 22 the joystick's push, 23 the volume encoder's push (v1.4; tied to 3V3 before)
 static const uint8_t IN_NOTE[N_IN] = {
-    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 32, 33, 34, 35, 0, 1, 2, 3, 4, 5, 6, 7, 8, NONE,
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 32, 33, 34, 35, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10,
 };
 #endif
 static uint64_t btn_state = (1ull << N_IN) - 1;   // 1 = released (pull-ups)
-// DÉFILER (encoder 9's push) held 2 s: the machine on / off. Pi running (USB host there): note 9, and octavio-box
+// IN_PWR held 2 s (the Sinecraft: the volume knob's push; the Polycraft: the joystick's): the machine on / off. Pi running (USB host there): note 9, and octavio-box
 // keeps the session and shuts down. Pi off: a 300 ms pulse on its power button wakes it (the panel stays powered
 // from the 5 V header through D3 while the Pi is halted)
 #define LONG_PRESS_US 2000000
@@ -182,12 +188,13 @@ static void buttons_poll(void) {
         btn_count[i] = 0;
         btn_state ^= bit;
         const bool down = !(btn_state & bit);
-        if (i == IN_PWR) k9_down = down ? time_us_64() : 0, k9_fired = false;   // DÉFILER: timed for the long press
+        if (i == IN_PWR) k9_down = down ? time_us_64() : 0, k9_fired = false;   // timed for the long press
         send_note(IN_NOTE[i], down);
     }
 }
 
-// ---------------------------------------------------------------- volume pot
+// ---------------------------------------------------------------- volume pot (the Polycraft)
+#ifdef HAS_VOL_POT
 static int32_t vol_filt = -1;
 static int vol_sent = -1;
 
@@ -204,6 +211,9 @@ static void volume_poll(void) {
         }
     }
 }
+#else
+static void volume_poll(void) {}
+#endif
 
 // ---------------------------------------------------------------- joystick (spring-return, two 10 k pots)
 // Its position goes out as CC 25 (X) and CC 26 (Y), 0..127 with 64 at rest. Tilted, it also sends knob 9's turns
@@ -515,22 +525,25 @@ void tud_mount_cb(void) { send_identity(); }
 // ---------------------------------------------------------------- main
 int main(void) {
     for (int i = 0; i < N_ENC; i++)
-        for (int p = ENC_A[i]; p <= ENC_A[i] + 1; p++) {
+        for (int k = 0; k < 2; k++) {
+            const uint p = k ? ENC_B[i] : ENC_A[i];
             gpio_init(p);
             gpio_set_dir(p, GPIO_IN);
-            gpio_pull_up(p);                                 // encoder A/B (10 nF filter caps on the board)
+            gpio_pull_up(p);                                 // encoder A/B (10 k pull-ups and 10 nF filter caps on the board)
         }
     gpio_init(PIN_PWR); gpio_set_dir(PIN_PWR, GPIO_OUT); gpio_put(PIN_PWR, 0);
     gpio_init(PIN_SR_CLK); gpio_set_dir(PIN_SR_CLK, GPIO_OUT); gpio_put(PIN_SR_CLK, 0);
     gpio_init(PIN_SR_LD); gpio_set_dir(PIN_SR_LD, GPIO_OUT); gpio_put(PIN_SR_LD, 1);
     gpio_init(PIN_SR_QH); gpio_set_dir(PIN_SR_QH, GPIO_IN);
     adc_init();
+#ifdef HAS_VOL_POT
     adc_gpio_init(PIN_VOL);
+#endif
     joystick_init();
 
     sleep_ms(5);
     uint32_t all = gpio_get_all();
-    for (int i = 0; i < N_ENC; i++) enc_state[i] = (all >> ENC_A[i]) & 3;
+    for (int i = 0; i < N_ENC; i++) enc_state[i] = (uint8_t)(((all >> ENC_A[i]) & 1) | (((all >> ENC_B[i]) & 1) << 1));
     static struct repeating_timer enc_timer;
     add_repeating_timer_us(-250, enc_sample, NULL, &enc_timer);
 

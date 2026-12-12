@@ -1,10 +1,12 @@
-// The hidden games: an easter egg of the Sinecraft (and the Polycraft). Press the part buttons 4, 3, 2, 1 one after the
-// other, quickly (or type "games" in the terminal): a menu of little games takes the screen.
+// The hidden games: an easter egg of the Sinecraft (and the Polycraft). Hold the egg (the PAGE 2 key, an egg drawn on its
+// cap) and press a part button 1-4 (or type "games" in the terminal): a menu of little games takes the screen and plays
+// that part. The egg + a part button again: back to the synth.
 // They make no sound of their own: they play the selected part like a sequencer would, in its key (the QUANTIZER's
 // key and scale, else A minor pentatonic; a note played on a keyboard sets the key) at the box's tempo (GamesCore.h).
 // The panel while they run:
 //   joystick       move (in the menu: up / down picks a game); its push = A
-//   VOICE = A, PAGE 2 (+) = B, ENGINE = back (a game -> the menu -> the synth)
+//   VOICE = A, PAGE 2 (the egg) = B, ENGINE = back (a game -> the menu -> the synth); the egg held + a part: leave
+//   the volume knob   the volume, as usual (held 2 s: off)
 //   knobs 1-4      the part's FILTER page, as usual (the bars at the bottom show them)
 //   knob 5         the drone's level        knob 6   steer (the games that turn)
 //   knob 7         the tempo                knob 8   the swing (the rhythm games)
@@ -25,13 +27,15 @@ struct Games {
     std::function<void(std::string*, float*)> knobInfo;   // the 4 first controls of the page shown (names, 0-1)
     bool active = false, pending = false; int state = 0;   // state 0: the menu, 1: a game
     std::vector<std::unique_ptr<Game>> list; int sel = 0, cur = -1, savedPage = 0; int hi[32] {};
-    double lastT = -1; int secret[4] { -1, -1, -1, -1 }; double secretAt[4] {}; float navAcc = 0, joyRep = 0; bool rep = false;
+    double lastT = -1; bool egg = false; float navAcc = 0, joyRep = 0; bool rep = false;   // egg: the egg key held (in the games)
     float swing = -1;
 
     int fT = -1, fI = -1, fE = -1; float fV = 0, fLast = -1e9f;   // the FILTER knob 1 a game moved, and its value before
     void filtRestore() { if (fI >= 0) panel.setp(fT, fI, fV); fI = -1; fLast = -1e9f; }
     Games(box::Box& b, box::Panel& p, box::PanelHost& ph) : box(b), panel(p), h(b, ph), list(makeGames()) {
         panel.intercept = [this](const uint8_t* m, size_t n) { return onPanel(m, n); };
+        // the egg + a part button, outside the games (Panel.h): that part, then the games
+        panel.eggCombo = [this](int part) { if (on()) return; panel.eggHeld = false; h.ph.command("p " + std::to_string(part + 1)); open(); };
         // Polycraft: the 16 step LEDs follow the game's rhythm (its step player): the step playing white, the steps
         // that have notes dim in the part's colour; dark in the menu
         panel.stepHook = [this](int j, int* c) {
@@ -69,13 +73,7 @@ struct Games {
     // the panel's MIDI (panel thread, its lock held): true = ours
     bool onPanel(const uint8_t* b, size_t n) {
         if (n < 3) return false; const int st = b[0] & 0xF0;
-        if (!on()) {   // the secret: part buttons 4, 3, 2, 1 within 3 s
-            if (st == 0x90 && b[2] > 0 && b[1] >= 32 && b[1] < 36) {
-                for (int k = 0; k < 3; ++k) { secret[k] = secret[k + 1]; secretAt[k] = secretAt[k + 1]; } secret[3] = b[1] - 32; secretAt[3] = panel.clock();
-                if (secret[0] == 3 && secret[1] == 2 && secret[2] == 1 && secret[3] == 0 && secretAt[3] - secretAt[0] < 3) { open(); for (auto& s : secret) s = -1; }
-            }
-            return false;
-        }
+        if (!on()) return false;   // the way in is the egg + a part button (Panel.h, eggCombo)
         if (st == 0xB0) {
             const int cc = b[1], d = b[2] < 64 ? b[2] : b[2] - 128;
             if (cc >= 16 && cc <= 19) return false;   // knobs 1-4: the part's FILTER page
@@ -85,11 +83,13 @@ struct Games {
             if (cc == 23) { if (state == 1) { const float s = clampf((swing < 0 ? h.sSwing : swing) + d * .01f, 0, .4f); swing = s; h.swing(s); } return true; }
             if (cc == 24) { if (state == 0) { navAcc += d; nav(); } return true; }
             if (cc == 25 || cc == 26) { const float v = clampf((b[2] - 64) / 63.f, -1, 1); if (cc == 25) h.jx = v; else h.jy = -v; return true; }
-            return cc != 7;   // the volume pot stays the volume
+            return cc != 7 && cc != 27;   // the volume (the Polycraft's pot, the Sinecraft's encoder) stays the volume
         }
         if (st == 0x90 || st == 0x80) {
             const bool down = st == 0x90 && b[2] > 0; const int note = b[1];
-            if (note >= 32 && note < 36) return false;   // the part buttons
+            if (note == 18) egg = down;                  // the egg: B (below), and held + a part button = leave
+            if (note >= 32 && note < 36) { if (down && egg) { egg = false; leave(); return true; } return false; }   // the part buttons
+            if (note == 9) return false;                 // the volume knob held 2 s: the machine off, as usual
             if (note == 56 || note == 57) return false;  // OCT - / + (Polycraft): the keyboard's octave, as usual
             if (note >= 40 && note < 56) {               // the Polycraft's steps: in the menu, step n starts game n
                 if (down && state == 0 && note - 40 < (int) list.size()) { sel = note - 40; startGame(sel); }
@@ -104,7 +104,7 @@ struct Games {
         return true;
     }
     bool key(int c) {   // the computer's keys standing in for the panel (desktop window): e back, v / space A, b B, [ ] menu
-        if (!on()) { if (c >= '1' && c <= '4') { const uint8_t m[3] = { 0x9F, (uint8_t) (32 + c - '1'), 127 }; onPanel(m, 3); } return false; }
+        if (!on()) return false;
         box::Guard l(panel.mx);
         if (c == 'e') back(); else if (c == 'v' || c == ' ') act(0); else if (c == 'b') act(1);
         else if ((c == '[' || c == ']') && state == 0) { navAcc += c == ']' ? 1 : -1; nav(); }

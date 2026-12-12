@@ -83,8 +83,8 @@ when the terminal closes (as a service). Fonts: DejaVu Sans Condensed (`third_pa
 
 ## The hidden games
 
-An easter egg: press the part buttons **4, 3, 2, 1** one after the other within 3 s (or type `games`) and a menu of
-little games takes the screen (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
+An easter egg: hold the **egg** (the PAGE 2 key, an egg drawn on its cap) and press a part button **1-4** (or type
+`games`) and a menu of little games takes the screen, playing that part; the egg + a part button again leaves (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
 PATCH and SINE QUEST (3D); PIXEL JUMP, MONKEY JAM, BRICKS, SIMON, EAR TRAINER, SNAKE and FILTER RIDER (2D); ORBITS,
 RAIN POND, CELLS and BEAT BUGS (generative, they play by themselves). They have no sound of their own: they play the selected part like a
 sequencer, notes on a synth engine and drum hits on DR8, DFAM or SAMPLER, in the part's key (the QUANTIZER's key and
@@ -230,7 +230,7 @@ again goes to the page's next tab (LFO 1, 2, 3, 4, 1...).
 On / off switches and two-way choices (a waveform on, SYNC, SUB OCTAVE -1 / -2...) take no knob: they are buttons
 along the bottom of the touch screen, under the knobs of their section (a tap flips one), so the pages are fewer.
 Push knob 1-8 = default value; a level that has an on / off switch (the MINI's mixer and glide, a DR8 track's mute)
-carries it on its push (double-tap on the screen = default). Push knob 9 = play / stop, volume pot = master volume.
+carries it on its push (double-tap on the screen = default). Joystick push = play / stop; the volume knob (a ninth encoder) = master volume, shown a moment on the screen, or scrolls a list (its push = OK there), held 2 s = power off / on.
 The panel firmware and its protocol are in `facade-fw/`.
 
 ## Sound

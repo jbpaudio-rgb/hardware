@@ -59,7 +59,7 @@ static const char* HELP = R"(Commands (parts 1-4; "p" picks the part the next co
   knob <1-9> <steps>      turn a front-panel knob     push <1-9>   push it
   shot <file.png>         a picture of the screen        screentime   how long a picture takes to draw
   touch <x> <y> [dy] [dx] a finger on the screen (1280 x 720), dragged by dx, dy
-  games                   the hidden games (also: part buttons 4, 3, 2, 1 quickly)
+  games                   the hidden games (also: the egg key held + a part button)
   facade <b0> <b1> ...    MIDI bytes as the front panel sends them (channel 16: 191 = CC, 159 = note; SysEx too)
   devices                 audio and MIDI devices
   save <file>  load <file>    the whole synth (4 parts) as a command script

@@ -9,7 +9,7 @@ Le boîtier est prévu en noir, avec les inscriptions en blanc. Toutes les pièc
 | `octavio-cadre.stl` | Pont sous l'écran : quatre vis le relient à l'écran et tirent la vitre sur son rebord | À plat |
 | `octavio-inscriptions.stl` | Inscriptions blanches, toutes en anglais : « SINECRAFT » en petit sur le dessus, au-dessus de l'écran, en lettres pixelisées (pixels de 0,7 mm, 35,7 × 4,9 mm, dessinées dans `inscriptions.py`) ; « VOLUME » sous le potentiomètre ; le logo OCTAVIO (70 × 12,6 mm) au milieu de la partie libre du panneau arrière ; le nom de chaque prise à l'arrière | Avec le capot, en deuxième filament (voir plus bas) |
 | `octavio-capuchon-1.25.stl`, `-1.30`, `-1.35` | Capuchon Choc v1 surélevé, sans texte, pour tester l'épaisseur des pattes | Dessus à plat sur le plateau, pattes vers le haut, couches de 0,1 mm |
-| `octavio-capuchons-1.30-plaque.stl` (ou `-1.25`, `-1.35`) + `octavio-capuchons-texte.stl` | Les 14 capuchons avec leur nom : ENGINE, VOICE, + (la page 2), FILTER, ENV, MOD, SEQ, FX, MIXER, KEYS (un petit clavier dessiné, 13 × 6,5 mm) et 1 à 4 | En noir, avec le texte en blanc, comme le capot |
+| `octavio-capuchons-1.30-plaque.stl` (ou `-1.25`, `-1.35`) + `octavio-capuchons-texte.stl` | Les 14 capuchons avec leur nom : ENGINE, VOICE, un petit œuf dessiné (la page 2, et l'entrée des jeux cachés : œuf tenu + bouton de partie 1 à 4 ; 5,5 × 7 mm), FILTER, ENV, MOD, SEQ, FX, MIXER, KEYS (un petit clavier dessiné, 13 × 6,5 mm) et 1 à 4 | En noir, avec le texte en blanc, comme le capot |
 
 ### Inscriptions blanches
 Elles sont incrustées sur 0,6 mm dans la façade, soit les 3 premières couches de 0,2 mm, puisque le capot s'imprime façade sur le plateau.
@@ -28,16 +28,16 @@ Les capuchons dépassent de 1,5 mm au-dessus de la façade, soit 2,9 mm au-dessu
 
 ## Dimensions
 - **Extérieur :** 308 × 163 × 45 mm.
-- **Façade :** 3 mm d'épaisseur. Les écrous des encodeurs et du potentiomètre doivent pouvoir se visser.
+- **Façade :** 3 mm d'épaisseur. Les écrous des 9 encodeurs doivent pouvoir se visser.
 - **Murs :** 2,5 mm.
 - **Fond :** 3 mm.
 
 Les cotes de la façade reprennent celles de la carte de façade (`fpb/design.py`), au dixième de millimètre près :
 - 8 encodeurs, chacun entouré de 12 trous de 2 mm pour les LED de son anneau ;
-- le joystick (à la place de l'encodeur 9) et le potentiomètre de volume. Autour du joystick, un plateau rond à pleine hauteur (34 mm) : son capuchon s'y appuie quand on l'incline à fond (23°), et il garde l'épaisseur de la façade au-dessus de son interrupteur. Une ouverture arrondie laisse passer son corps et ses potentiomètres (ils dépassent de 1,2 mm), une poche dessous loge son interrupteur ;
+- le joystick (à la place de l'encodeur 9) et l'encodeur de volume (un neuvième PEC11R depuis décembre 2026 : le potentiomètre Alps était trop haut sous la façade). Autour du joystick, un plateau rond à pleine hauteur (34 mm) : son capuchon s'y appuie quand on l'incline à fond (23°), et il garde l'épaisseur de la façade au-dessus de son interrupteur. Une ouverture arrondie laisse passer son corps et ses potentiomètres (ils dépassent de 1,2 mm), une poche dessous loge son interrupteur ;
 - 4 ouvertures pour les boutons de partie, chacune avec un trou pour sa LED ;
 - une seule fente pour les 10 boutons de page. Leurs LED éclairent par le haut de la fente.
-- un grand creux de 1,4 mm de profondeur en forme de L : la rangée des boutons de page, reliée aux boutons de partie, au joystick et au potentiomètre. Dans ce creux, la façade ne fait plus que 1,6 mm d'épaisseur.
+- un grand creux de 1,4 mm de profondeur en forme de L : la rangée des boutons de page, reliée aux boutons de partie, au joystick et au bouton de volume. Dans ce creux, la façade ne fait plus que 1,6 mm d'épaisseur.
   La marge est la même tout autour de chaque groupe de boutons : 5,75 mm autour des boutons de page (comme au-dessus, où sont leurs LED), 5,25 mm autour des boutons de partie (comme à droite du 4).
 - une ouverture ajustée par capuchon, avec 0,25 mm de jeu tout autour, et un petit trou de 2 mm au-dessus de chacun pour sa LED. Entre deux boutons de page, la cloison fait 1 mm. Si un capuchon frotte (carte un peu décalée, imprimante qui fait des trous trop petits), augmente `CAP_GAP` dans `enclosure.cpp`, par exemple à 0,35 mm.
 
@@ -83,7 +83,7 @@ Le boîtier n'a plus de fentes d'aération (ni derrière, ni sur le côté, ni d
   - Un dissipateur passif pour Pi 5, de 7 mm de haut au plus.
   - Le connecteur 2×20 femelle standard du HAT (8,5 mm).
 - **Câbles :** une rallonge USB-C de panneau SparkFun CAB-15455 (vis M3 fournies), et un câble JST PH à 3 fils (pas de 2 mm) entre J2 et les deux jacks de sortie.
-- **Boutons :** imprimés (`octavio-boutons-*-plaque.stl` + `octavio-boutons-traits.stl`) : 8 de 18 mm pour les encodeurs à anneau de LED (pas plus de 18 mm, sinon ils cachent les LED, à 11 mm du centre), 1 de 14 mm pour le volume, le seul avec un trait blanc (les encodeurs tournent sans fin, un trait n'indiquerait rien). Alésage en D pour axes de 6 mm à méplat ; imprime d'abord `octavio-bouton-test-6.00/6.10/6.20.stl` et garde celui qui tient sans forcer. Le joystick a son propre capuchon de 26 mm (`octavio-joystick-capuchon-2.90/3.00/3.10.stl`) : il serre la pointe de 3 mm du levier ; garde celui qui tient, une goutte de colle s'il flotte. Voir `FICHE-IMPRESSION.md`.
+- **Boutons :** imprimés (`octavio-boutons-*-plaque.stl`) : 9 boutons identiques de 18 mm, sans trait : les 8 encodeurs à anneau de LED (pas plus de 18 mm, sinon ils cachent les LED, à 11 mm du centre) et l'encodeur de volume. Leurs dessus arrivent tous à la même hauteur. Alésage en D pour axes de 6 mm à méplat ; imprime d'abord `octavio-bouton-test-6.00/6.10/6.20.stl` et garde celui qui tient sans forcer. Le joystick a son propre capuchon de 26 mm (`octavio-joystick-capuchon-2.90/3.00/3.10.stl`) : il serre la pointe de 3 mm du levier ; garde celui qui tient, une goutte de colle s'il flotte. Voir `FICHE-IMPRESSION.md`.
 - **Pieds :** 4 pieds caoutchouc de 12 mm. Le fond a des creux pour les placer.
 
 ## À vérifier avant la version finale

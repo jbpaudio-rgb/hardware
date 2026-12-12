@@ -1,6 +1,6 @@
 # Octavio Synth — fiche d'impression 3D / 3D print sheet
 
-Matière / material : **PETG** (ou ASA), noir / black. Le texte et le trait du bouton de volume en blanc / labels and the volume knob's line in white.
+Matière / material : **PETG** (ou ASA), noir / black. Le texte en blanc / labels in white.
 Couches / layers : 0,2 mm (0,1 mm pour les capuchons / for the keycaps), 4 parois / walls, remplissage / infill 20 %.
 
 ## Pièces / parts
@@ -11,7 +11,7 @@ Couches / layers : 0,2 mm (0,1 mm pour les capuchons / for the keycaps), 4 paroi
 | `octavio-fond.stl` | 1 | noir | à plat / flat | non / none |
 | `octavio-cadre.stl` | 1 | noir | à plat / flat | non / none |
 | `octavio-capuchons-1.30-plaque.stl` + `octavio-capuchons-texte.stl` | 1 plaque (14 capuchons) | noir + blanc | dessus contre le plateau / top face down | non / none |
-| `octavio-boutons-6.10-plaque.stl` + `octavio-boutons-traits.stl` | 1 plaque (9 boutons) | noir + blanc | dessus contre le plateau / top face down | non / none |
+| `octavio-boutons-6.10-plaque.stl` | 1 plaque (9 boutons identiques) | noir | dessus contre le plateau / top face down | non / none |
 
 Sans imprimante multicolore / no multi-colour printer: imprimer le noir seul ; le texte reste gravé en creux de 0,6 mm
 (à remplir de peinture blanche) / print the black parts only, the text stays engraved 0.6 mm deep (fill with white paint).

@@ -65,7 +65,7 @@ button.start.on { background:#222226; color:var(--dim); cursor:default; }
     <label class="info" style="cursor:pointer">📁 <b>Carte SD</b> : ajouter des sons <input type="file" id="sdin" multiple accept="audio/*,.wav" style="display:none"> <span class="pill" id="sdn">0 son</span></label>
   </div>
   <div class="info">
-    <b>Encodeurs</b> : glisser ou molette, cliquer = appuyer · <b>Joystick</b> : le pousser pour naviguer (ou les flèches), cliquer = lecture · avec une destination dans MOD &gt; JOY XY, il module la partie (sauf dans les menus, où il navigue) · <b>Écran</b> : toucher, glisser un réglage, double-toucher = défaut<br>
+    <b>Encodeurs</b> : glisser ou molette, cliquer = appuyer · <b>Joystick</b> : le pousser pour naviguer (ou les flèches), cliquer = lecture · avec une destination dans MOD &gt; JOY XY, il module la partie (sauf dans les menus, où il navigue) · <b>Volume</b> : tourner = volume (affiché à l'écran) ou défiler une liste, cliquer = OK dans une liste, tenir 2 s = éteindre / allumer · <b>Écran</b> : toucher, glisser un réglage, double-toucher = défaut<br>
     <b>Clavier</b> : A W S E D F T G Y H U J K joue la partie choisie · Z / X octave <span class="pill" id="oct">octave 4</span>
   </div>
 </div>
@@ -114,7 +114,7 @@ const box = document.getElementById('box');
 const el = (tag, cls, css, parent = box) => { const e = document.createElement(tag); if (cls) e.className = cls; Object.assign(e.style, css || {}); parent.appendChild(e); return e; };
 const px = v => v + 'px';
 const rbox = (cls, x0, y0, x1, y1, r) => el('div', cls, { left: px(mx(x0)), top: px(my(y0)), width: px((x1 - x0) * K), height: px((y1 - y0) * K), borderRadius: px(r * K) });
-// the L-shaped recessed deck: the page-button row, joined to the part buttons, the joystick and the volume pot
+// the L-shaped recessed deck: the page-button row, joined to the part buttons, the joystick and the volume knob
 rbox('deck', 7.0, 118.0, 284.0, 146.0, 4); rbox('deck', 166.0, 86.5, 284.0, 146.0, 4);
 el('div', 'deck', { left: px(mx(158.0)), top: px(my(110)), width: px(8.25 * K), height: px(8.5 * K), boxShadow: 'none',
   WebkitMaskImage: `radial-gradient(circle at 0 0, transparent ${8 * K}px, #000 ${8 * K + 1}px)`, maskImage: `radial-gradient(circle at 0 0, transparent ${8 * K}px, #000 ${8 * K + 1}px)` });
@@ -156,14 +156,19 @@ for (let k = 0; k < 10; k++) {
     G.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
     b.innerHTML = `<svg viewBox="0 0 26 13" style="width:${13 * K}px;height:${6.5 * K}px" fill="#fff" shape-rendering="crispEdges">${r}</svg>`;
   }
+  if (PAGES[k] === '+') {   // PAGE 2's key shows an egg: the way into the hidden games (enclosure/inscriptions.py, EGG), 5.5 x 7 mm
+    let r = ''; const G = ["....###....", "...#...#...", "..#.....#..", ".#.......#.", ".#.......#.", "#.........#", "##...#...##", "#.#.#.#.#.#", "#..#...#..#", "#.........#", "#.........#", ".#.......#.", "..##...##..", "....###...."];
+    G.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
+    b.innerHTML = `<svg viewBox="0 0 11 14" style="width:${5.5 * K}px;height:${7 * K}px" fill="#fff" shape-rendering="crispEdges">${r}</svg>`;
+  }
   pageLeds[k] = el('div', 'led', { left: px(mx(x)), top: px(my(121.5)) });
   hold(b, 16 + k);
 }
-// the joystick (where knob 9 was: its 34 mm plateau, the opening, its 26 mm cap) and the volume pot, with its white label
+// the joystick (where knob 9 was: its 34 mm plateau, the opening, its 26 mm cap) and the volume encoder, with its white label
 const JOY = { x: mx(232), y: my(132) }, POT = { x: mx(272), y: my(132) };
 const joyEl = el('div', 'joy', { left: px(JOY.x - 17 * K), top: px(JOY.y - 17 * K), width: px(34 * K), height: px(34 * K) });
 el('div', 'hole', {}, joyEl); const joyKnob = el('div', 'knob', {}, joyEl);
-const potEl = encoder(9, POT.x, POT.y, 13 * K); potEl.style.cursor = 'ns-resize';
+const potEl = encoder(9, POT.x, POT.y, ENC_D); potEl.style.cursor = 'ns-resize';   // a ninth encoder, like the others (no ring)
 // SINECRAFT in pixel lettering (0.7 mm pixels, enclosure/inscriptions.py), where OCTAVIO was (now on the back)
 { const G = [".####.###.#...#.#####..####.####...###..#####.#####", "#......#..##..#.#.....#.....#...#.#...#.#.......#..", "#......#..#.#.#.#.....#.....#...#.#...#.#.......#..", ".###...#..#..##.####..#.....####..#####.####....#..", "....#..#..#...#.#.....#.....#.#...#...#.#.......#..", "....#..#..#...#.#.....#.....#..#..#...#.#.......#..", "####..###.#...#.#####..####.#...#.#...#.#.......#.."], P = 0.7, W = G[0].length, H = G.length;
   let r = ''; G.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
@@ -287,7 +292,7 @@ function knobInput(e, k) {   // drag up / down or wheel = turn (CC 16+k, relativ
 encs.forEach((e, k) => knobInput(e, k));
 // the joystick, as the panel's firmware reads it (facade-fw/main.c): drag it, it springs back to the centre when let go.
 // Its position goes out as CC 25 (X) / CC 26 (Y), 64 at rest; tilted past half way it sends knob 9's turns (CC 24,
-// +1 right or down), one at once, then repeats, faster the further it goes. Click = push (note 8); held 2 s = on / off.
+// +1 right or down), one at once, then repeats, faster the further it goes. Click = push (note 8).
 let jx = 0, jy = 0, jSent = [-1, -1], navDir = 0, navNext = 0;
 const JOY_R = 4.5 * K;   // the cap's travel on the page
 function joyNorm(v) { const a = Math.abs(v); return a < 0.08 ? 0 : Math.sign(v) * Math.min(1, (a - 0.08) / 0.92); }
@@ -304,7 +309,7 @@ setInterval(() => {
 { let x0 = 0, y0 = 0, moved = false, held = null, long = false;
   joyEl.addEventListener('pointerdown', ev => { ev.preventDefault(); joyEl.setPointerCapture(ev.pointerId); joyEl.classList.add('drag');
     x0 = ev.clientX; y0 = ev.clientY; moved = false; long = false;
-    held = setTimeout(() => { if (!moved) { long = true; power(!powered); } }, 2000); });
+    held = null; });
   joyEl.addEventListener('pointermove', ev => { if (!joyEl.hasPointerCapture(ev.pointerId)) return;
     let dx = (ev.clientX - x0) / scale / (JOY_R * 2.2), dy = (ev.clientY - y0) / scale / (JOY_R * 2.2); const r = Math.hypot(dx, dy);
     if (r > 1) { dx /= r; dy /= r; }
@@ -313,7 +318,7 @@ setInterval(() => {
   const up = () => { clearTimeout(held); joyEl.classList.remove('drag'); jx = 0; jy = 0; joySend();
     if (!moved && !long) { panelIn(0x9F, 8, 127); setTimeout(() => panelIn(0x8F, 8, 0), 60); } };
   joyEl.addEventListener('pointerup', up); joyEl.addEventListener('pointercancel', up); }
-// the machine off: dark screen and LEDs, no sound, the panel ignored (but the joystick held 2 s switches it back on)
+// the machine off: dark screen and LEDs, no sound, the panel ignored (but the volume knob held 2 s switches it back on)
 var powered = true;
 function power(on) {
   powered = on; box.classList.toggle('off', !on);
@@ -322,15 +327,18 @@ function power(on) {
 }
 el('div', 'abs', { left: px(mx(83.75 - 55.2)), top: px(my(61.75 - 31.05)), width: px(110.4 * K), height: px(62.1 * K), display: 'flex', alignItems: 'center', justifyContent: 'center',
   color: '#3a3a3e', fontWeight: 700, fontSize: '22px', letterSpacing: '.06em', pointerEvents: 'none', opacity: 0, transition: 'opacity .3s' }).id = 'offmsg';
-document.getElementById('offmsg').textContent = 'OFF · hold the joystick 2 s';
-// the volume pot: absolute, CC 7
-let potV = 95; const potMark = potEl.firstChild;
-const potShow = () => potMark.style.transform = `rotate(${-135 + 270 * potV / 127}deg)`; potShow();
-{ let y0 = 0;
-  potEl.addEventListener('pointerdown', ev => { ev.preventDefault(); potEl.setPointerCapture(ev.pointerId); y0 = ev.clientY; });
+document.getElementById('offmsg').textContent = 'OFF · hold the volume knob 2 s';
+// the volume encoder (facade-fw v1.4): turns = CC 27 (relative, like the knobs: the master volume, or a list in the
+// menus), click = note 10 (OK in a list), held 2 s = on / off (the real one sends note 9: the Pi shuts down)
+{ let y0 = 0, acc = 0, moved = false, held = null, long = false;
+  const turn = d => { if (!d || !powered) return; panelIn(0xBF, 27, d > 0 ? Math.min(63, d) : 128 + Math.max(-63, d)); potEl.turn(d); };
+  potEl.addEventListener('pointerdown', ev => { ev.preventDefault(); potEl.setPointerCapture(ev.pointerId); y0 = ev.clientY; acc = 0; moved = false; long = false;
+    held = setTimeout(() => { if (!moved) { long = true; power(!powered); } }, 2000); });
   potEl.addEventListener('pointermove', ev => { if (!potEl.hasPointerCapture(ev.pointerId)) return; const dy = (y0 - ev.clientY) / scale; y0 = ev.clientY;
-    const v = Math.max(0, Math.min(127, potV + dy / 2)); if (Math.round(v) !== Math.round(potV)) panelIn(0xBF, 7, Math.round(v)); potV = v; potShow(); });
-  potEl.addEventListener('wheel', ev => { ev.preventDefault(); potV = Math.max(0, Math.min(127, potV + (ev.deltaY < 0 ? 4 : -4))); panelIn(0xBF, 7, Math.round(potV)); potShow(); }, { passive: false }); }
+    acc += dy / 5; if (Math.abs(acc) >= 1) { moved = true; const d = Math.trunc(acc); acc -= d; turn(d); } });
+  const up = () => { clearTimeout(held); if (!moved && !long && powered) { panelIn(0x9F, 10, 127); setTimeout(() => panelIn(0x8F, 10, 0), 60); } };
+  potEl.addEventListener('pointerup', up); potEl.addEventListener('pointercancel', () => clearTimeout(held));
+  potEl.addEventListener('wheel', ev => { ev.preventDefault(); turn(ev.deltaY < 0 ? 1 : -1); }, { passive: false }); }
 // the touch screen
 function screenXY(ev) { const r = canvas.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 1280, (ev.clientY - r.top) / r.height * 720]; }
 canvas.addEventListener('pointerdown', ev => { ev.preventDefault(); if (!powered) return; canvas.setPointerCapture(ev.pointerId); const [x, y] = screenXY(ev); U.ob_touch(H, 0, x, y, now()); });

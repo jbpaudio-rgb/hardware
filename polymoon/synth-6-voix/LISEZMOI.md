@@ -1,4 +1,4 @@
-# ocTavio Polycraft
+# ocTavio Polymoon — synthé 6 voix (anciennement Polycraft v1)
 
 > **Polycraft v2 en préparation : 6 voix entièrement analogiques** (VCO AS3340, enveloppes AS3310). Voir [ANALOGIQUE.md](ANALOGIQUE.md). Ne pas commander les cartes voix et principale v1.
 

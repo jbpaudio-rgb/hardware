@@ -1,10 +1,12 @@
 // Linux-only hardware of the Octavio main board (HAT on the Raspberry Pi 5):
 //   DIN MIDI on a UART at 31250 baud (termios2 / BOTHER, so no clock tricks are needed)
-//   TPA6130A2 headphone amplifier over I2C (i2c-dev)
+//   TPA6130A2 headphone amplifier (its ALSA controls when the HiFiBerry driver owns it, otherwise I2C)
 // Kept in its own file: <asm/termbits.h> cannot live next to <termios.h>.
 #include "hw.h"
 #ifdef __linux__
 #include <asm/termbits.h>
+#include <cstdlib>
+#include <cstdio>
 #include <fcntl.h>
 #include <linux/i2c-dev.h>
 #include <sys/ioctl.h>
@@ -33,8 +35,16 @@ static int i2cWrite(int bus, int addr, uint8_t reg, uint8_t val) {
     ok = ok && write(fd, b, 2) == 2;
     close(fd); return ok ? 0 : -1;
 }
-bool phonesSet(int volume) {   // TPA6130A2 at 0x60: reg 1 = both channels on, stereo; reg 2 = volume 0..63, unmuted
+// The TPA6130A2 at 0x60. The hifiberry-dacplusadcpro driver finds it on its own (hb_hp_detect) and adds it to the
+// sound card, with its ALSA controls: then the kernel owns it (it powers it with the stream), so the volume goes
+// through those controls. Without that driver (another overlay), straight over I2C: reg 1 = both channels on,
+// stereo; reg 2 = volume 0..63, unmuted.
+bool phonesSet(int volume) {
     if (volume < 0) volume = 0; if (volume > 63) volume = 63;
+    char cmd[256];
+    std::snprintf(cmd, sizeof cmd, "amixer -q -c sndrpihifiberry cset name='TPA6130A2 Headphone Playback Volume' %d >/dev/null 2>&1"
+                  " && (amixer -q -c sndrpihifiberry cset name='TPA6130A2 Headphone Playback Switch' on >/dev/null 2>&1; true)", volume);
+    if (std::system(cmd) == 0) return true;
     return i2cWrite(1, 0x60, 1, 0xC0) == 0 && i2cWrite(1, 0x60, 2, (uint8_t) volume) == 0;
 }
 // the names of the Bluetooth devices BlueZ knows (a BLE MIDI device shows up as an ALSA MIDI port named after it)

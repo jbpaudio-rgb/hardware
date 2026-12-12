@@ -32,7 +32,7 @@ struct Screen {
     static constexpr Px PLAY = rgb(40, 210, 90), WARN = rgb(255, 70, 60);
     static Px partCol(int t) { const auto* c = box::Panel::COL[t]; return rgb(c[0] * 2, c[1] * 2, c[2] * 2); }   // the panel's LED colours, x2
 
-    std::unique_ptr<games::Games> games;   // the hidden games (Games.h): part buttons 4, 3, 2, 1, or the "games" command
+    std::unique_ptr<games::Games> games;   // the hidden games (Games.h): the egg key held + a part button, or the "games" command
     Screen(box::Box& b, box::Panel& p, box::PanelHost& h) : box(b), panel(p), host(h), mx(p.mx) {
         games = std::make_unique<games::Games>(b, p, h);
         games->knobInfo = [this](std::string* n, float* v) { const View V = view(); for (int k = 0; k < 4; ++k) { n[k] = V.cell[k].mode == EMPTY ? "" : V.cell[k].name; v[k] = V.cell[k].norm; } };
@@ -326,8 +326,8 @@ struct Screen {
         longPress(t);
         C.clear(BG); C.ty = -DY;
         header(C, V);
-        if (V.matrix) { matrix(C, V, t); return; }
-        if (V.pads) { pageBar(C, V); if (V.browse) browser(C, V); else padGrid(C, V, t); footer(C, V, t); return; }
+        if (V.matrix) { matrix(C, V, t); volumeOverlay(C, t); return; }
+        if (V.pads) { pageBar(C, V); if (V.browse) browser(C, V); else padGrid(C, V, t); footer(C, V, t); volumeOverlay(C, t); return; }
         pageBar(C, V);
         if (V.assign >= 0) pickList(C, V);
         else if (V.page == box::Panel::PRESET && naming()) keyboard(C, V);
@@ -337,6 +337,26 @@ struct Screen {
         else { tabsInBand = !V.tabs.empty() && V.sw.empty() && !stepPage;
             grid(C, V, now); if (V.seq >= 0 || V.pat >= 0) steps(C, V); if (V.nseq) noteSteps(C, V); kindView(C, V); switches(C, V); }
         footer(C, V, now);
+        volumeOverlay(C, t);
+    }
+
+    // the volume knob turned: the level, big in the middle of the screen, for a moment (1.2 s, then it fades)
+    int volSeen = -1; double volAt = -10;
+    void volumeOverlay(Canvas& C, double t) {
+        const int tk = box.volTick.load();
+        if (volSeen < 0) volSeen = tk;
+        if (tk != volSeen) { volSeen = tk; volAt = t; }
+        const float a = std::clamp(1.f - (float) (t - volAt - 1.2) / .4f, 0.f, 1.f);
+        if (a <= 0) return;
+        const float v = std::clamp(box.master.load() / 1.2f, 0.f, 1.f);
+        const float x0 = 400, x1 = 880, y0 = DY + 270, y1 = DY + 450, bx0 = x0 + 36, bx1 = x1 - 36, by = y1 - 52;
+        C.rrect(x0 - 2, y0 - 2, x1 + 2, y1 + 2, 22, rgb(60, 60, 66), a);
+        C.rrect(x0, y0, x1, y1, 20, rgb(16, 16, 19), a);
+        C.text(bold, 22, (x0 + x1) / 2, y0 + 44, "VOLUME", TXT2, 1, a);
+        char b[16]; std::snprintf(b, sizeof b, "%d", (int) std::lround(v * 100));
+        C.text(bold, 64, (x0 + x1) / 2, y0 + 112, b, TXT, 1, a);
+        C.rrect(bx0, by, bx1, by + 14, 7, TRACK, a);
+        if (v > 0) C.rrect(bx0, by, bx0 + std::max(14.f, (bx1 - bx0) * v), by + 14, 7, partCol(box.selected.load()), a);
     }
 
     void header(Canvas& C, const View& V) {

@@ -36,11 +36,15 @@
 //                 Y to two destinations, like the VCS3's joystick: then the stick modulates the part (the page
 //                 buttons and the tabs move along the pages), except in the menus that need it, where it navigates
 //                 and its modulation pauses (joyNav)
+//   egg           the PAGE 2 key shows an egg: its page opens on release; held, then a part button 1-4: the hidden games
+//                 on that part (the same again leaves them)
 //   a page button pressed again: the page's next tab (next LFO, sequencer, effect, DR8 track)
 //   push knob 1-8 back to the default value (a level with an on / off switch: push = on / off)
 //   on / off switches and two-way choices (SAW on, SYNC, SUB OCTAVE -1 / -2...) take no knob: they are buttons along the
 //   bottom of the touch screen, with the controls of their section (MAX_SW per group)
-//   volume pot    master volume
+//   volume knob   (the Sinecraft: a ninth encoder, flush with the others, no ring) the master volume, shown a moment
+//                 big on the screen; in the menus with a list (sounds, CUSTOM's list, the presets, a name) it scrolls
+//                 instead, and its push is OK there. Held 2 s: the machine on / off. (The Polycraft keeps its pot, CC 7.)
 #pragma once
 #include "Box.h"
 #include "PluginPages.h"
@@ -1226,6 +1230,9 @@ struct Panel {
     // effect to pick on FX CHAIN) take it back for a moment: it navigates there and its modulation pauses (0).
     float joyRaw[2] {};
     std::function<bool(const uint8_t*, size_t)> intercept;   // the hidden games (ui/Games.h): true = the message is theirs
+    // the egg (the PAGE 2 key) held + a part button: the hidden games on that part (ui/Games.h sets eggCombo)
+    bool eggHeld = false, eggUsed = false;
+    std::function<void(int)> eggCombo;
     bool joyMods(int t) {
         const auto& B = box.tr[(size_t) t].bm; const int j = Track::BM_JOY;
         return (B[(size_t) j].load() >= 1 && B[(size_t) (j + 1)].load() != 0) || (B[(size_t) (j + 2)].load() >= 1 && B[(size_t) (j + 3)].load() != 0);
@@ -1233,6 +1240,18 @@ struct Panel {
     bool joyMenu() { return naming || browsing || assign >= 0 || keys || (page == FX && fxSel >= 0) || page == PRESET || page == SYNC; }
     bool joyNav() { return joyMenu() || !joyMods(box.selected.load()); }
     void joyUpdate() { const bool on = !joyMenu(); box.joyX.store(on ? joyRaw[0] : 0.f); box.joyY.store(on ? joyRaw[1] : 0.f); }
+    // the volume encoder: in a list it scrolls (and its push is OK), elsewhere it is the master volume (0..1.2,
+    // as the pot was), 100 steps from silence to the top, faster when turned fast (the firmware's acceleration)
+    bool volList() const { return browsing || naming || assign >= 0 || page == PRESET; }
+    void volTurn(int d) {
+        if (browsing || assign >= 0) { knob(8, d); return; }
+        if (naming || page == PRESET) { knob(0, d); return; }
+        box.master.store(std::clamp(box.master.load() + d * .012f, 0.f, 1.2f)); box.volTick.fetch_add(1);
+    }
+    void volPush() {
+        if (browsing || naming || assign >= 0) { push(8); return; }
+        if (page == PRESET) push(0);
+    }
     // MIDI from the panel
     void midi(const uint8_t* b, size_t n) {
         Guard lk(mx);
@@ -1245,14 +1264,20 @@ struct Panel {
         else if (st == 0xB0 && (b[1] == 25 || b[1] == 26)) {   // the joystick's position (64: centre)
             joyRaw[b[1] - 25] = std::clamp((b[2] - 64) / 63.f, -1.f, 1.f); joyUpdate(); }
         else if (st == 0xB0 && b[1] == 7) box.master.store(b[2] / 127.f * 1.2f);
+        else if (st == 0xB0 && b[1] == 27) volTurn(b[2] < 64 ? b[2] : b[2] - 128);   // the volume encoder (v1.4)
         else if (st == 0x90 || st == 0x80) {
             const bool on = st == 0x90 && b[2] > 0; const int note = b[1];
             if (note == 16 + KEYS_BTN) { if (on) keysToggle(); }
             else if (note >= 16 && note < 16 + NBUTTON && keys) keyPlay(note - 16, on);   // the keyboard: a note while held
+            else if (note == 16 + PAGE2) {   // the egg key (PAGE 2): its page on release, unless it made a combo with a part
+                if (on) { eggHeld = true; eggUsed = false; }
+                else { if (eggHeld && !eggUsed) pagePress(PAGE2); eggHeld = false; } }
+            else if (note >= 32 && note < 36 && on && eggHeld) { eggUsed = true; if (eggCombo) eggCombo(note - 32); }   // egg + part 1-4: the hidden games
             else if (note >= 16 && note < 16 + NBUTTON && on) pagePress(note - 16);
             else if (note >= 32 && note < 36 && on) host.command("p " + std::to_string(note - 31));
             else if (note < 9 && on) push(note);
-            else if (note == 9 && on) host.command("poweroff");   // DÉFILER held 2 s (the panel's firmware): switch the machine off
+            else if (note == 9 && on) host.command("poweroff");   // held 2 s (the volume knob's push, the Polycraft's joystick push): switch the machine off
+            else if (note == 10 && on) volPush();   // the volume encoder's push: OK in a list
             else if ((note == 56 || note == 57) && on) box.kbdOct.store(std::clamp(box.kbdOct.load() + (note == 57 ? 1 : -1), -3, 3));   // OCT - / +
             // notes 40-55, the Polycraft's 16 step buttons: for the sequencers and modulation, still to come
         }
