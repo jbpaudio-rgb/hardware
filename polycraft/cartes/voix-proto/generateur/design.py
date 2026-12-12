@@ -6,8 +6,9 @@ Une voix complète du Polycraft v2, pour valider le circuit avant la carte voix 
   Deux AS3310 : ENV MOD (filtre, dosée par la cellule 4 de la SSI2164 du mélangeur) et ENV (ampli).
 
 Toutes les tensions de contrôle arrivent sur la nappe J1 (2x20, brochage prévu pour la v2), en 0 à 5 V.
-Chacune a une valeur par défaut (résistances de 10k vers +5 V ou GND) : sans nappe, avec seulement
-une alimentation Eurorack (J2) et les jacks PITCH / GATE / OUT, la voix joue un son de dent de scie filtré.
+Pas de jacks : c'est une voix de synthé polyphonique, tout passe par la nappe. Chaque tension a une valeur
+par défaut (10k vers +5 V ou GND) : sur le banc, avec l'alimentation Eurorack (J2), il suffit d'amener PITCH et
+GATE sur J1 et d'écouter OUT pour entendre une dent de scie filtrée.
 
 Coordonnées en mm sur la carte, origine en haut à gauche, y vers le bas. La carte KiCad ajoute OFFSET.
 """
@@ -21,7 +22,7 @@ PLANES = ("GND", "+12V")          # In1.Cu = GND, In2.Cu = +12V
 POWER_NETS = ("-12V", "-5V", "+5VL", "EUR12P", "EUR12N")
 MID_NETS = ()
 TEXT_POS = (95, 90)
-W, H = 142.0, 97.0
+W, H = 132.0, 97.0
 
 FP = {
     "R0603": f"{LIB}/fp/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod",
@@ -117,7 +118,7 @@ PIN_NAMES = {}
 # J1 : nappe 2x20 vers la future carte principale v2 (brochage de la carte voix v2, une voix)
 J1_PINS = {1: "+12V", 2: "+12V", 3: "GND", 4: "GND", 5: "-12V", 6: "-12V", 7: "GND", 8: "GND",
            9: "PITCH", 10: "GND", 11: "GATE", 12: "GND", 13: "CUT", 14: "VEL", 15: "TUNE", 16: "OUT",
-           17: "RES", 18: "LPBP", 19: "MSAW", 20: "MTRI", 21: "MPUL", 22: "PWM", 23: "EAMT", 24: "GND",
+           17: "RES", 18: "LPBP", 19: "MSAW", 20: "GND", 21: "MPUL", 22: "PWM", 23: "EAMT", 24: "MTRI",
            25: "AA", 26: "AD", 27: "AS", 28: "AR", 29: "FA", 30: "FD", 31: "FS", 32: "FR"}
 for k in range(33, 41):
     J1_PINS[k] = "GND"
@@ -132,14 +133,7 @@ add("J2", "IDC10", "Eurorack 2x5", 8.0, 73.0, 0, {str(k): v for k, v in J2_PINS.
     sym=("Alim Eurorack (banc)", [str(k) for k in range(1, 11)]), lcsc="", hand=True)
 PIN_NAMES["J2"] = {"1": "-12V", "2": "-12V", "9": "+12V", "10": "+12V"}
 
-# Jacks de banc : PITCH (1V/oct), GATE, OUT. TN = contact de repos de la pointe.
-add("J3", "JACK", "PJ398SM", 134.0, 6.0, 0, {"S": "GND", "TN": "GND", "T": "JPITCH"},
-    sym=("Jack PITCH 1V/oct", ["T", "S", "TN"]), lcsc="", hand=True)
-add("J4", "JACK", "PJ398SM", 134.0, 28.0, 0, {"S": "GND", "TN": "GND", "T": "JGATE"},
-    sym=("Jack GATE", ["T", "S", "TN"]), lcsc="", hand=True)
-add("J5", "JACK", "PJ398SM", 134.0, 50.0, 0, {"S": "GND", "T": "JOUT"},
-    sym=("Jack OUT", ["T", "S", "TN"]), lcsc="", hand=True)
-for i, (hx, hy) in enumerate([(3.5, 3.5), (W - 3.5, H - 3.5), (3.5, H - 3.5), (125.5, 3.5)]):
+for i, (hx, hy) in enumerate([(3.5, 3.5), (W - 3.5, H - 3.5), (3.5, H - 3.5), (W - 3.5, 3.5)]):
     add(f"H{i + 1}", "HOLE", "M3", hx, hy, 0, {}, sym=None, dnp=True, lcsc="")
 
 # ================= alimentation =================
@@ -200,7 +194,6 @@ C("10nF", "PWMP", "GND", "VL")
 R("10k", "PULSE", "GND", "VL")
 # sommateur de fréquence (broche 15)
 R("100k", "PITCH", "FCV", "VR")
-R("100k", "JPITCH", "FCV", "VR")
 R("100k", "TUNEW", "FCV", "VR")
 R("360k", "+12V", "FCV", "VR")
 R("470", "FCV", "FCVB", "VR")
@@ -345,7 +338,6 @@ PIN_NAMES["U8"] = TL
 cluster("OU", 109.5, 46.0, 3)
 R("30k", "OIV", "OUT", "OU")
 C("100pF", "OIV", "OUT", "OU")
-R("1k", "OUT", "JOUT", "OU")
 C("100nF", "+12V", "GND", "OU")
 C("100nF", "GND", "-12V", "OU")
 
@@ -353,21 +345,17 @@ C("100nF", "GND", "-12V", "OU")
 # temps A, D, R : la broche attend 0 à -240 mV (0 = rapide). Réseau passif depuis 0 à 5 V :
 #   entrée -> 18,7k -> broche ; -5 V -> 18,7k -> broche ; broche -> 1k -> GND
 #   5 V -> 0 mV (rapide, ~1,4 ms) ; 0 V -> -241 mV (lent, ~13 s)
-cluster("GT", 97.0, 64.0, 3, dx=5.2)
-Dd("B5819W", "GATEN", "GATE", "GT")       # OU à diodes : nappe ou jack
-Dd("B5819W", "GATEN", "JGATE", "GT")
-R("100k", "GATEN", "GND", "GT")
 
 
 def envelope(u, x, tag, out, a, d, s, r, cl_left, cl_right):
     add(u, "SOIC16", "AS3310", x, 74.0, 0,
-        {"1": f"{tag}CAP", "2": out, "4": "GATEN", "5": f"{tag}TRIG", "6": f"{tag}VEE", "7": "GND",
+        {"1": f"{tag}CAP", "2": out, "4": "GATE", "5": f"{tag}TRIG", "6": f"{tag}VEE", "7": "GND",
          "8": f"{tag}CC", "9": f"{tag}SP", "10": f"{tag}IIN", "11": "+12V", "12": f"{tag}DP", "13": f"{tag}RP",
          "14": "GND", "15": f"{tag}AP"}, sym=(f"AS3310 ({tag})", list(EG)), lcsc="", hand=True)
     PIN_NAMES[u] = EG
     C("47nF", f"{tag}CAP", "GND", cl_left, fp="C0805")   # timing : C0G
     R("30k", out, f"{tag}IIN", cl_left)
-    C("2.7nF", "GATEN", f"{tag}TRIG", cl_left)
+    C("2.7nF", "GATE", f"{tag}TRIG", cl_left)
     R("470", f"{tag}VEE", "-12V", cl_left)
     C("10nF", f"{tag}CC", "GND", cl_left)
     C("100nF", "+12V", "GND", cl_left)

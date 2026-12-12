@@ -34,7 +34,7 @@ Points clés :
 | Broche | Signal | Défaut sans nappe | Broche | Signal | Défaut sans nappe |
 |---|---|---|---|---|---|
 | 1, 2 | +12 V | | 19 | MSAW (niveau SAW) | 5 V |
-| 3, 4, 7, 8, 10, 12, 24, 33–40 | GND | | 20 | MTRI (niveau TRI) | 0 V |
+| 3, 4, 7, 8, 10, 12, 20, 33–40 | GND | | 24 | MTRI (niveau TRI) | 0 V |
 | 5, 6 | −12 V | | 21 | MPUL (niveau PULSE) | 0 V |
 | 9 | PITCH (1 V/oct) | 0 V | 22 | PWM (0 à 5 V = 0 à 100 %) | 2,5 V |
 | 11 | GATE (logique, 5 V conseillé) | bas | 23 | EAMT (ENV AMT) | 2,5 V |
@@ -47,19 +47,21 @@ Les valeurs par défaut viennent de résistances de 10k vers +5 V ou la masse. U
 
 ## Essai sur le banc, sans carte principale
 
+La carte n'a pas de jacks : c'est une voix de synthé polyphonique, tout passe par la nappe J1.
+
 1. Alimenter par **J2** (embase Eurorack 2×5, ±12 V). Ne pas brancher J2 et la nappe en même temps.
-2. Envoyer une tension 1 V/oct dans le jack **PITCH** et une porte (gate) de 5 V dans le jack **GATE**.
-3. Écouter le jack **OUT** : une dent de scie filtrée, enveloppe rapide.
+2. Amener une tension 1 V/oct sur **PITCH** (broche 9 de J1) et une porte (gate) de 5 V sur **GATE** (broche 11).
+3. Écouter **OUT** (broche 16, masse sur la broche 12) : une dent de scie filtrée, enveloppe rapide.
 4. Calibrer le VCO comme pour Polymoon : **RV1** pour l'échelle 1 V/oct, **RV2** pour les aigus, **RV3** pour l'accord de base.
 
-Pour essayer les autres réglages sans carte principale, il suffit d'amener une tension de 0 à 5 V sur la broche voulue de J1 (un potentiomètre entre +5 V et la masse, par exemple).
+Pour essayer les autres réglages, il suffit d'amener une tension de 0 à 5 V sur la broche voulue de J1 (un potentiomètre entre +5 V et la masse, par exemple). Une petite carte d'essai qui reçoit la nappe 2×20 et sort PITCH, GATE et OUT sur des jacks rend ça plus confortable.
 
 ## Carte
 
-- 142 × 97 mm, 4 couches : In1 = GND, In2 = +12 V.
+- 132 × 97 mm, 4 couches : In1 = GND, In2 = +12 V.
 - 4 trous M3.
 - Entièrement routée par Freerouting 1.9 avec les scripts de `generateur/` (repris de la carte voix v1). Freerouting est lancé avec `-mt 0` (sans optimisation, qui ne se termine pas ici).
-- DRC de KiCad : aucune connexion manquante, aucune erreur électrique. Restent 6 liaisons thermiques au plan incomplètes (une seule branche), comme sur la v1, et des avertissements de sérigraphie.
+- DRC de KiCad : aucune connexion manquante, aucune erreur électrique. Restent 5 liaisons thermiques au plan incomplètes (une seule branche), comme sur la v1, et des avertissements de sérigraphie.
 
 ## À vérifier avant de commander
 
