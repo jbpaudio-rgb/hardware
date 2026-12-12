@@ -23,12 +23,21 @@ struct Games {
     box::Box& box; box::Panel& panel; Host h; Pix pix;
     std::function<void(std::string*, float*)> knobInfo;   // the 4 first controls of the page shown (names, 0-1)
     bool active = false, pending = false; int state = 0;   // state 0: the menu, 1: a game
-    std::vector<std::unique_ptr<Game>> list; int sel = 0, cur = -1, savedPage = 0; int hi[8] {};
+    std::vector<std::unique_ptr<Game>> list; int sel = 0, cur = -1, savedPage = 0; int hi[32] {};
     double lastT = -1; int secret[4] { -1, -1, -1, -1 }; double secretAt[4] {}; float navAcc = 0, joyRep = 0; bool rep = false;
     float swing = -1;
 
+    int fT = -1, fI = -1, fE = -1; float fV = 0, fLast = -1e9f;   // the FILTER knob 1 a game moved, and its value before
+    void filtRestore() { if (fI >= 0) panel.setp(fT, fI, fV); fI = -1; fLast = -1e9f; }
     Games(box::Box& b, box::Panel& p, box::PanelHost& ph) : box(b), panel(p), h(b, ph), list(makeGames()) {
         panel.intercept = [this](const uint8_t* m, size_t n) { return onPanel(m, n); };
+        h.filt = [this](float n) {
+            const int t = box.selected.load(), i = panel.knobId(t, 0), e = box.tr[(size_t) t].e.load(); if (i < 0 || box::Panel::isVirtual(i)) return;
+            auto& E = panel.eng(t); if (i >= E.np) return;
+            if (fT != t || fI != i || fE != e) { filtRestore(); fT = t; fI = i; fE = e; fV = box.tr[(size_t) t].shown[(size_t) e][(size_t) i].load(); }
+            const float lo = E.D[i].mn, hi2 = E.D[i].mx, v = lo + clampf(n, 0, 1) * (hi2 - lo);
+            if (std::fabs(v - fLast) > (hi2 - lo) * .004f) { panel.setp(t, i, v); fLast = v; }
+        };
     }
     bool on() const { return active || pending; }
     void open() { pending = true; }
@@ -37,7 +46,7 @@ struct Games {
     }
     void leave() { if (cur >= 0) stopGame(); h.reset(); active = false; panel.page = savedPage; }
     void startGame(int i) { cur = i; state = 1; list[(size_t) i]->start(h); swing = -1; }
-    void stopGame() { if (cur >= 0) { hi[cur] = std::max(hi[cur], list[(size_t) cur]->score); } h.reset(); state = 0; cur = -1; }
+    void stopGame() { if (cur >= 0) { hi[cur] = std::max(hi[cur], list[(size_t) cur]->score); } h.reset(); filtRestore(); state = 0; cur = -1; }
     void back() { if (state == 1) stopGame(); else leave(); }
     void act(int b) {
         if (state == 0) { if (b == 0) startGame(sel); return; }
@@ -70,6 +79,7 @@ struct Games {
             const bool down = st == 0x90 && b[2] > 0; const int note = b[1];
             if (note >= 32 && note < 36) return false;   // the part buttons
             if (note < 8) return note < 4 ? false : true;   // knobs 1-4 pushed: back to their default value
+            if (note == 8 || note == 17) h.aHeld = down;
             if (!down) return true;
             if (note == 8 || note == 17) act(0); else if (note == 18) act(1); else if (note == 16) back();
             return true;
@@ -86,7 +96,7 @@ struct Games {
     }
     void touch(int what, float x, float y) {
         if (what != 0) return; const float lx = (x - 40) / 3, ly = y / 3;
-        if (state == 0) { const int r = (int) std::floor((ly - 58 + 6) / 18); if (r >= 0 && r < (int) list.size()) { if (r == sel) startGame(r); else sel = r; } return; }
+        if (state == 0) { const int r = menuOff() + (int) std::floor((ly - 54 + 6) / 16); if (r >= 0 && r < (int) list.size()) { if (r == sel) startGame(r); else sel = r; } return; }
         Game& g = *list[(size_t) cur]; if (g.over) { act(0); return; } g.tap(h, lx, ly);
     }
 
@@ -107,8 +117,9 @@ struct Games {
         joyRep -= dt; if (h.iy && joyRep <= 0) { navAcc -= h.iy; joyRep = rep ? .16f : .45f; rep = true; } if (!h.iy) { joyRep = 0; rep = false; }
         nav();
         pix.clear(0); pix.txt("SINECRAFT", W / 2, 10, 2, WHITE, 1); pix.txt("SECRET GAMES", W / 2, 28, 1, ACC, 1); pix.rect(24, 42, W - 48, 1, rgb(38, 38, 38));
-        for (int i = 0; i < (int) list.size(); ++i) {
-            const float y = 58.f + i * 18; const bool s = i == sel; const Game& g = *list[(size_t) i];
+        const int off = menuOff(); if (off > 0) pix.txt("+", 18, 54, 1, DIM); if (off + MV < (int) list.size()) pix.txt("+", 18, 54 + (MV - 1) * 16, 1, DIM);
+        for (int i = off; i < std::min((int) list.size(), off + MV); ++i) {
+            const float y = 54.f + (i - off) * 16; const bool s = i == sel; const Game& g = *list[(size_t) i];
             if (s) pix.rect(28, y - 4, 244, 13, WHITE);
             pix.txt(g.name(), 38, y, 1, s ? 0 : WHITE); pix.txt(g.tag(), 206, y, 1, s ? 0 : DIM);
             if (!g.ambient()) pix.txt("HI " + std::to_string(hi[i]), 266, y, 1, s ? 0 : DIM, 2);
@@ -121,6 +132,8 @@ struct Games {
         for (auto& e : E) pix.line(V[e[0]][0], V[e[0]][1], V[e[1]][0], V[e[1]][1], ACC);
         bars();
     }
+    static constexpr int MV = 10;
+    int menuOff() const { return std::clamp(sel - 4, 0, std::max(0, (int) list.size() - MV)); }
     void nav() { while (navAcc >= 1) { navAcc -= 1; sel = (sel + 1) % (int) list.size(); } while (navAcc <= -1) { navAcc += 1; sel = (sel + (int) list.size() - 1) % (int) list.size(); } }
     void bars() {   // the 4 first controls of the part's FILTER page, like knobs 1-4
         std::string nm[4]; float v[4] {}; if (knobInfo) knobInfo(nm, v);

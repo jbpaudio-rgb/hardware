@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -115,6 +116,11 @@ struct Host {
     uint32_t seed = 0x2545f491u;
     float rnd() { seed = seed * 1664525u + 1013904223u; return (float) (seed >> 8) / 16777216.f; }
     std::string toastS; float toastT = 0;
+    bool aHeld = false;               // A (the joystick's push or VOICE) held down
+    std::function<void(float)> filt;  // the part's FILTER page, knob 1 (its cutoff on most engines), 0-1; put back when the game ends
+    // notes a little later (jingles, the ear trainer): seconds from now
+    struct Later { float at; int m; float vel; int ms; }; std::vector<Later> later;
+    void noteIn(float sec, int m, float vel, int ms) { later.push_back({ T + sec, m, vel, ms }); }
     void toast(const std::string& s) { toastS = s; toastT = 2; }
     Host(box::Box& b, box::PanelHost& p) : box(b), ph(p) {}
 
@@ -173,6 +179,7 @@ struct Host {
     void drone(bool on, int base = 45) { dWant = on; dBase = base; }
     void droneOff() { if (dCur < 0) return; box::Msg x; x.k = box::MIDI; x.m[0] = 0x80; x.m[1] = (uint8_t) dCur; x.m[2] = 0; ph.send(dPart, x); dCur = -1; }
     void tick(float dt) {
+        for (size_t i = 0; i < later.size();) { if (later[i].at <= T) { note(later[i].m, later[i].vel, later[i].ms); later.erase(later.begin() + (long) i); } else ++i; }
         if (box.inNoteN.load() != seenN) { if (seenN >= 0) { const int n = box.inNote.load(); if (n >= 0) { played = n % 12; static const char* NN[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }; toast(std::string("KEY ") + NN[played]); } } seenN = box.inNoteN.load(); }
         if (part() != sPart && sPart >= 0) { sPart = part(); gset(1004, (float) sPart); }
         dVolHold -= dt;
@@ -184,7 +191,17 @@ struct Host {
             dPart = part(); ph.send(dPart, x); dCur = n;
         }
     }
-    void reset() { droneOff(); dWant = false; seq(false); clearCells(); }
+    void reset() { droneOff(); dWant = false; seq(false); clearCells(); later.clear(); }
+    // an arpeggio on the step player: 8 notes of the key on the 8ths of lane l (16 steps)
+    void arp(int l, int level, float vel, int base = 57) {
+        static const int pat[8] = { 0, 2, 4, 2, 5, 4, 2, 1 };
+        for (int i = 0; i < 8; ++i) { cell(i * 2, l, out(scale(pat[i] + level, base)), vel); cell(i * 2 + 1, l, 0, 0); }
+    }
+    // the moods of the ambient games: ways of playing inside the part's scale (step between notes, octave)
+    static const char* moodName(int m) { static const char* N[4] = { "DAWN", "NIGHT", "DRIFT", "GLASS" }; return N[((m % 4) + 4) % 4]; }
+    int mnote(int mood, int k, int base) const { static const int st[4] = { 1, 1, 3, 2 }, oc[4] = { 12, 0, 0, 12 }; const int m = ((mood % 4) + 4) % 4; return scale(k * st[m], base + oc[m]); }
+    struct Watch { int key = -1, part = -1, mask = -1; bool drum = false; };   // to rewrite a game's cells when the key or the part changes
+    bool changed(Watch& w) const { if (w.key == root() && w.part == part() && w.mask == mask() && w.drum == drums()) return false; w = { root(), part(), mask(), drums() }; return true; }
 };
 
 // a game

@@ -84,12 +84,14 @@ when the terminal closes (as a service). Fonts: DejaVu Sans Condensed (`third_pa
 ## The hidden games
 
 An easter egg: press the part buttons **4, 3, 2, 1** one after the other within 3 s (or type `games`) and a menu of
-little games takes the screen (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`): WAVE TUNNEL (3D), PIXEL JUMP and
-MONKEY JAM (2D), BEAT BUGS (generative drums). They have no sound of their own: they play the selected part like a
+little games takes the screen (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
+PATCH and SINE QUEST (3D); PIXEL JUMP, MONKEY JAM, BRICKS, SIMON, EAR TRAINER, SNAKE and FILTER RIDER (2D); ORBITS,
+RAIN POND, CELLS and BEAT BUGS (generative, they play by themselves). They have no sound of their own: they play the selected part like a
 sequencer, notes on a synth engine and drum hits on DR8, DFAM or SAMPLER, in the part's key (the QUANTIZER's key and
 scale, else A minor pentatonic; a note played on a keyboard sets the key, and the drone follows it) and at the box's
 tempo. Their rhythms go through the box's own step player (`Box::gameRun`, 32 steps x 12 lanes on the audio thread), so
-they stay in time whatever the screen's frame rate.
+they stay in time whatever the screen's frame rate. Some move the part's FILTER knob 1 as you play (the plane's altitude, the ball's height, the
+rider's, the brightness of the ambient ones); it goes back where it was when the game ends.
 
 Panel while they run: the joystick moves (its push = A), VOICE = A, `+` = B, ENGINE = back (game -> menu -> synth);
 knobs 1-4 stay on the part's FILTER page (the bars at the bottom of the picture), knob 5 = the drone's level, knob 6 =

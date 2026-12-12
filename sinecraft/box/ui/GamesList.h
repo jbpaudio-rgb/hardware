@@ -135,7 +135,7 @@ struct PixelJump : Game {
     void start(Host& h) override {
         build(); px = 2 * TS; py = 10 * TS; vx = vy = 0; face = 1; ground = false; camX = 0; score = 0; lives = 3; combo = 0; over = won = false; flash = inv = 0; anim = 0; shotCd = 0;
         coins = 0; lBass = lEcho = lAcc = false; shots.clear(); pops.clear(); safeX = px; safeY = py; jumpBuf = coyote = 0; enc = 0; aKey = -1;
-        h.drone(true, 45); music(h); h.seq(true, 16, 140, .06f); h.toast("PIXEL JUMP");
+        h.drone(true, 45); music(h); h.seq(true, 16, 140, .06f);
     }
     void music(Host& h) {   // the arpeggio, and the layers the blocks added
         static const int pat[8] = { 0, 2, 4, 2, 5, 4, 2, 1 };
@@ -279,7 +279,7 @@ struct BeatBugs : Game {
         for (int i = 0; i < 30; ++i) deco.push_back({ ((float) (int) (h.rnd() * 7) + .5f + 1.6f) / 8.6f, h.rnd() * TAU, h.rnd() * TAU, h.rnd() < .45f, FC[(int) (h.rnd() * 5) % 5] });
         tufts.clear(); while (tufts.size() < 70) { const float x = h.rnd() * W, y = 14 + h.rnd() * (H - 32), u = (x - CX) / EX, v = (y - CYG) / EY; if (u * u + v * v > 1.08f) tufts.push_back({ x, y, h.rnd() * TAU, h.rnd() < .5f ? rgb(47, 106, 36) : rgb(63, 138, 46) }); }
         pollen.clear(); for (int i = 0; i < 24; ++i) pollen.push_back({ h.rnd() * W, h.rnd() * H, (h.rnd() - .5f) * 8, -3 - h.rnd() * 5, h.rnd() * TAU });
-        h.drone(false); writeHalf(h, 0); writeHalf(h, 1); h.seq(true, 32, 120, swing); h.toast("EAT OR FEED THE BUGS");
+        h.drone(false); writeHalf(h, 0); writeHalf(h, 1); h.seq(true, 32, 120, swing);
     }
     void writeHalf(Host& h, int hf) {   // the bar as it will play, into steps hf*16..hf*16+15 of the step player
         const bool fill = bar % 8 == 7;
@@ -447,7 +447,7 @@ struct MonkeyJam : Game {
         mk[0] = { "BONGO", 120, .6f, false, 0, 0, 0, 0, {} }; mk[1] = { "COCO", 280, .6f, false, 0, 0, 0, 0, {} };
         vines.clear(); for (int i = 0; i < 7; ++i) vines.push_back({ 20 + i * 58 + h.rnd() * 20, 30 + h.rnd() * 50, h.rnd() * TAU });
         flies.clear(); for (int i = 0; i < 14; ++i) flies.push_back({ h.rnd() * W, 40 + h.rnd() * 120, h.rnd() * TAU });
-        h.drone(false); genBar(h); writeHalf(h, 0); genBar(h); writeHalf(h, 1); bar = 0; h.seq(true, 32, 110, swing); h.toast("KEEP THE MONKEYS GROOVING");
+        h.drone(false); genBar(h); writeHalf(h, 0); genBar(h); writeHalf(h, 1); bar = 0; h.seq(true, 32, 110, swing);
     }
     bool can(const M& m) const { return !m.sleep && !m.dizzy; }
     static void euc(int k, bool* o) { for (int i = 0; i < 16; ++i) o[i] = k > 0 && (int) std::floor(i * k / 16.0) != (int) std::floor((i - 1) * k / 16.0); }
@@ -595,9 +595,20 @@ struct MonkeyJam : Game {
     }
 };
 
+} // namespace games
+} // namespace ui
+
+#include "GamesMore.h"
+
+namespace ui {
+namespace games {
+
 inline std::vector<std::unique_ptr<Game>> makeGames() {   // 3D, then 2D, then the generative ones
     std::vector<std::unique_ptr<Game>> v;
-    v.push_back(std::make_unique<WaveTunnel>()); v.push_back(std::make_unique<PixelJump>()); v.push_back(std::make_unique<MonkeyJam>()); v.push_back(std::make_unique<BeatBugs>());
+    v.push_back(std::make_unique<WaveTunnel>()); v.push_back(std::make_unique<SkyPatch>()); v.push_back(std::make_unique<SineQuest>());
+    v.push_back(std::make_unique<PixelJump>()); v.push_back(std::make_unique<MonkeyJam>()); v.push_back(std::make_unique<Bricks>()); v.push_back(std::make_unique<Simon>());
+    v.push_back(std::make_unique<EarTrainer>()); v.push_back(std::make_unique<Snake>()); v.push_back(std::make_unique<FilterRider>());
+    v.push_back(std::make_unique<Orbits>()); v.push_back(std::make_unique<RainPond>()); v.push_back(std::make_unique<Cells>()); v.push_back(std::make_unique<BeatBugs>());
     return v;
 }
 
