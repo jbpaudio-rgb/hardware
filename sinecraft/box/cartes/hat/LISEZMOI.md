@@ -34,7 +34,7 @@ dtoverlay=uart2-pi5
   - PCM5122 à l'adresse 0x4D, maître d'horloge.
   - Ses GPIO3 et GPIO6 activent les oscillateurs 48 kHz et 44,1 kHz.
   - PCM1863 à l'adresse 0x4A.
-- L'ampli casque (TPA6130A2, adresse 0x60) est désactivé dans cet overlay, qui n'a pas de paramètre pour l'activer. octavio-box l'allumera et réglera son volume directement en I2C.
+- L'ampli casque (TPA6130A2, adresse 0x60) : le pilote hifiberry-dacplusadcpro le détecte tout seul sur l'I2C et l'ajoute à la carte son (contrôles ALSA « TPA6130A2 Headphone Playback Volume/Switch »). octavio-box règle donc son volume par ces contrôles ALSA, et seulement en I2C direct si le pilote ne l'a pas pris.
 - MIDI : UART2, GPIO4 = TX et GPIO5 = RX, à 31 250 bauds.
 
 ## Broches utilisées sur le connecteur

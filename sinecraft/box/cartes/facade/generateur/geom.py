@@ -42,7 +42,7 @@ def dist_field(o, X, Y):
         return np.hypot(ax + t * dx - X, ay + t * dy - Y) - o["r"]
     q = o["pd"]
     if q["kind"] == "np":
-        return np.hypot(X - q["x"], Y - q["y"]) - (q["drill"] or q["w"]) / 2 - 0.12   # holes want 0.25 mm
+        return np.hypot(X - q["x"], Y - q["y"]) - max(q["drill"] or 0, q["w"] or 0) / 2 - 0.12   # holes want 0.25 mm (and some NPTH pads carry a copper ring)
     if q["shape"] == "circle":
         return np.hypot(X - q["x"], Y - q["y"]) - q["w"] / 2
     a = math.radians(q["angle"])

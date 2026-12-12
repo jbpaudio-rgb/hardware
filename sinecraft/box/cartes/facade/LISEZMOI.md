@@ -46,7 +46,7 @@ Ces valeurs sont dans les capacités standard 4 couches de JLCPCB.
 | RV1 | Potentiomètre Alps RK09L1140A2U, 10 kΩ linéaire | C470448 |
 
 - La façade contient des LED WS2812 : JLCPCB demande alors l'assemblage standard.
-- Pour les encodeurs et le potentiomètre, la position donnée est le centre de la pièce. Vérifie dans l'aperçu de JLCPCB que leurs broches tombent dans les trous.
+- Pour les encodeurs et le potentiomètre, la position donnée est le centre de leurs pastilles (pas l'axe : 0,25 mm d'écart pour les encodeurs, 3,75 mm pour le potentiomètre). Vérifie dans l'aperçu de JLCPCB que leurs broches tombent dans les trous.
 - Les interrupteurs Choc rouges sont linéaires, sans clic. Pour un toucher différent, remplace C400229 dans `jlcpcb-bom.csv` par un autre Choc v1 de LCSC.
 - `octavio-facade-preview.png` : aperçu du routage.
 
