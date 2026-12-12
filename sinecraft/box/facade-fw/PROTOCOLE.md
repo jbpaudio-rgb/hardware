@@ -5,13 +5,15 @@ La façade est un périphérique USB-MIDI nommé **Octavio Facade**. Tous les me
 ## Façade → octavio-box
 | Contrôle | Message |
 |---|---|
-| Encodeurs 1 à 9 | CC 16 à 24, valeur relative : 1 à 63 = vers la droite, 127 à 65 = vers la gauche (127 = -1). Accéléré quand on tourne vite. |
-| Poussoirs des encodeurs 1 à 9 | Notes 0 à 8 (note on vélocité 127 en appuyant, note off en relâchant) |
+| Encodeurs 1 à 8 | CC 16 à 23, valeur relative : 1 à 63 = vers la droite, 127 à 65 = vers la gauche (127 = -1). Accéléré quand on tourne vite. |
+| Joystick incliné (à la place de l'encodeur 9) | CC 24, valeur relative : +1 vers la droite ou vers le bas, 127 (-1) vers la gauche ou vers le haut. Un pas tout de suite, puis des répétitions après 350 ms, de plus en plus rapides selon l'inclinaison (180 ms à mi-course, 50 ms à fond). |
+| Position du joystick (v1.2) | CC 25 = X, CC 26 = Y, de 0 à 127, 64 au repos (le joystick revient au centre). Zone morte de 8 % autour du centre, mesuré à la mise sous tension. |
+| Poussoirs des encodeurs 1 à 8, poussoir du joystick | Notes 0 à 8 (note on vélocité 127 en appuyant, note off en relâchant) |
 | Boutons de page ENGINE, VOICE, + (PAGE 2), FILTER, ENV, MOD, SEQ, FX, MIXER, KEYS (clavier) | Notes 16 à 25, note-on à l'appui et note-off au relâchement (le mode clavier s'en sert) |
 | Boutons de partie 1 à 4 | Notes 32 à 35 |
 | Potentiomètre de volume | CC 7, de 0 à 127 |
-| DÉFILER (poussoir de l'encodeur 9) tenu 2 s | Note 9 (on puis off) : octavio-box garde la session et éteint la machine |
-| Identité (au branchement, ou en réponse à la demande) | `F0 7D 4F 02 <version majeure> <version mineure> <nb encodeurs> <nb anneaux> F7` |
+| DÉFILER (poussoir du joystick) tenu 2 s | Note 9 (on puis off) : octavio-box garde la session et éteint la machine |
+| Identité (au branchement, ou en réponse à la demande) | `F0 7D 4F 02 <version majeure> <version mineure> <nb encodeurs + joystick = 9> <nb anneaux> F7` |
 
 ## octavio-box → façade
 | Message | Effet |
@@ -36,7 +38,12 @@ La façade limite elle-même le courant total des LED à environ 1,2 A.
 ## Allumer et éteindre (v1.1)
 - La façade reste alimentée par le 5 V du connecteur GPIO (J3, via D3) quand le Pi est arrêté : le Pi 5 coupe ses ports USB à l'arrêt, mais pas ses broches 5 V.
 - Sans hôte USB depuis 5 s (Pi arrêté), toutes les LED s'éteignent.
-- DÉFILER tenu 2 s :
+- DÉFILER (le poussoir du joystick) tenu 2 s :
   - Pi allumé : note 9. octavio-box enregistre la session (`~/octavio/.derniere-session`, rechargée au démarrage) puis lance `systemctl poweroff`.
   - Pi arrêté : GPIO28 passe à 1 pendant 300 ms. Q1 (2N7002) tire alors à la masse les pastilles du bouton d'alimentation du Pi 5 (J2), reliées à J5, et le Pi démarre.
 - L'appui court reste lecture / arrêt (note 8).
+
+## Joystick (v1.2)
+- Il remplace le gros encodeur 9. X sur GPIO27 (ADC1), Y sur GPIO29 (ADC3), son poussoir sur l'ancienne entrée du poussoir de l'encodeur 9.
+- Navigation : octavio-box reçoit ses inclinaisons comme des crans du knob 9 (CC 24), donc rien ne change de son côté.
+- Modulation : octavio-box lit CC 25 et 26. Page MOD > JOYSTICK : destination et quantité pour X et pour Y, et XY PLAY. Avec XY PLAY allumé, le joystick module la partie et ne navigue plus.

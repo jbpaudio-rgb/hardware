@@ -94,8 +94,10 @@ struct Track {
     std::array<std::atomic<int>, 6> ns {};   // NS_KEYS: on, len, rate, gatepct, transpose, rec
     std::atomic<int> nsStep { -1 }, nsRecPos { 0 };
     // the box's own LFOs 5-8 and sequencers 5-8 (the engines have 4 of each): LFO n (0-3) at 4n: rate, shape, destination,
-    // amount; sequencer q (0-3) at 16 + 18q: destination, amount, its 16 steps. Destinations as the engine's matrix.
-    static constexpr int BM_LFO = 0, BM_SEQ = 16, BM_N = 16 + 4 * 18;
+    // amount; sequencer q (0-3) at 16 + 18q: destination, amount, its 16 steps; the joystick at BM_JOY: X destination,
+    // X amount, Y destination, Y amount, XY PLAY (on: the stick modulates this part and no longer navigates).
+    // Destinations as the engine's matrix.
+    static constexpr int BM_LFO = 0, BM_SEQ = 16, BM_JOY = 16 + 4 * 18, BM_N = BM_JOY + 5;
     std::array<std::atomic<float>, BM_N> bm {};
     double bmPh[4] {}, bmRnd[4] {}; std::vector<int> bmTouched;
     int nsCur = -1; int64_t nsNext = 0, nsOff = 0; bool nsWas = false;   // MIDI learn: CC -> control, per engine (-1: the default map)
@@ -114,6 +116,7 @@ struct Box {
     std::atomic<bool> playing { false };
     std::atomic<float> masterMeter { 0 };
     std::atomic<float> master { .9f };     // master volume (the panel's volume knob)
+    std::atomic<float> joyX { 0 }, joyY { 0 };   // the panel's joystick, -1..1 (0 at rest: it springs back to the centre)
     struct Off { int t = -1, n = 0; int64_t due = 0; bool pad = false; };
     std::array<Off, 64> offs {};
     int64_t now = 0;
@@ -240,6 +243,11 @@ struct Box {
         }
         const int st = ((E.step() % 16) + 16) % 16;
         for (int q = 0; q < 4; ++q) { const int o = 16 + 18 * q; add((int) T.bm[(size_t) o].load(), T.bm[(size_t) (o + 2 + st)].load(), T.bm[(size_t) (o + 1)].load()); }
+        if (T.bm[(size_t) (Track::BM_JOY + 4)].load() > .5f) {   // XY PLAY: the joystick, like the VCS3's
+            const int j = Track::BM_JOY;
+            add((int) T.bm[(size_t) j].load(), joyX.load(std::memory_order_relaxed), T.bm[(size_t) (j + 1)].load());
+            add((int) T.bm[(size_t) (j + 2)].load(), joyY.load(std::memory_order_relaxed), T.bm[(size_t) (j + 3)].load());
+        }
     }
     bool recordHere = true;   // false in the browser's screen copy: the sound's copy records and sends the steps (recOut)
     Ring<Msg, 256> recOut;

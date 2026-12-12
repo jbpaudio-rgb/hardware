@@ -7,8 +7,9 @@
 //   volume pot                       -> CC 7 (0..127)
 //   host -> panel: CC 16..23 = ring values, SysEx F0 7D 4F ... for colours and single LEDs
 //
-// Pins (see the board): encoder n A/B = GPIO 2n / 2n+1 (n = 0..8), 74HC165 chain CLK 18, SH/LD 19, QH 20,
-// WS2812B data GPIO 22 (through a 5 V buffer), volume on GPIO 26 (ADC0).
+// Pins (see the board): encoder n A/B = GPIO 2n / 2n+1 (n = 0..7), 74HC165 chain CLK 18, SH/LD 19, QH 20,
+// WS2812B data GPIO 22 (through a 5 V buffer), volume on GPIO 26 (ADC0), joystick X on GPIO 27 (ADC1) and Y on
+// GPIO 29 (ADC3); its push is the 74HC165 input of the former encoder 9.
 #include <string.h>
 #include <stdlib.h>
 #include "pico/stdlib.h"
@@ -18,11 +19,12 @@
 #include "hardware/gpio.h"
 #include "tusb.h"
 #include "ws2812.pio.h"
+#include <math.h>
 
 #define FW_MAJOR 1
-#define FW_MINOR 1
+#define FW_MINOR 2
 
-#define N_ENC 9
+#define N_ENC 8                  // knobs 1-8; knob 9's turns now come from the joystick (CC 24)
 #define PIN_SR_CLK 18
 #define PIN_SR_LD 19
 #define PIN_SR_QH 20
@@ -30,6 +32,12 @@
 #define PIN_VOL 26
 #define PIN_PWR 28        // -> Q1 (2N7002): pulls the Pi 5's power-button pads (its J2) low, to switch it on
 #define ADC_VOL 0
+#define PIN_JOY_X 27
+#define PIN_JOY_Y 29
+#define ADC_JOY_X 1
+#define ADC_JOY_Y 3
+#define JOY_X_DIR 1              // set to -1 if right / left come out swapped
+#define JOY_Y_DIR 1              // set to -1 if up / down come out swapped
 #define N_LED 110
 #define N_RING 8
 #define LED_PART0 96
@@ -52,7 +60,7 @@ static void send_note(uint8_t note, bool on) {
     midi_send(m, 3);
 }
 static void send_identity(void) {
-    uint8_t m[] = {0xF0, 0x7D, 0x4F, 0x02, FW_MAJOR, FW_MINOR, N_ENC, N_RING, 0xF7};
+    uint8_t m[] = {0xF0, 0x7D, 0x4F, 0x02, FW_MAJOR, FW_MINOR, N_ENC + 1, N_RING, 0xF7};   // 8 knobs + the joystick
     midi_send(m, sizeof m);
 }
 
@@ -159,6 +167,57 @@ static void volume_poll(void) {
             vol_sent = v;
             send_cc(7, (uint8_t)v);
         }
+    }
+}
+
+// ---------------------------------------------------------------- joystick (spring-return, two 10 k pots)
+// Its position goes out as CC 25 (X) and CC 26 (Y), 0..127 with 64 at rest. Tilted, it also sends knob 9's turns
+// (CC 24, +1 = right or down): one step at once, then repeats, faster the further it is pushed.
+static int32_t joy_c[2] = {2048, 2048};    // the centre, measured at power-up
+static int joy_sent[2] = {-1, -1};
+static int nav_dir = 0;
+static uint64_t nav_next = 0;
+
+static int32_t joy_raw(int axis) { adc_select_input(axis ? ADC_JOY_Y : ADC_JOY_X); return adc_read(); }
+
+static float joy_norm(int axis, int32_t raw) {   // -1..1 with a small dead zone around the centre
+    int32_t c = joy_c[axis], d = raw - c;
+    float v = d >= 0 ? (float)d / (float)(4095 - c) : (float)d / (float)c;
+    float a = fabsf(v);
+    if (a < 0.08f) return 0.f;
+    v = (v > 0 ? 1.f : -1.f) * (a - 0.08f) / 0.92f;
+    if (v > 1.f) v = 1.f;
+    if (v < -1.f) v = -1.f;
+    return v * (axis ? JOY_Y_DIR : JOY_X_DIR);
+}
+
+static void joystick_poll(uint64_t now) {
+    float v[2];
+    for (int a = 0; a < 2; a++) {
+        v[a] = joy_norm(a, joy_raw(a));
+        int cc = 64 + (int)lroundf(v[a] * 63.f);
+        if (cc != joy_sent[a]) { joy_sent[a] = cc; send_cc((uint8_t)(25 + a), (uint8_t)cc); }
+    }
+    // navigation: the axis pushed furthest, past half way
+    float ax = fabsf(v[0]), ay = fabsf(v[1]);
+    float m = ax > ay ? ax : ay;
+    int dir = m < 0.5f ? 0 : (ax > ay ? (v[0] > 0 ? 1 : -1) : (v[1] > 0 ? 1 : -1));
+    if (!dir) { nav_dir = 0; return; }
+    if (dir != nav_dir) { nav_dir = dir; send_cc(24, (uint8_t)(dir > 0 ? 1 : 127)); nav_next = now + 350000; return; }
+    if (now >= nav_next) {
+        send_cc(24, (uint8_t)(dir > 0 ? 1 : 127));
+        nav_next = now + (uint64_t)(180000 - (m - 0.5f) / 0.5f * 130000);   // 180 ms at half way .. 50 ms pushed fully
+    }
+}
+
+static void joystick_init(void) {
+    adc_gpio_init(PIN_JOY_X);
+    adc_gpio_init(PIN_JOY_Y);
+    for (int a = 0; a < 2; a++) {
+        int32_t s = 0;
+        for (int k = 0; k < 32; k++) s += joy_raw(a);
+        joy_c[a] = s / 32;
+        if (joy_c[a] < 1024 || joy_c[a] > 3072) joy_c[a] = 2048;   // held at power-up: assume the middle
     }
 }
 
@@ -396,6 +455,7 @@ int main(void) {
     gpio_init(PIN_SR_QH); gpio_set_dir(PIN_SR_QH, GPIO_IN);
     adc_init();
     adc_gpio_init(PIN_VOL);
+    joystick_init();
 
     sleep_ms(5);
     uint32_t all = gpio_get_all();
@@ -412,7 +472,7 @@ int main(void) {
         tud_task();
         uint64_t now = time_us_64();
         if (now >= next_scan) { next_scan = now + 1000; buttons_poll(); }
-        if (now >= next_vol) { next_vol = now + 5000; volume_poll(); }
+        if (now >= next_vol) { next_vol = now + 5000; volume_poll(); joystick_poll(now); }
         encoders_poll(now);
         midi_in_poll();
         power_poll(now);
