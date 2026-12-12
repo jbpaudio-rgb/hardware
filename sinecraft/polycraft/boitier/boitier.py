@@ -43,6 +43,7 @@ BOARD_GAP = 7.0                           # panel underside -> front board top (
 KEY_Y = 122.0                             # front edge of the panel; the keyboard section is in front of it
 KEY_X0, KEY_X1 = 60.5, 428.5              # the keys' opening (the left part holds the wheels, the right a thin wall)
 Z_LEFT = 41.0                             # top of the part left of the keys: flush with the white keys (check on the keyboard)
+SKIRT_Z = 30.0                            # bottom of the skirt under the panel's front edge (just in front of it: the keys)
 SPLIT_X = 217.5                           # shell seam
 PLATE_SPLIT = 205.0                       # bottom plate seam (lap joint 10 mm wide)
 INLAY = 0.6                               # white labels: 3 layers of 0.2 mm
@@ -203,7 +204,8 @@ def make_shell():
     shell -= box(KEY_X0, KEY_Y, KEY_X1, D + 5, FLOOR - 1, ZTOP + 1)
     shell -= box(-5, KEY_Y, KEY_X0, D + 5, Z_LEFT, ZTOP + 1)
     # inside
-    shell -= rbox(WALL, WALL, W - WALL, KEY_Y + 20, CORNER_R - WALL, FLOOR - 1, ZP)
+    shell -= rbox(WALL, WALL, W - WALL, KEY_Y + 0.01, CORNER_R - WALL, FLOOR - 1, ZP)   # stops at the panel's front edge
+    shell -= box(KEY_X0 - 1, KEY_Y - 5, KEY_X1 + 1.5, KEY_Y + 1, FLOOR - 1, ZP)
     shell -= box(WALL, KEY_Y - 5, KEY_X0 - WALL, D - WALL, FLOOR - 1, Z_LEFT - PANEL)
     shell -= box(KEY_X1 + 1.5, KEY_Y - 5, W - WALL, D - WALL, FLOOR - 1, ZP)          # the thin right cheek, hollow
 
@@ -234,6 +236,8 @@ def make_shell():
     for x in (SPLIT_X - 15, SPLIT_X + 15):
         adds.append(box(x - 4, WALL - 0.1, x + 4, WALL + 6, FLOOR + 8, FLOOR + 30))
         cut.append(M.cylinder(5, 2.0, 2.0, SEG).rotate((-90, 0, 0)).translate((x, -(WALL + 6.5), FLOOR + 19)))
+    # a skirt under the panel's front edge, over the back of the keys: hides the front board and the inside
+    adds.append(box(KEY_X0, KEY_Y - 1.2, KEY_X1, KEY_Y, SKIRT_Z, ZP + 0.1))
     shell = shell + union(adds)
 
     # --- the panel

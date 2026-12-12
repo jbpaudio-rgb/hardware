@@ -4,6 +4,7 @@ Le boîtier est fait comme celui du Sinecraft (`sinecraft/box/enclosure`) : PETG
 
 - **Dimensions extérieures :** 435 × 220 mm, 45 mm de haut derrière le clavier.
 - **Section clavier :** les touches sont dans une ouverture sans façade ni mur avant. La partie à gauche des touches (molettes et OCT) descend à 41 mm, au ras du dessus des touches blanches.
+- **Jupe :** sous le bord avant de la façade, au-dessus de l'arrière des touches, une jupe descend jusqu'à 30 mm (`SKIRT_Z`). Elle cache la carte de façade et l'intérieur.
 - **Générateur :** `boitier.py` (Python, avec `pip install manifold3d trimesh matplotlib`). Il refait tous les fichiers et vérifie que rien ne touche la carte de façade, le Pi ou l'écran.
 
 ## En deux moitiés
