@@ -40,7 +40,9 @@
 //   push knob 1-8 back to the default value (a level with an on / off switch: push = on / off)
 //   on / off switches and two-way choices (SAW on, SYNC, SUB OCTAVE -1 / -2...) take no knob: they are buttons along the
 //   bottom of the touch screen, with the controls of their section (MAX_SW per group)
-//   volume pot    master volume
+//   volume knob   (the Sinecraft: a ninth encoder, flush with the others, no ring) the master volume, shown a moment
+//                 big on the screen; in the menus with a list (sounds, CUSTOM's list, the presets, a name) it scrolls
+//                 instead, and its push is OK there. Held 2 s: the machine on / off. (The Polycraft keeps its pot, CC 7.)
 #pragma once
 #include "Box.h"
 #include "PluginPages.h"
@@ -1232,6 +1234,18 @@ struct Panel {
     bool joyMenu() { return naming || browsing || assign >= 0 || keys || (page == FX && fxSel >= 0) || page == PRESET || page == SYNC; }
     bool joyNav() { return joyMenu() || !joyMods(box.selected.load()); }
     void joyUpdate() { const bool on = !joyMenu(); box.joyX.store(on ? joyRaw[0] : 0.f); box.joyY.store(on ? joyRaw[1] : 0.f); }
+    // the volume encoder: in a list it scrolls (and its push is OK), elsewhere it is the master volume (0..1.2,
+    // as the pot was), 100 steps from silence to the top, faster when turned fast (the firmware's acceleration)
+    bool volList() const { return browsing || naming || assign >= 0 || page == PRESET; }
+    void volTurn(int d) {
+        if (browsing || assign >= 0) { knob(8, d); return; }
+        if (naming || page == PRESET) { knob(0, d); return; }
+        box.master.store(std::clamp(box.master.load() + d * .012f, 0.f, 1.2f)); box.volTick.fetch_add(1);
+    }
+    void volPush() {
+        if (browsing || naming || assign >= 0) { push(8); return; }
+        if (page == PRESET) push(0);
+    }
     // MIDI from the panel
     void midi(const uint8_t* b, size_t n) {
         Guard lk(mx);
@@ -1243,6 +1257,7 @@ struct Panel {
         else if (st == 0xB0 && (b[1] == 25 || b[1] == 26)) {   // the joystick's position (64: centre)
             joyRaw[b[1] - 25] = std::clamp((b[2] - 64) / 63.f, -1.f, 1.f); joyUpdate(); }
         else if (st == 0xB0 && b[1] == 7) box.master.store(b[2] / 127.f * 1.2f);
+        else if (st == 0xB0 && b[1] == 27) volTurn(b[2] < 64 ? b[2] : b[2] - 128);   // the volume encoder (v1.4)
         else if (st == 0x90 || st == 0x80) {
             const bool on = st == 0x90 && b[2] > 0; const int note = b[1];
             if (note == 16 + KEYS_BTN) { if (on) keysToggle(); }
@@ -1250,7 +1265,8 @@ struct Panel {
             else if (note >= 16 && note < 16 + NBUTTON && on) pagePress(note - 16);
             else if (note >= 32 && note < 36 && on) host.command("p " + std::to_string(note - 31));
             else if (note < 9 && on) push(note);
-            else if (note == 9 && on) host.command("poweroff");   // DÉFILER held 2 s (the panel's firmware): switch the machine off
+            else if (note == 9 && on) host.command("poweroff");   // held 2 s (the volume knob's push, the Polycraft's joystick push): switch the machine off
+            else if (note == 10 && on) volPush();   // the volume encoder's push: OK in a list
             else if ((note == 56 || note == 57) && on) box.kbdOct.store(std::clamp(box.kbdOct.load() + (note == 57 ? 1 : -1), -3, 3));   // OCT - / +
             // notes 40-55, the Polycraft's 16 step buttons: for the sequencers and modulation, still to come
         }

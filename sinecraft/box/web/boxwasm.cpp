@@ -58,7 +58,10 @@ struct Sim {
     void joySync() {   // (the page's copy) the joystick's position as the panel lets it modulate, to the sound
         const float v[2] = { box.joyX.load(), box.joyY.load() };
         for (int a = 0; a < 2; ++a) if (v[a] != joySent[a]) { joySent[a] = v[a]; Msg m; m.k = (Kind) 104; m.i = a; m.v = v[a]; send(m); }
+        const float mv = box.master.load();   // the volume encoder (CC 27) turned it on the page's copy: to the sound too
+        if (mv != masterSent) { masterSent = mv; Msg m; m.k = (Kind) 102; m.v = mv; send(m); }
     }
+    float masterSent = -1;
     void send(Msg m) {
         if ((int) m.k < 100) box.apply(m);
         const float f[8] = { (float) m.k, (float) m.t, (float) m.m[0], (float) m.m[1], (float) m.m[2], (float) m.i, m.v, (float) m.ms };

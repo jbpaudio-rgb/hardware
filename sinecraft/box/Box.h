@@ -117,6 +117,7 @@ struct Box {
     std::atomic<bool> playing { false };
     std::atomic<float> masterMeter { 0 };
     std::atomic<float> master { .9f };     // master volume (the panel's volume knob)
+    std::atomic<int> volTick { 0 };        // +1 each time the volume knob turns it (the screen shows the level a moment)
     std::atomic<float> joyX { 0 }, joyY { 0 };   // the panel's joystick, -1..1 (0 at rest: it springs back to the centre)
     struct Off { int t = -1, n = 0; int64_t due = 0; bool pad = false; };
     std::array<Off, 64> offs {};

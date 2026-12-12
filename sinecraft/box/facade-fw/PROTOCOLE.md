@@ -11,9 +11,10 @@ La façade est un périphérique USB-MIDI nommé **Octavio Facade**. Tous les me
 | Poussoirs des encodeurs 1 à 8, poussoir du joystick | Notes 0 à 8 (note on vélocité 127 en appuyant, note off en relâchant) |
 | Boutons de page ENGINE, VOICE, + (PAGE 2), FILTER, ENV, MOD, SEQ, FX, MIXER, KEYS (clavier) | Notes 16 à 25, note-on à l'appui et note-off au relâchement (le mode clavier s'en sert) |
 | Boutons de partie 1 à 4 | Notes 32 à 35 |
-| Potentiomètre de volume | CC 7, de 0 à 127 |
-| DÉFILER (poussoir du joystick) tenu 2 s | Note 9 (on puis off) : octavio-box garde la session et éteint la machine |
-| Identité (au branchement, ou en réponse à la demande) | `F0 7D 4F 02 <version majeure> <version mineure> <nb encodeurs + joystick = 9> <nb anneaux> <carte> F7`. Carte (depuis la v1.3) : 0 = Sinecraft, 1 = Polycraft |
+| Encodeur de volume (v1.4) | CC 27, valeur relative comme les encodeurs 1 à 8 (accélérée) |
+| Poussoir de l'encodeur de volume (v1.4) | Note 10 (on à l'appui, off au relâchement) |
+| Poussoir de l'encodeur de volume tenu 2 s | Note 9 (on puis off) : octavio-box garde la session et éteint la machine |
+| Identité (au branchement, ou en réponse à la demande) | `F0 7D 4F 02 <version majeure> <version mineure> <nb encodeurs + joystick : 10 sur le Sinecraft depuis la v1.4, 9 sur le Polycraft> <nb anneaux> <carte> F7`. Carte (depuis la v1.3) : 0 = Sinecraft, 1 = Polycraft |
 
 ## octavio-box → façade
 | Message | Effet |
@@ -38,10 +39,10 @@ La façade limite elle-même le courant total des LED à environ 1,2 A.
 ## Allumer et éteindre (v1.1)
 - La façade reste alimentée par le 5 V du connecteur GPIO (J3, via D3) quand le Pi est arrêté : le Pi 5 coupe ses ports USB à l'arrêt, mais pas ses broches 5 V.
 - Sans hôte USB depuis 5 s (Pi arrêté), toutes les LED s'éteignent.
-- DÉFILER (le poussoir du joystick) tenu 2 s :
+- Le poussoir de l'encodeur de volume tenu 2 s (v1.4 ; avant : le poussoir du joystick) :
   - Pi allumé : note 9. octavio-box enregistre la session (`~/octavio/.derniere-session`, rechargée au démarrage) puis lance `systemctl poweroff`.
   - Pi arrêté : GPIO16 passe à 1 pendant 300 ms. Q1 (2N7002) tire alors à la masse les pastilles du bouton d'alimentation du Pi 5 (J2), reliées à J5, et le Pi démarre.
-- L'appui court reste lecture / arrêt (note 8).
+- L'appui court sur le joystick reste lecture / arrêt (note 8).
 
 ## Joystick (v1.2)
 - Il remplace le gros encodeur 9. X sur GPIO27 (ADC1), Y sur GPIO28 (ADC2), le bouton d'alimentation du Pi passe sur GPIO16, son poussoir sur l'ancienne entrée du poussoir de l'encodeur 9.
@@ -65,3 +66,13 @@ Tout ce qui précède reste vrai, avec ces différences :
 - À la mise sous tension, une lumière court le long des 16 pas après l'animation des anneaux.
 - La limite de courant reste à 1,2 A pour l'ensemble des LED.
 - octavio-box (v. `Panel.h`) : les LED des pas montrent le NOTE SEQ de la partie choisie (ses pas en couleur faible, celui qui joue en blanc). Les boutons de pas sont gardés pour les séquenceurs et la modulation, à venir.
+
+## Encodeur de volume (v1.4)
+Le potentiomètre Alps RK09L était trop haut pour le capot : son corps fait environ 10 mm sous l'écrou, alors qu'il n'y a que 7 mm entre la carte et la façade. Il est remplacé par un neuvième PEC11R (ENC9), au même endroit et à la même hauteur que les autres, sans anneau de LED.
+
+- Câblage : A sur GPIO26, B sur GPIO25 (rappels de 10 k et filtres de 10 nF comme les autres), poussoir sur la dernière entrée des 74HC165 (U6 H, reliée au 3,3 V avant).
+- Rotation : CC 27, relative. octavio-box règle le volume général (0 à 1,2, 100 crans du silence au maximum) et l'affiche en grand au milieu de l'écran pendant un instant. Dans les menus avec une liste (sons, liste CUSTOM, presets, nom), il fait défiler la liste à la place.
+- Appui court : note 10, OK dans ces menus.
+- Appui tenu 2 s : allumer / éteindre, comme décrit plus haut. Le poussoir du joystick ne le fait plus.
+- Au démarrage, le volume général part de sa valeur par défaut (0,9).
+- Le Polycraft garde son potentiomètre (CC 7).

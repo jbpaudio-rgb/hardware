@@ -211,7 +211,7 @@ again goes to the page's next tab (LFO 1, 2, 3, 4, 1...).
 On / off switches and two-way choices (a waveform on, SYNC, SUB OCTAVE -1 / -2...) take no knob: they are buttons
 along the bottom of the touch screen, under the knobs of their section (a tap flips one), so the pages are fewer.
 Push knob 1-8 = default value; a level that has an on / off switch (the MINI's mixer and glide, a DR8 track's mute)
-carries it on its push (double-tap on the screen = default). Push knob 9 = play / stop, volume pot = master volume.
+carries it on its push (double-tap on the screen = default). Joystick push = play / stop; the volume knob (a ninth encoder) = master volume, shown a moment on the screen, or scrolls a list (its push = OK there), held 2 s = power off / on.
 The panel firmware and its protocol are in `facade-fw/`.
 
 ## Sound

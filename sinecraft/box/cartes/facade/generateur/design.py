@@ -108,7 +108,7 @@ add("Q1", "SOT23", "2N7002", XQ1, YQ1, 0, {"1": "PWR_KEY", "2": "GND", "3": "PI_
 add("R32", "R0402", "100k", XQ1 - 2.5, YQ1, 90, {"1": "PWR_KEY", "2": "GND"}, sym=("R", ["1", "2"]))   # after the old R1-R31: their numbers stay
 add("J5", "JSTPH2", "S2B-PH-SM4-TB", XJ5, YJ5, RJ5, {"1": "PI_PWR_BUT", "2": "GND", "MP": "GND"},
     sym=("Pi 5 J2 (bouton)", ["1", "2"]))
-C("10uF", "+5V_LED", "GND", 280.5, 139.5, 90, fp="C0603")
+C("10uF", "+5V_LED", "GND", 280.5, 140.7, 90, fp="C0603")
 
 # ---------------- RP2040 cluster (bottom strip, x 203-222) ----------------
 gp = {}
@@ -124,7 +124,7 @@ for p in (23, 50, 45):
 rp.update({"57": "GND", "19": "GND", "20": "XIN", "21": "XOUT_R", "24": "SWCLK", "25": "SWDIO", "26": "RUN",
            "46": "USB_DN_R", "47": "USB_DP_R", "51": "QSPI_SD3", "52": "QSPI_SCLK", "53": "QSPI_SD0",
            "54": "QSPI_SD2", "55": "QSPI_SD1", "56": "QSPI_SS", "29": "SR_CLK", "30": "SR_LD", "31": "SR_QH",
-           "34": "LED_D3V3", "38": "VOL", "39": "JOY_X", "40": "JOY_Y", "27": "PWR_KEY"})
+           "34": "LED_D3V3", "37": "ENC9_B", "38": "ENC9_A", "39": "JOY_X", "40": "JOY_Y", "27": "PWR_KEY"})
 RP_NAMES = {'1': 'IOVDD', '2': 'GPIO0', '3': 'GPIO1', '4': 'GPIO2', '5': 'GPIO3', '6': 'GPIO4', '7': 'GPIO5',
             '8': 'GPIO6', '9': 'GPIO7', '10': 'IOVDD', '11': 'GPIO8', '12': 'GPIO9', '13': 'GPIO10', '14': 'GPIO11',
             '15': 'GPIO12', '16': 'GPIO13', '17': 'GPIO14', '18': 'GPIO15', '19': 'TESTEN', '20': 'XIN',
@@ -206,13 +206,17 @@ for k, x in enumerate(PART_X):
     add(f"SW{30 + k + 1}", "CHOC", f"Choc PART{k + 1}", x, 100, 0, {"1": f"SW_PART{k + 1}", "2": "GND"},
         sym=(f"PART {k + 1}", ["1", "2"]), lcsc="C400229")
 
-# volume
-add("RV1", "POT", "RK09L1140 A10k", 272 - 7.5, 132 + 2.5, 0, {"1": "GND", "2": "VOL", "3": "+3V3"},
-    sym=("Volume", ["1", "2", "3"]), lcsc="C470448")
-C("100nF", "VOL", "GND", 262, 126, 90)
+# volume: a ninth PEC11R (December 2026, in place of the Alps RK09L pot, too tall for the panel), straight on the
+# RP2040 (GPIO26 = A, GPIO25 = B), its push on the 74HC165s' last free input (U6 H, tied to +3V3 before); its knob
+# sits flush with the others. No LED ring.
+VOL_C = (272, 132)
+add("ENC9", "ENC", "PEC11R-4220F-S0024", VOL_C[0] - 7.5, VOL_C[1] - 2.5, 0,
+    {"A": "ENC9_A", "B": "ENC9_B", "C": "GND", "S1": "ENC9_SW", "S2": "GND", "MP": "GND"},
+    sym=("Volume", ["A", "B", "C", "S1", "S2"]), lcsc="C143797")
+C("10nF", "ENC9_A", "GND", 262, 126, 90)
 
 # ---------------- shift registers + pull-ups + filters (band between encoder rows, y 44-54) ----------
-INPUTS = [f"SW_{p}" for p in PAGE] + [f"SW_PART{k}" for k in range(1, 5)] + [f"ENC{n}_SW" for n in range(1, 9)] + ["JOY_SW", "+3V3"]
+INPUTS = [f"SW_{p}" for p in PAGE] + [f"SW_PART{k}" for k in range(1, 5)] + [f"ENC{n}_SW" for n in range(1, 9)] + ["JOY_SW", "ENC9_SW"]
 DPINS = ["11", "12", "13", "14", "3", "4", "5", "6"]   # A..H
 SR_X = [195, 225, 255]
 SER = ["SR_Q5", "SR_Q6", "GND"]
@@ -300,6 +304,11 @@ for net, (x, y, r) in PULLUP_AT.items():
     R("10k", net, "+3V3", x, y, r)
 # a 100 uF reservoir on the LEDs' 5 V, next to its connector J3
 C("100uF", "+5V_LED", "GND", 280.0, 145.0, 0, fp="C1206")
+# the volume encoder ENC9 (December 2026): its B filter and the three pull-ups (A's 10 nF is C24, the old pot's cap)
+C("10nF", "ENC9_B", "GND", 262, 135.5, 90)
+R("10k", "ENC9_A", "+3V3", 260.5, 126, 90)
+R("10k", "ENC9_B", "+3V3", 260.5, 135.5, 90)
+R("10k", "ENC9_SW", "+3V3", 281.5, 130, 90)
 
 PIN_NAMES = {"U2": RP_NAMES, "U3": FLASH_NAMES, "U4": SR_NAMES, "U5": SR_NAMES, "U6": SR_NAMES}
 for p in parts:

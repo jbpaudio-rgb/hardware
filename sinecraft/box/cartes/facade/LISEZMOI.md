@@ -4,7 +4,7 @@ Carte de façade avec un RP2040 qui se branche en USB-MIDI sur la carte principa
 
 - 4 couches, 292 × 147 mm, en forme de L autour de l'écran.
 - 8 anneaux de 12 LED autour des encodeurs, plus 4 LED de partie et 10 LED de page.
-- 8 encodeurs, un joystick (à la place de l'encodeur 9), 14 boutons Choc et le potentiomètre de volume.
+- 8 encodeurs, un joystick (à la place de l'encodeur 9), 14 boutons Choc et un encodeur de volume (ENC9).
 
 ## Couches
 | Couche | Rôle |
@@ -40,13 +40,12 @@ Ces valeurs sont dans les capacités standard 4 couches de JLCPCB.
 ## Pièces traversantes posées par JLCPCB
 | Repère | Pièce | LCSC |
 |---|---|---|
-| ENC1 à ENC8 | Encodeurs Bourns PEC11R-4220F-S0024 | C143797 |
+| ENC1 à ENC9 | Encodeurs Bourns PEC11R-4220F-S0024 (ENC9 = volume) | C143797 |
 | JOY1 | Joystick Alps RKJXV1224005 (2 potentiomètres de 10 k, poussoir central) | C146170 |
 | SW11 à SW20, SW31 à SW34 | Interrupteurs Kailh Choc v1 rouges (linéaires) CPG135001D01 | C400229 |
-| RV1 | Potentiomètre Alps RK09L1140A2U, 10 kΩ linéaire | C470448 |
 
 - La façade contient des LED WS2812 : JLCPCB demande alors l'assemblage standard.
-- Pour les encodeurs et le potentiomètre, la position donnée est le centre de leurs pastilles (pas l'axe : 0,25 mm d'écart pour les encodeurs, 3,75 mm pour le potentiomètre). Vérifie dans l'aperçu de JLCPCB que leurs broches tombent dans les trous.
+- Pour les encodeurs, la position donnée est le centre de leurs pastilles (pas l'axe : 0,25 mm d'écart). Vérifie dans l'aperçu de JLCPCB que leurs broches tombent dans les trous.
 - Les interrupteurs Choc rouges sont linéaires, sans clic. Pour un toucher différent, remplace C400229 dans `jlcpcb-bom.csv` par un autre Choc v1 de LCSC.
 - `octavio-facade-preview.png` : aperçu du routage.
 
@@ -80,3 +79,10 @@ Le joystick Alps RKJXV1224005 remplace l'encodeur 9, au même endroit (232, 132)
 - Un condensateur de 100 µF (C90, 1206, C15008) sur le 5 V des LED, près de J3.
 - La piste +5V ne passe plus sur l'anneau de cuivre d'un trou de fixation du potentiomètre, et SW_MOD est plus loin du bord.
 - Ajoutés sans déplacer le reste du routage ; DRC KiCad : 0 pastille non connectée, 188 signaux vérifiés de bout en bout, aucun court-circuit.
+
+## Encodeur de volume (décembre 2026)
+- Le potentiomètre Alps RK09L1140A2U (RV1) est remplacé par un neuvième encodeur PEC11R (ENC9), au même endroit (axe à 272, 132). Son corps fait environ 10 mm sous l'écrou, alors qu'il n'y a que 7 mm entre la carte et la façade : il aurait touché le capot. Avec l'encodeur, les 9 boutons arrivent à la même hauteur.
+- A sur GPIO26 (avec C24, l'ancien condensateur du potentiomètre, passé à 10 nF), B sur GPIO25 (C91 10 nF), rappels de 10 k (R49, R50). Le poussoir va sur la dernière entrée des 74HC165 (U6 H, reliée au 3,3 V avant), avec son rappel R51.
+- C2 (10 µF) descend de 1,2 mm pour laisser la place au boîtier de l'encodeur ; le via +1V1 près du RP2040 descend aussi un peu, pour laisser sortir la piste de B.
+- Routage : seules les pistes touchées ont été refaites. DRC KiCad : 0 pastille non connectée, même jeu minimum qu'avant (0,1317 mm), 190 signaux vérifiés de bout en bout, aucun court-circuit.
+- Firmware de façade 1.4 et octavio-box : voir `facade-fw/PROTOCOLE.md`.
