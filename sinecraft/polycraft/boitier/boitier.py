@@ -237,7 +237,7 @@ def make_shell():
         adds.append(box(x - 4, WALL - 0.1, x + 4, WALL + 6, FLOOR + 8, FLOOR + 30))
         cut.append(M.cylinder(5, 2.0, 2.0, SEG).rotate((-90, 0, 0)).translate((x, -(WALL + 6.5), FLOOR + 19)))
     # a skirt under the panel's front edge, over the back of the keys: hides the front board and the inside
-    adds.append(box(KEY_X0, KEY_Y - 1.2, KEY_X1, KEY_Y, SKIRT_Z, ZP + 0.1))
+    adds.append(box(WALL - 0.1, KEY_Y - 1.2, KEY_X1, KEY_Y, SKIRT_Z, ZP + 0.1))   # also closes the step over the wheels' part
     shell = shell + union(adds)
 
     # --- the panel
