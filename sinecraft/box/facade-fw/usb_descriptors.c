@@ -44,7 +44,11 @@ uint8_t const *tud_descriptor_configuration_cb(uint8_t index) {
 static char const *string_desc_arr[] = {
     (const char[]){0x09, 0x04},
     "Octavio",
+#ifdef POLYCRAFT
+    "Octavio Facade Polycraft",   // octavio-box finds the panel by "Octavio Facade" in its name
+#else
     "Octavio Facade",
+#endif
 };
 
 static uint16_t _desc_str[32 + 1];

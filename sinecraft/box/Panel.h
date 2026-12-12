@@ -181,6 +181,8 @@ struct Panel {
     int wins[NT][NPAGE] {}, winEngine[NT] { -1, -1, -1, -1 };   // where each part is on each page (back to the start on a new engine)
     int lfoShape[NT][NLFO] {};                       // the LFO shape to go back to when a sample & hold is turned back
     bool connected = false;
+    bool polycraft = false;   // the panel said it is the Polycraft's (identity, byte 8 = 1): 16 step buttons, OCT - / +
+    std::function<bool(int, int*)> stepHook;   // a step LED's colour (r, g, b) taken over by someone else (the hidden games)
     int fxSel = -1;                      // FX CHAIN: the slot touched on the screen; knob 9 then changes its effect
     float acc[9] {};                     // fractional steps for list controls (knobs 1-9)
     int prevPage = VOICE;                // the page TEMPO & SYNC was opened from
@@ -198,7 +200,7 @@ struct Panel {
 
     struct RingOut { int v = -1, mode = -1; uint8_t r = 0, g = 0, b = 0; };
     RingOut sentRing[8];
-    int sentLed[14][3];
+    int sentLed[30][3];   // 4 parts, 10 pages, 16 steps (Polycraft)
 
     Panel(Box& b, PanelHost& h, std::function<void(const std::vector<uint8_t>&)> o, std::string dir, Lock& lock)
         : box(b), host(h), out(std::move(o)), presetDir(std::move(dir)), mx(lock) { forget(); for (auto& a : custom) for (auto& b2 : a) std::fill(b2, b2 + 8, -1); }
@@ -1234,7 +1236,7 @@ struct Panel {
     // MIDI from the panel
     void midi(const uint8_t* b, size_t n) {
         Guard lk(mx);
-        if (n >= 4 && b[0] == 0xF0 && b[1] == 0x7D && b[2] == 0x4F && b[3] == 0x02) { connected = true; forget(); return; }
+        if (n >= 4 && b[0] == 0xF0 && b[1] == 0x7D && b[2] == 0x4F && b[3] == 0x02) { connected = true; polycraft = n >= 10 && b[8] == 1; forget(); return; }
         if (n < 3 || (b[0] & 0x0F) != 15) return;
         if (intercept && intercept(b, n)) return;   // the hidden games take the panel while they run (ui/Games.h)
         const int st = b[0] & 0xF0;
@@ -1251,6 +1253,8 @@ struct Panel {
             else if (note >= 32 && note < 36 && on) host.command("p " + std::to_string(note - 31));
             else if (note < 9 && on) push(note);
             else if (note == 9 && on) host.command("poweroff");   // DÉFILER held 2 s (the panel's firmware): switch the machine off
+            else if ((note == 56 || note == 57) && on) box.kbdOct.store(std::clamp(box.kbdOct.load() + (note == 57 ? 1 : -1), -3, 3));   // OCT - / +
+            // notes 40-55, the Polycraft's 16 step buttons: for the sequencers and modulation, still to come
         }
     }
 
@@ -1328,6 +1332,18 @@ struct Panel {
             if (sentLed[j][0] == r && sentLed[j][1] == g && sentLed[j][2] == b) continue;
             out({ 0xF0, 0x7D, 0x4F, 0x11, (uint8_t) (96 + j), (uint8_t) r, (uint8_t) g, (uint8_t) b, 0xF7 });
             sentLed[j][0] = r; sentLed[j][1] = g; sentLed[j][2] = b;
+        }
+        if (!polycraft) return;
+        // the 16 steps (LEDs 110-125): the selected part's NOTE SEQ, its steps dim in the part's colour, the one playing white
+        const auto& T = box.tr[(size_t) t]; const int len = std::clamp(T.ns[1].load(), 1, 16), at = T.ns[0].load() ? T.nsStep.load() : -1;
+        for (int j = 0; j < 16; ++j) {
+            int c[3] = { 0, 0, 0 };
+            if (stepHook && stepHook(j, c)) {}
+            else if (j == at) c[0] = c[1] = c[2] = 110;
+            else if (T.ns[0].load() && j < len) for (int q = 0; q < 3; ++q) c[q] = COL[t][q] / 8;
+            int* s = sentLed[14 + j]; if (s[0] == c[0] && s[1] == c[1] && s[2] == c[2]) continue;
+            out({ 0xF0, 0x7D, 0x4F, 0x11, (uint8_t) (110 + j), (uint8_t) c[0], (uint8_t) c[1], (uint8_t) c[2], 0xF7 });
+            s[0] = c[0]; s[1] = c[1]; s[2] = c[2];
         }
     }
 };

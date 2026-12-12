@@ -10,6 +10,11 @@
 // Pins (see the board): encoder n A/B = GPIO 2n / 2n+1 (n = 0..7), 74HC165 chain CLK 18, SH/LD 19, QH 20,
 // WS2812B data GPIO 22 (through a 5 V buffer), volume on GPIO 26 (ADC0), joystick X on GPIO 27 (ADC1) and Y on
 // GPIO 28 (ADC2); its push is the 74HC165 input of the former encoder 9.
+//
+// Built with POLYCRAFT defined (target polycraft_facade), the same program drives the Polycraft's panel
+// (sinecraft/polycraft/cartes/facade): encoder 1 on GPIO 23/24 and encoders 2-8 on GPIO 2..15, 5 x 74HC165 (40 inputs:
+// 9 pages, 4 parts, 8 encoder pushes, the joystick push, 16 steps -> notes 40..55, OCT - / + -> notes 56 / 57) and
+// 125 LEDs, whose chain order differs from the LED numbers of the protocol (steps = LEDs 110..125, see led_map).
 #include <string.h>
 #include <stdlib.h>
 #include "pico/stdlib.h"
@@ -22,7 +27,12 @@
 #include <math.h>
 
 #define FW_MAJOR 1
-#define FW_MINOR 2
+#define FW_MINOR 3
+#ifdef POLYCRAFT
+#define BOARD_ID 1               // identity byte 8: 0 = Sinecraft, 1 = Polycraft
+#else
+#define BOARD_ID 0
+#endif
 
 #define N_ENC 8                  // knobs 1-8; knob 9's turns now come from the joystick (CC 24)
 #define PIN_SR_CLK 18
@@ -38,10 +48,24 @@
 #define ADC_JOY_Y 2
 #define JOY_X_DIR 1              // set to -1 if right / left come out swapped
 #define JOY_Y_DIR 1              // set to -1 if up / down come out swapped
+#ifdef POLYCRAFT
+#define N_LED 125                // LEDs on the chain
+#define N_LOGICAL 126            // LED numbers of the protocol: 0..109 as on the Sinecraft (109, KEYS, absent), 110..125 steps
+#define N_SR 5
+#define IN_PWR 37                // the joystick push (U12 F): DÉFILER, held 2 s = on / off
+static const uint8_t ENC_A[8] = {23, 2, 4, 6, 8, 10, 12, 14};   // B = A + 1
+#else
 #define N_LED 110
+#define N_LOGICAL 110
+#define N_SR 3
+#define IN_PWR 22                // the former encoder 9's push, now the joystick's
+static const uint8_t ENC_A[8] = {0, 2, 4, 6, 8, 10, 12, 14};
+#endif
+#define N_IN (8 * N_SR)
 #define N_RING 8
 #define LED_PART0 96
 #define LED_PAGE0 100
+#define LED_STEP0 110            // Polycraft: the 16 step LEDs
 #define CH 15                    // MIDI channel 16
 #define ENC_DIR 1                // set to -1 if the knobs turn the wrong way
 #define LED_LIMIT_MA 1200        // keep the LED supply well under the 2 A fuse on the main board
@@ -60,7 +84,7 @@ static void send_note(uint8_t note, bool on) {
     midi_send(m, 3);
 }
 static void send_identity(void) {
-    uint8_t m[] = {0xF0, 0x7D, 0x4F, 0x02, FW_MAJOR, FW_MINOR, N_ENC + 1, N_RING, 0xF7};   // 8 knobs + the joystick
+    uint8_t m[] = {0xF0, 0x7D, 0x4F, 0x02, FW_MAJOR, FW_MINOR, N_ENC + 1, N_RING, BOARD_ID, 0xF7};   // 8 knobs + the joystick
     midi_send(m, sizeof m);
 }
 
@@ -74,7 +98,7 @@ static bool enc_sample(struct repeating_timer *t) {
     (void)t;
     uint32_t all = gpio_get_all();
     for (int i = 0; i < N_ENC; i++) {
-        uint8_t cur = (all >> (2 * i)) & 3;
+        uint8_t cur = (all >> ENC_A[i]) & 3;
         uint8_t idx = (uint8_t)((enc_state[i] << 2) | cur);
         enc_state[i] = cur;
         enc_acc[i] += QDEC[idx];
@@ -103,27 +127,43 @@ static void encoders_poll(uint64_t now) {
     }
 }
 
-// ---------------------------------------------------------------- buttons (3 x 74HC165, 1 kHz, debounced)
-// chain order after the parallel load: U4 H..A, U5 H..A, U6 H..A. Inputs (board design.py):
-// 0..9 page buttons, 10..13 part buttons, 14..22 encoder pushes, 23 tied to 3V3 (chain check)
-static uint32_t btn_state = 0x00FFFFFF;   // 1 = released (pull-ups)
+// ---------------------------------------------------------------- buttons (74HC165 chain, 1 kHz, debounced)
+// input i = 8 x (its register's place on the chain, the one wired to the RP2040 first) + its pin (A = 0 .. H = 7)
+#define NONE 0xFF
+#ifdef POLYCRAFT
+// the Polycraft's chain (board design.py, SR): U9, U10, U11, U8, U12
+static const uint8_t IN_NOTE[N_IN] = {
+    21, 22, 23, 24, 2, 3, 6, 7,                     // U9: MOD SEQ FX MIXER, pushes 3 4 7 8
+    48, 49, 50, 51, 52, 53, 54, 55,                 // U10: steps 9-16
+    40, 41, 42, 43, 44, 45, 46, 47,                 // U11: steps 1-8
+    16, 17, 18, 19, 20, 0, 1, 4,                    // U8: ENGINE VOICE + FILTER ENV, pushes 1 2 5
+    32, 33, 34, 35, 5, 8, 56, 57,                   // U12: parts 1-4, push 6, joystick push, OCT - / +
+};
+#else
+// the Sinecraft's chain: U4 H..A, U5 H..A, U6 H..A. 0..9 page buttons, 10..13 part buttons, 14..22 encoder pushes,
+// 23 tied to 3V3 (chain check)
+static const uint8_t IN_NOTE[N_IN] = {
+    16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 32, 33, 34, 35, 0, 1, 2, 3, 4, 5, 6, 7, 8, NONE,
+};
+#endif
+static uint64_t btn_state = (1ull << N_IN) - 1;   // 1 = released (pull-ups)
 // DÉFILER (encoder 9's push) held 2 s: the machine on / off. Pi running (USB host there): note 9, and octavio-box
 // keeps the session and shuts down. Pi off: a 300 ms pulse on its power button wakes it (the panel stays powered
 // from the 5 V header through D3 while the Pi is halted)
 #define LONG_PRESS_US 2000000
 static uint64_t k9_down = 0, pwr_until = 0, host_gone = 0;
 static bool k9_fired = false;
-static uint8_t btn_count[24];
+static uint8_t btn_count[N_IN];
 
-static uint32_t sr_read(void) {
+static uint64_t sr_read(void) {
     gpio_put(PIN_SR_LD, 0);
     busy_wait_us_32(1);
     gpio_put(PIN_SR_LD, 1);
     busy_wait_us_32(1);
-    uint32_t v = 0;
-    for (int k = 0; k < 24; k++) {
+    uint64_t v = 0;
+    for (int k = 0; k < N_IN; k++) {
         int input = 8 * (k / 8) + (7 - k % 8);
-        if (gpio_get(PIN_SR_QH)) v |= 1u << input;
+        if (gpio_get(PIN_SR_QH)) v |= 1ull << input;
         gpio_put(PIN_SR_CLK, 1);
         busy_wait_us_32(1);
         gpio_put(PIN_SR_CLK, 0);
@@ -132,23 +172,18 @@ static uint32_t sr_read(void) {
     return v;
 }
 
-static uint8_t input_note(int input) {
-    if (input < 10) return (uint8_t)(16 + input);          // pages
-    if (input < 14) return (uint8_t)(32 + input - 10);     // parts
-    return (uint8_t)(input - 14);                           // encoder pushes
-}
-
 static void buttons_poll(void) {
-    uint32_t raw = sr_read();
-    for (int i = 0; i < 23; i++) {
-        uint32_t bit = 1u << i;
+    uint64_t raw = sr_read();
+    for (int i = 0; i < N_IN; i++) {
+        if (IN_NOTE[i] == NONE) continue;
+        uint64_t bit = 1ull << i;
         if ((raw & bit) == (btn_state & bit)) { btn_count[i] = 0; continue; }
         if (++btn_count[i] < 5) continue;                   // 5 ms stable
         btn_count[i] = 0;
         btn_state ^= bit;
         const bool down = !(btn_state & bit);
-        if (i == 22) k9_down = down ? time_us_64() : 0, k9_fired = false;   // DÉFILER: timed for the long press
-        send_note(input_note(i), down);
+        if (i == IN_PWR) k9_down = down ? time_us_64() : 0, k9_fired = false;   // DÉFILER: timed for the long press
+        send_note(IN_NOTE[i], down);
     }
 }
 
@@ -226,8 +261,9 @@ typedef struct { uint8_t r, g, b; } rgb_t;
 typedef struct { uint8_t value, mode; rgb_t col; } ring_t;   // mode 0 arc, 1 dot, 2 bipolar, 3 off
 
 static ring_t rings[N_RING];
-static rgb_t over[N_LED];          // explicit colours from the host
-static bool over_on[N_LED];
+static rgb_t over[N_LOGICAL];      // explicit colours from the host, by LED number
+static bool over_on[N_LOGICAL];
+static int16_t led_map[N_LOGICAL]; // LED number -> place on the chain (-1: none)
 static uint8_t brightness = 48;    // 0..127
 static bool dark = false;          // the Pi is off (no USB host): all LEDs out
 static bool dirty = true;
@@ -264,7 +300,7 @@ static void ring_levels(const ring_t *r, float lv[10]) {
 static uint8_t scale8(uint8_t c, float k) { return (uint8_t)(c * k + 0.5f); }
 
 static void render(void) {
-    static rgb_t px[N_LED];
+    static rgb_t px[N_LOGICAL];
     memset(px, 0, sizeof px);
     for (int r = 0; r < N_RING; r++) {
         const ring_t *rg = &rings[r];
@@ -281,13 +317,13 @@ static void render(void) {
             p->r = scale8(rg->col.r, 0.15f); p->g = scale8(rg->col.g, 0.15f); p->b = scale8(rg->col.b, 0.15f);
         }
     }
-    for (int i = 0; i < N_LED; i++)
+    for (int i = 0; i < N_LOGICAL; i++)
         if (over_on[i]) px[i] = over[i];
     // global brightness, gamma, then current limit
     float kb = dark ? 0.f : brightness / 127.0f;   // dark: the Pi is off, the panel waits for DÉFILER
     uint32_t sum = 0;
-    static uint8_t out[N_LED][3];
-    for (int i = 0; i < N_LED; i++) {
+    static uint8_t out[N_LOGICAL][3];
+    for (int i = 0; i < N_LOGICAL; i++) {
         out[i][0] = gamma8[scale8(px[i].r, kb)];
         out[i][1] = gamma8[scale8(px[i].g, kb)];
         out[i][2] = gamma8[scale8(px[i].b, kb)];
@@ -295,9 +331,10 @@ static void render(void) {
     }
     float ma = sum / 255.0f * MA_PER_FULL_CHANNEL;
     float lim = ma > LED_LIMIT_MA ? LED_LIMIT_MA / ma : 1.0f;
-    for (int i = 0; i < N_LED; i++) {
+    for (int i = 0; i < N_LOGICAL; i++) {
+        if (led_map[i] < 0) continue;
         uint32_t r = scale8(out[i][0], lim), g = scale8(out[i][1], lim), b = scale8(out[i][2], lim);
-        frame[i] = (g << 24) | (r << 16) | (b << 8);
+        frame[led_map[i]] = (g << 24) | (r << 16) | (b << 8);
     }
 }
 
@@ -308,7 +345,26 @@ static void show(void) {
     dma_channel_set_trans_count(dma_ch, N_LED, true);
 }
 
+static void led_map_init(void) {
+    for (int i = 0; i < N_LOGICAL; i++) led_map[i] = -1;
+#ifdef POLYCRAFT
+    // the chain (board design.py): rings 4 3 7 8, pages MOD..MIXER, steps 16..1, pages ENV..ENGINE, rings 2 1 5 6,
+    // parts 2 1 3 4. Inside a ring, LED k (15 + 30k degrees from 3 o'clock, clockwise) as on the Sinecraft.
+    int p = 0;
+    static const uint8_t RA[4] = {3, 2, 6, 7}, RB[4] = {1, 0, 4, 5}, PARTS[4] = {1, 0, 2, 3};
+    for (int r = 0; r < 4; r++) for (int k = 0; k < 12; k++) led_map[12 * RA[r] + k] = (int16_t)p++;
+    for (int g = 5; g < 9; g++) led_map[LED_PAGE0 + g] = (int16_t)p++;
+    for (int s = 15; s >= 0; s--) led_map[LED_STEP0 + s] = (int16_t)p++;
+    for (int g = 4; g >= 0; g--) led_map[LED_PAGE0 + g] = (int16_t)p++;
+    for (int r = 0; r < 4; r++) for (int k = 0; k < 12; k++) led_map[12 * RB[r] + k] = (int16_t)p++;
+    for (int j = 0; j < 4; j++) led_map[LED_PART0 + PARTS[j]] = (int16_t)p++;
+#else
+    for (int i = 0; i < N_LED; i++) led_map[i] = (int16_t)i;
+#endif
+}
+
 static void leds_init(void) {
+    led_map_init();
     for (int i = 0; i < 256; i++) {
         float x = i / 255.0f;
         gamma8[i] = (uint8_t)(x * x * (0.25f + 0.75f * x) * 255 + 0.5f);   // ~gamma 2.6, smooth at the bottom
@@ -340,6 +396,20 @@ static void boot_animation(void) {
         sleep_ms(12);
     }
     for (int r = 0; r < N_RING; r++) rings[r].value = 0;
+#ifdef POLYCRAFT
+    for (int s = 0; s < 18; s++) {               // a light running along the 16 steps
+        for (int k = 0; k < 16; k++) {
+            int d = s - k;
+            uint8_t v = d == 0 ? 200 : d == 1 ? 60 : d == 2 ? 15 : 0;
+            over[LED_STEP0 + k] = (rgb_t){v, v, v};
+            over_on[LED_STEP0 + k] = v > 0;
+        }
+        while (dma_channel_is_busy(dma_ch)) tight_loop_contents();
+        show();
+        sleep_ms(25);
+    }
+#endif
+    while (dma_channel_is_busy(dma_ch)) tight_loop_contents();
     show();
 }
 
@@ -383,7 +453,7 @@ static void handle_sysex(const uint8_t *m, int n) {
         }
         break;
     case 0x11:                                     // led, r, g, b
-        if (len >= 4 && p[0] < N_LED) {
+        if (len >= 4 && p[0] < N_LOGICAL) {
             over[p[0]] = (rgb_t){c7to8(p[1]), c7to8(p[2]), c7to8(p[3])};
             over_on[p[0]] = true;
             dirty = true;
@@ -392,7 +462,7 @@ static void handle_sysex(const uint8_t *m, int n) {
     case 0x12:                                     // start, count, count x (r, g, b)
         if (len >= 2) {
             int s = p[0], cnt = p[1];
-            for (int i = 0; i < cnt && 2 + 3 * i + 2 < len && s + i < N_LED; i++) {
+            for (int i = 0; i < cnt && 2 + 3 * i + 2 < len && s + i < N_LOGICAL; i++) {
                 over[s + i] = (rgb_t){c7to8(p[2 + 3 * i]), c7to8(p[3 + 3 * i]), c7to8(p[4 + 3 * i])};
                 over_on[s + i] = true;
             }
@@ -444,11 +514,12 @@ void tud_mount_cb(void) { send_identity(); }
 
 // ---------------------------------------------------------------- main
 int main(void) {
-    for (int p = 0; p < 2 * N_ENC; p++) {
-        gpio_init(p);
-        gpio_set_dir(p, GPIO_IN);
-        gpio_pull_up(p);                                     // encoder A/B (10 nF filter caps on the board)
-    }
+    for (int i = 0; i < N_ENC; i++)
+        for (int p = ENC_A[i]; p <= ENC_A[i] + 1; p++) {
+            gpio_init(p);
+            gpio_set_dir(p, GPIO_IN);
+            gpio_pull_up(p);                                 // encoder A/B (10 nF filter caps on the board)
+        }
     gpio_init(PIN_PWR); gpio_set_dir(PIN_PWR, GPIO_OUT); gpio_put(PIN_PWR, 0);
     gpio_init(PIN_SR_CLK); gpio_set_dir(PIN_SR_CLK, GPIO_OUT); gpio_put(PIN_SR_CLK, 0);
     gpio_init(PIN_SR_LD); gpio_set_dir(PIN_SR_LD, GPIO_OUT); gpio_put(PIN_SR_LD, 1);
@@ -459,7 +530,7 @@ int main(void) {
 
     sleep_ms(5);
     uint32_t all = gpio_get_all();
-    for (int i = 0; i < N_ENC; i++) enc_state[i] = (all >> (2 * i)) & 3;
+    for (int i = 0; i < N_ENC; i++) enc_state[i] = (all >> ENC_A[i]) & 3;
     static struct repeating_timer enc_timer;
     add_repeating_timer_us(-250, enc_sample, NULL, &enc_timer);
 
