@@ -36,8 +36,8 @@
 //                 Y to two destinations, like the VCS3's joystick: then the stick modulates the part (the page
 //                 buttons and the tabs move along the pages), except in the menus that need it, where it navigates
 //                 and its modulation pauses (joyNav)
-//   egg           the PAGE 2 key shows an egg: its page opens on release; held, then a part button 1-4: the hidden games
-//                 on that part (the same again leaves them)
+//   egg           the PAGE 2 key shows an egg: its page, as any page button; held, then a part button 1-4: back to the
+//                 page before, and the hidden games on that part (the same again leaves them, to that page)
 //   a page button pressed again: the page's next tab (next LFO, sequencer, effect, DR8 track)
 //   push knob 1-8 back to the default value (a level with an on / off switch: push = on / off)
 //   on / off switches and two-way choices (SAW on, SYNC, SUB OCTAVE -1 / -2...) take no knob: they are buttons along the
@@ -1230,7 +1230,7 @@ struct Panel {
     // effect to pick on FX CHAIN) take it back for a moment: it navigates there and its modulation pauses (0).
     float joyRaw[2] {};
     // the egg (the PAGE 2 key) held + a part button: the hidden games on that part (ui/Games.h sets eggCombo)
-    bool eggHeld = false, eggUsed = false;
+    bool eggHeld = false; int eggPrev = VOICE, eggPrevW = 0;   // eggPrev: the page before the egg opened PAGE 2
     std::function<void(int)> eggCombo;
     bool joyMods(int t) {
         const auto& B = box.tr[(size_t) t].bm; const int j = Track::BM_JOY;
@@ -1267,10 +1267,10 @@ struct Panel {
             const bool on = st == 0x90 && b[2] > 0; const int note = b[1];
             if (note == 16 + KEYS_BTN) { if (on) keysToggle(); }
             else if (note >= 16 && note < 16 + NBUTTON && keys) keyPlay(note - 16, on);   // the keyboard: a note while held
-            else if (note == 16 + PAGE2) {   // the egg key (PAGE 2): its page on release, unless it made a combo with a part
-                if (on) { eggHeld = true; eggUsed = false; }
-                else { if (eggHeld && !eggUsed) pagePress(PAGE2); eggHeld = false; } }
-            else if (note >= 32 && note < 36 && on && eggHeld) { eggUsed = true; if (eggCombo) eggCombo(note - 32); }   // egg + part 1-4: the hidden games
+            else if (note == 16 + PAGE2) {   // the egg key (PAGE 2): its page at once, like the others; the page it left is kept
+                if (on) { eggPrev = page; eggPrevW = W(PAGE2); eggHeld = true; pagePress(PAGE2); } else eggHeld = false; }
+            else if (note >= 32 && note < 36 && on && eggHeld) {   // egg + part 1-4: back to that page, then the hidden games
+                eggHeld = false; page = eggPrev; W(PAGE2) = eggPrevW; if (eggCombo) eggCombo(note - 32); }
             else if (note >= 16 && note < 16 + NBUTTON && on) pagePress(note - 16);
             else if (note >= 32 && note < 36 && on) host.command("p " + std::to_string(note - 31));
             else if (note < 9 && on) push(note);
