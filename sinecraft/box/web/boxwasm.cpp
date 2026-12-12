@@ -54,6 +54,11 @@ struct Sim {
     }
 
     // a change: applied to this copy now, posted to the sound too
+    float joySent[2] { 0, 0 };
+    void joySync() {   // (the page's copy) the joystick's position as the panel lets it modulate, to the sound
+        const float v[2] = { box.joyX.load(), box.joyY.load() };
+        for (int a = 0; a < 2; ++a) if (v[a] != joySent[a]) { joySent[a] = v[a]; Msg m; m.k = (Kind) 104; m.i = a; m.v = v[a]; send(m); }
+    }
     void send(Msg m) {
         if ((int) m.k < 100) box.apply(m);
         const float f[8] = { (float) m.k, (float) m.t, (float) m.m[0], (float) m.m[1], (float) m.m[2], (float) m.i, m.v, (float) m.ms };
@@ -259,6 +264,7 @@ EXPORT(ob_render) uint8_t* ob_render(int h, double now) {
     auto& s = *S(h); s.now = now; s.drainMidi();
     s.panel->refresh();
     s.screen->render(*s.canvas, now);
+    s.joySync();
     const auto& p = s.canvas->px; uint8_t* o = s.rgba.data();
     for (size_t i = 0; i < p.size(); ++i) { o[i * 4] = (uint8_t) (p[i] >> 16); o[i * 4 + 1] = (uint8_t) (p[i] >> 8); o[i * 4 + 2] = (uint8_t) p[i]; o[i * 4 + 3] = 255; }
     return o;
@@ -268,9 +274,8 @@ EXPORT(ob_touch) void ob_touch(int h, int what, float x, float y, double now) { 
 EXPORT(ob_panelIn) void ob_panelIn(int h, int b0, int b1, int b2, double now) {
     auto& s = *S(h); s.now = now; const uint8_t b[3] = { (uint8_t) b0, (uint8_t) b1, (uint8_t) b2 };
     if (b0 == 0xBF && b1 == 7) { s.box.master.store(b2 / 127.f * 1.2f); Msg m; m.k = (Kind) 102; m.v = s.box.master.load(); s.send(m); return; }
-    if (b0 == 0xBF && (b1 == 25 || b1 == 26)) {   // the joystick (CC 25 X, CC 26 Y): the sound needs it too
-        Msg m; m.k = (Kind) 104; m.i = b1 - 25; m.v = std::clamp((b2 - 64) / 63.f, -1.f, 1.f); s.send(m); }
     s.panel->midi(b, 3);
+    s.joySync();
 }
 EXPORT(ob_panelOut) uint8_t* ob_panelOut(int h, int* n) {   // the bytes the panel was sent since the last call
     auto& s = *S(h); s.text.assign(s.panelOut.begin(), s.panelOut.end()); s.panelOut.clear();

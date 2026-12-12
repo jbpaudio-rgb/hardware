@@ -97,6 +97,7 @@ struct Screen {
         View V; const int t = box.selected.load(); auto& T = box.tr[(size_t) t]; const int e = T.e.load();
         V.part = t; V.engine = e;
         box::Guard l(panel.mx);
+        panel.joyUpdate();   // a menu that needs the joystick pauses its modulation, even while it is held still
         V.page = panel.page; V.connected = panel.connected; V.pick = panel.presetPick;
         V.keys = panel.keys; V.keysOct = panel.keysOct; V.keysRoot = box.qScale.load() ? box.qRoot.load() : 0;
         using P = box::Panel;

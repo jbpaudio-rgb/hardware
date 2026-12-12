@@ -32,9 +32,10 @@
 //                 Bluetooth), start / stop received, tap tempo, clock and start / stop sent, MIDI thru, a multi's own tempo;
 //                 a page button leaves it
 //   joystick      (where knob 9 was) left / right and up / down move along a page by 8 controls and along lists
-//                 (the panel's firmware turns them into knob 9's turns); push = play / stop. MOD > JOYSTICK sends X and
-//                 Y to two destinations, like the VCS3's joystick; with XY PLAY on, the stick modulates the part
-//                 and no longer navigates
+//                 (the panel's firmware turns them into knob 9's turns); push = play / stop. MOD > JOY XY sends X and
+//                 Y to two destinations, like the VCS3's joystick: then the stick modulates the part (the page
+//                 buttons and the tabs move along the pages), except in the menus that need it, where it navigates
+//                 and its modulation pauses (joyNav)
 //   a page button pressed again: the page's next tab (next LFO, sequencer, effect, DR8 track)
 //   push knob 1-8 back to the default value (a level with an on / off switch: push = on / off)
 //   on / off switches and two-way choices (SAW on, SYNC, SUB OCTAVE -1 / -2...) take no knob: they are buttons along the
@@ -398,10 +399,9 @@ struct Panel {
                 case 2: { const auto d = dstNames(t); const int k = std::clamp((int) v, 0, (int) d.size() - 1); o.name = "DESTINATION"; o.value = d[(size_t) k]; o.norm = d.size() > 1 ? k / (float) (d.size() - 1) : 0; o.mode = 1; o.off = k == 0; break; }
                 default: { char ab[16]; std::snprintf(ab, sizeof ab, "%.2f", v); o.name = "AMOUNT"; o.value = ab; } o.norm = (v + 1) / 2; o.mode = 2; o.off = v == 0;
                 }
-            } else if (f >= Track::BM_JOY) {   // the joystick: X / Y destination and amount, XY PLAY
+            } else if (f >= Track::BM_JOY) {   // the joystick: X / Y destination and amount
                 const int r = f - Track::BM_JOY; const char* ax = r < 2 ? "X " : "Y ";
-                if (r == 4) { o.name = "XY PLAY"; o.value = v > .5f ? "ON" : "OFF"; o.norm = v > .5f ? 1.f : 0.f; o.mode = 1; o.off = v <= .5f; }
-                else if (r % 2 == 0) { const auto d = dstNames(t); const int k = std::clamp((int) v, 0, (int) d.size() - 1); o.name = std::string(ax) + "DESTINATION"; o.value = d[(size_t) k]; o.norm = d.size() > 1 ? k / (float) (d.size() - 1) : 0; o.mode = 1; o.off = k == 0; }
+                if (r % 2 == 0) { const auto d = dstNames(t); const int k = std::clamp((int) v, 0, (int) d.size() - 1); o.name = std::string(ax) + "DESTINATION"; o.value = d[(size_t) k]; o.norm = d.size() > 1 ? k / (float) (d.size() - 1) : 0; o.mode = 1; o.off = k == 0; }
                 else { char ab[16]; std::snprintf(ab, sizeof ab, "%.2f", v); o.name = std::string(ax) + "AMOUNT"; o.value = ab; o.norm = (v + 1) / 2; o.mode = 2; o.off = v == 0; }
             } else {   // a sequencer 5-8: destination, amount
                 const int r = (f - Track::BM_SEQ) % 18;
@@ -446,7 +446,6 @@ struct Panel {
             const int f = -20000 - id; const float v = bmVal(t, f);
             if (f >= Track::BM_JOY) {   // the joystick
                 const int r = f - Track::BM_JOY;
-                if (r == 4) { bmSet(t, f, d > 0 ? 1.f : 0.f); return; }
                 if (r % 2) { bmSet(t, f, std::clamp(v + d / 100.f, -1.f, 1.f)); return; }
                 acc[k] += d * .5f; const int s2 = (int) acc[k]; if (!s2) return; acc[k] -= (float) s2;
                 bmSet(t, f, (float) std::clamp((int) v + s2, 0, (int) dstNames(t).size() - 1)); return;
@@ -485,8 +484,7 @@ struct Panel {
     void vpush(int t, int id) {   // pushed: S&H <-> LFO; a destination: unhook the link; an amount: 0; FX: default (a slot: empty)
         auto& E = eng(t);
         if (id == MROW || id == MCOL) { pinTap(t, mRow, mCol); return; }   // the matrix: the pin at the cursor in / out
-        if (isBm(id) && -20000 - id >= Track::BM_JOY) { const int f = -20000 - id, r = f - Track::BM_JOY;   // the joystick: push = off / back to 0
-            bmSet(t, f, r == 4 ? (bmVal(t, f) > .5f ? 0.f : 1.f) : 0.f); return; }
+        if (isBm(id) && -20000 - id >= Track::BM_JOY) { bmSet(t, -20000 - id, 0.f); return; }   // the joystick: push = off / back to 0
         if (isBm(id)) { const int f = -20000 - id; const bool lfo = f < Track::BM_SEQ; const int r = lfo ? f % 4 : (f - Track::BM_SEQ) % 18;
             if ((lfo && (r == 2 || r == 3)) || (!lfo && r <= 1)) bmSet(t, f, 0); else if (lfo && r == 0) bmSet(t, f, .35f); else if (lfo && r == 1) bmSet(t, f, bmVal(t, f) >= 4 ? 0.f : 4.f); return; }
         if (id == MPIN) { mPin = mPin == 1 ? 2 : 1; return; }
@@ -675,7 +673,7 @@ struct Panel {
         }
         if (E.id("l0rate") >= 0 && E.id("m0dst") >= 0) {   // the joystick, like the VCS3's: X and Y each to a destination
             open(L.pg[4], "JOYSTICK"); auto& g = L.pg[4].back(); const int j = Track::BM_JOY;
-            g.id[0] = bmId(j); g.id[1] = bmId(j + 1); g.id[2] = bmId(j + 2); g.id[3] = bmId(j + 3); g.id[4] = bmId(j + 4);
+            g.id[0] = bmId(j); g.id[1] = bmId(j + 1); g.id[2] = bmId(j + 2); g.id[3] = bmId(j + 3);
         }
         // SEQ: first the 8 sequencers' amounts, then one page per sequencer; the knobs set where it goes and how much,
         // its 16 steps are on the touch screen (1-4 the engine's, 5-8 the box's own)
@@ -1221,17 +1219,27 @@ struct Panel {
     }
     void keysToggle() { for (int k = 0; k < 9; ++k) keyPlay(k, false); keys = !keys; }
 
-    bool joyPlay() { return box.tr[(size_t) box.selected.load()].bm[(size_t) (Track::BM_JOY + 4)].load() > .5f; }
+    // the joystick: it modulates the selected part as soon as X or Y has a destination and an amount (MOD > JOY XY),
+    // and navigates otherwise. The menus that need it (sound browser, naming, CUSTOM's list, the keyboard's octave, an
+    // effect to pick on FX CHAIN) take it back for a moment: it navigates there and its modulation pauses (0).
+    float joyRaw[2] {};
+    bool joyMods(int t) {
+        const auto& B = box.tr[(size_t) t].bm; const int j = Track::BM_JOY;
+        return (B[(size_t) j].load() >= 1 && B[(size_t) (j + 1)].load() != 0) || (B[(size_t) (j + 2)].load() >= 1 && B[(size_t) (j + 3)].load() != 0);
+    }
+    bool joyMenu() { return naming || browsing || assign >= 0 || keys || (page == FX && fxSel >= 0) || page == PRESET || page == SYNC; }
+    bool joyNav() { return joyMenu() || !joyMods(box.selected.load()); }
+    void joyUpdate() { const bool on = !joyMenu(); box.joyX.store(on ? joyRaw[0] : 0.f); box.joyY.store(on ? joyRaw[1] : 0.f); }
     // MIDI from the panel
     void midi(const uint8_t* b, size_t n) {
         Guard lk(mx);
         if (n >= 4 && b[0] == 0xF0 && b[1] == 0x7D && b[2] == 0x4F && b[3] == 0x02) { connected = true; forget(); return; }
         if (n < 3 || (b[0] & 0x0F) != 15) return;
         const int st = b[0] & 0xF0;
-        if (st == 0xB0 && b[1] == 24 && joyPlay()) return;   // XY PLAY: the stick modulates and no longer navigates
+        if (st == 0xB0 && b[1] == 24 && !joyNav()) return;   // the stick modulates the part: it does not navigate here
         if (st == 0xB0 && b[1] >= 16 && b[1] < 25) { const int d = b[2] < 64 ? b[2] : b[2] - 128; knob(b[1] - 16, d); }
         else if (st == 0xB0 && (b[1] == 25 || b[1] == 26)) {   // the joystick's position (64: centre)
-            const float v = std::clamp((b[2] - 64) / 63.f, -1.f, 1.f); (b[1] == 25 ? box.joyX : box.joyY).store(v); }
+            joyRaw[b[1] - 25] = std::clamp((b[2] - 64) / 63.f, -1.f, 1.f); joyUpdate(); }
         else if (st == 0xB0 && b[1] == 7) box.master.store(b[2] / 127.f * 1.2f);
         else if (st == 0x90 || st == 0x80) {
             const bool on = st == 0x90 && b[2] > 0; const int note = b[1];

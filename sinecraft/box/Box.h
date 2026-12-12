@@ -95,9 +95,9 @@ struct Track {
     std::atomic<int> nsStep { -1 }, nsRecPos { 0 };
     // the box's own LFOs 5-8 and sequencers 5-8 (the engines have 4 of each): LFO n (0-3) at 4n: rate, shape, destination,
     // amount; sequencer q (0-3) at 16 + 18q: destination, amount, its 16 steps; the joystick at BM_JOY: X destination,
-    // X amount, Y destination, Y amount, XY PLAY (on: the stick modulates this part and no longer navigates).
-    // Destinations as the engine's matrix.
-    static constexpr int BM_LFO = 0, BM_SEQ = 16, BM_JOY = 16 + 4 * 18, BM_N = BM_JOY + 5;
+    // X amount, Y destination, Y amount (set: the stick modulates this part, except in the menus that need it to
+    // navigate, see Panel::joyNav). Destinations as the engine's matrix.
+    static constexpr int BM_LFO = 0, BM_SEQ = 16, BM_JOY = 16 + 4 * 18, BM_N = BM_JOY + 4;
     std::array<std::atomic<float>, BM_N> bm {};
     double bmPh[4] {}, bmRnd[4] {}; std::vector<int> bmTouched;
     int nsCur = -1; int64_t nsNext = 0, nsOff = 0; bool nsWas = false;   // MIDI learn: CC -> control, per engine (-1: the default map)
@@ -243,7 +243,7 @@ struct Box {
         }
         const int st = ((E.step() % 16) + 16) % 16;
         for (int q = 0; q < 4; ++q) { const int o = 16 + 18 * q; add((int) T.bm[(size_t) o].load(), T.bm[(size_t) (o + 2 + st)].load(), T.bm[(size_t) (o + 1)].load()); }
-        if (T.bm[(size_t) (Track::BM_JOY + 4)].load() > .5f) {   // XY PLAY: the joystick, like the VCS3's
+        {   // the joystick, like the VCS3's (0 at rest, and while a menu uses it to navigate)
             const int j = Track::BM_JOY;
             add((int) T.bm[(size_t) j].load(), joyX.load(std::memory_order_relaxed), T.bm[(size_t) (j + 1)].load());
             add((int) T.bm[(size_t) (j + 2)].load(), joyY.load(std::memory_order_relaxed), T.bm[(size_t) (j + 3)].load());

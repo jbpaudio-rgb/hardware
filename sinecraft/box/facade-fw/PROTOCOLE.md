@@ -46,4 +46,4 @@ La façade limite elle-même le courant total des LED à environ 1,2 A.
 ## Joystick (v1.2)
 - Il remplace le gros encodeur 9. X sur GPIO27 (ADC1), Y sur GPIO28 (ADC2), le bouton d'alimentation du Pi passe sur GPIO16, son poussoir sur l'ancienne entrée du poussoir de l'encodeur 9.
 - Navigation : octavio-box reçoit ses inclinaisons comme des crans du knob 9 (CC 24), donc rien ne change de son côté.
-- Modulation : octavio-box lit CC 25 et 26. Page MOD > JOYSTICK : destination et quantité pour X et pour Y, et XY PLAY. Avec XY PLAY allumé, le joystick module la partie et ne navigue plus.
+- Modulation : octavio-box lit CC 25 et 26. Page MOD > JOY XY : destination et quantité pour X et pour Y. Dès que l'une est réglée, le joystick module la partie et ne navigue plus sur les pages (les boutons de page et les onglets le font). Dans les menus qui en ont besoin (sons, nom, liste CUSTOM, octave du clavier, choix d'un effet, presets, tempo), il navigue et sa modulation se met en pause.
