@@ -1223,6 +1223,7 @@ struct Panel {
     // and navigates otherwise. The menus that need it (sound browser, naming, CUSTOM's list, the keyboard's octave, an
     // effect to pick on FX CHAIN) take it back for a moment: it navigates there and its modulation pauses (0).
     float joyRaw[2] {};
+    std::function<bool(const uint8_t*, size_t)> intercept;   // the hidden games (ui/Games.h): true = the message is theirs
     bool joyMods(int t) {
         const auto& B = box.tr[(size_t) t].bm; const int j = Track::BM_JOY;
         return (B[(size_t) j].load() >= 1 && B[(size_t) (j + 1)].load() != 0) || (B[(size_t) (j + 2)].load() >= 1 && B[(size_t) (j + 3)].load() != 0);
@@ -1235,6 +1236,7 @@ struct Panel {
         Guard lk(mx);
         if (n >= 4 && b[0] == 0xF0 && b[1] == 0x7D && b[2] == 0x4F && b[3] == 0x02) { connected = true; forget(); return; }
         if (n < 3 || (b[0] & 0x0F) != 15) return;
+        if (intercept && intercept(b, n)) return;   // the hidden games take the panel while they run (ui/Games.h)
         const int st = b[0] & 0xF0;
         if (st == 0xB0 && b[1] == 24 && !joyNav()) return;   // the stick modulates the part: it does not navigate here
         if (st == 0xB0 && b[1] >= 16 && b[1] < 25) { const int d = b[2] < 64 ? b[2] : b[2] - 128; knob(b[1] - 16, d); }

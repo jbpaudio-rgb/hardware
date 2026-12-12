@@ -102,7 +102,7 @@ class P extends AudioWorkletProcessor {
     else X.ob_process(this.h, 128);
     const L = new Float32Array(X.memory.buffer, X.ob_left(this.h), 128), R = new Float32Array(X.memory.buffer, X.ob_right(this.h), 128);
     o[0][0].set(L); if (o[0][1]) o[0][1].set(R);
-    if (++this.c >= 6) { this.c = 0; this.port.postMessage({ m: Array.from(new Float32Array(X.memory.buffer, X.ob_meters(this.h), 99)),
+    if (++this.c >= 6) { this.c = 0; this.port.postMessage({ m: Array.from(new Float32Array(X.memory.buffer, X.ob_meters(this.h), 100)),
       s: new Float32Array(new Float32Array(X.memory.buffer, X.ob_scopeTail(this.h, 768), 1536)) }); }
     return true; } }
 registerProcessor('octavio-box', P);`;
@@ -380,7 +380,7 @@ document.getElementById('start').addEventListener('click', async e => {
   U.ob_setRate(H, actx.sampleRate);
   node.port.onmessage = m => { if (m.data === 'ready') { pending.forEach(f => node.port.postMessage({ t: 'msgs', f })); pending.length = 0; pendingSmp.forEach(m => node.port.postMessage(m)); pendingSmp.length = 0; ready = true; if (abOld) node.port.postMessage({ t: 'ab', on: true }); return; }
     const v = m.data.m; U.ob_setMeters(H, v[0], v[1], v[2], v[3], v[4]);
-    { const fp = U.ob_alloc(99 * 4); new Float32Array(mem(), fp, 99).set(v); U.ob_fromSound(H, fp); U.ob_free(fp); } if (v[6] || v[7] || v[8] || v[9]) U.ob_padHits(H, v[6], v[7], v[8], v[9]);
+    { const fp = U.ob_alloc(100 * 4); new Float32Array(mem(), fp, 100).set(v); U.ob_fromSound(H, fp); U.ob_free(fp); } if (v[6] || v[7] || v[8] || v[9]) U.ob_padHits(H, v[6], v[7], v[8], v[9]);
     const sp = U.ob_alloc(1536 * 4); new Float32Array(mem(), sp, 1536).set(m.data.s); U.ob_scopePush(H, sp, 768); U.ob_free(sp); };
   node.connect(actx.destination); await actx.resume();
   b.textContent = '♪ Son actif'; b.classList.add('on');
