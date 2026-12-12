@@ -777,6 +777,7 @@ struct Panel {
             else if (std::sscanf(s.c_str(), "TRACK %d", &n) == 1) add("T" + std::to_string(n));
             else if (s.rfind("TRANSPORT", 0) == 0) add("SWING");
             else if (s == "CHAIN") add("CHAIN");
+            else if (s == "JOYSTICK") add("JOY XY");
             else if (std::sscanf(s.c_str(), "EFFECT %d", &n) == 1) { std::string nm = s.substr(s.find("· ") + 3); const size_t sp = nm.find_last_of(' '); if (sp != std::string::npos && nm.find('/', sp) != std::string::npos) nm = nm.substr(0, sp); add(std::to_string(n) + " " + (nm == "EMPTY" ? "—" : nm)); }
         }
         if (v.size() < 2) v.clear();

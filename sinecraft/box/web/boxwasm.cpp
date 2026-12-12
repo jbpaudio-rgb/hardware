@@ -180,6 +180,7 @@ EXPORT(ob_apply) void ob_apply(int h, float k, float t, float b0, float b1, floa
     if ((int) k == 101) { s.box.chan[(size_t) m.t].store(m.i); return; }
     if ((int) k == 102) { s.box.master.store(m.v); return; }   // the volume pot
     if ((int) k == 103) { if (m.i >= 0 && m.i < Box::NSYNC) s.box.setSync(Box::SYNC_KEYS[m.i], (int) m.v); return; }   // TEMPO & SYNCHRO
+    if ((int) k == 104) { (m.i ? s.box.joyY : s.box.joyX).store(m.v); return; }   // the joystick's position
     m.k = (Kind) (int) k; while (!s.box.fromUi.push(m)) { Msg x; s.box.fromUi.pop(x); }
 }
 
@@ -267,6 +268,8 @@ EXPORT(ob_touch) void ob_touch(int h, int what, float x, float y, double now) { 
 EXPORT(ob_panelIn) void ob_panelIn(int h, int b0, int b1, int b2, double now) {
     auto& s = *S(h); s.now = now; const uint8_t b[3] = { (uint8_t) b0, (uint8_t) b1, (uint8_t) b2 };
     if (b0 == 0xBF && b1 == 7) { s.box.master.store(b2 / 127.f * 1.2f); Msg m; m.k = (Kind) 102; m.v = s.box.master.load(); s.send(m); return; }
+    if (b0 == 0xBF && (b1 == 25 || b1 == 26)) {   // the joystick (CC 25 X, CC 26 Y): the sound needs it too
+        Msg m; m.k = (Kind) 104; m.i = b1 - 25; m.v = std::clamp((b2 - 64) / 63.f, -1.f, 1.f); s.send(m); }
     s.panel->midi(b, 3);
 }
 EXPORT(ob_panelOut) uint8_t* ob_panelOut(int h, int* n) {   // the bytes the panel was sent since the last call
