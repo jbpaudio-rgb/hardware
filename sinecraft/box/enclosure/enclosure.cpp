@@ -6,7 +6,8 @@
 //   octavio-capuchon-*.stl    raised Choc v1 keycap, three leg thicknesses to try
 //   octavio-capuchons-*-plaque.stl + octavio-capuchons-texte.stl  the 14 caps with their white labels
 //   octavio-test-facade.stl   a 60 x 95 mm piece of the front to check the fits first
-//   octavio-bouton-test-*.stl, octavio-boutons-*-plaque.stl + octavio-boutons-traits.stl  the 10 knobs (3 bore sizes)
+//   octavio-bouton-test-*.stl, octavio-boutons-*-plaque.stl + octavio-boutons-traits.stl  the 9 knobs (3 bore sizes)
+//   octavio-joystick-capuchon-*.stl  the joystick's cap (3 bore sizes)
 //
 // Coordinates follow the front-panel board ("panel" mm): x to the right, y towards the player,
 // so the front-panel parts are placed with the same numbers as in fpb/design.py.
@@ -52,6 +53,10 @@ constexpr double CHOC_TOP = 8.8;                         // board top -> top of 
 constexpr double WELL = 3.0 - (CHOC_TOP - 7.0) + 0.2;    // depth of the wells around the buttons: caps ~0.2 mm above the well floor
 constexpr double CAP_RAISE = 1.5;                        // printed raised caps: top this far above the panel surface
 constexpr double CAP_GAP = 0.25;                         // gap between a keycap and the panel, each side
+constexpr double JX = 232, JY = 132;                     // the joystick (Alps RKJXV1224005), where knob 9 was
+constexpr double J_PIV = ZP - BOARD_GAP + 5.95;          // its lever's pivot (5.95 mm above the board, Alps drawing)
+constexpr double JCAP_D = 26, JCAP_LO = 10.5, JCAP_T = 4; // its printed cap: diameter, underside above the pivot, thickness
+constexpr double JCAP_STOP = 9.92;                       // the cap's rim lip: touches the panel at 23 degrees (the stick's own limit)
 constexpr double INLAY = 0.6;                            // depth of the white labels (3 layers of 0.2 mm)
 
 // the Raspberry Pi 5 + HAT, turned 90 degrees: HAT x -> case y, HAT y -> case -x
@@ -177,7 +182,6 @@ int main() {
                 cut += cyl(cx + 11 * std::cos(a), cy + 11 * std::sin(a), 2.0, z0, z1);
             }
         }
-    cut += cyl(232, 132, 7.3, z0, z1);                                                // main encoder
     cut += cyl(272, 132, 7.3, z0, z1);                                                // volume pot
     // one opening per keycap, CAP_GAP all around (caps 17.5 x 16.5), and a small hole above each for its LED
     auto capHole = [&](double cx, double cy) {
@@ -192,13 +196,19 @@ int main() {
     }
 
     // --- wells: the panel is thinner around the Choc buttons so the caps come up flush
-    // one L-shaped deck: the page-button row, joined to the part buttons, knob 9 and the volume pot
+    // one L-shaped deck: the page-button row, joined to the part buttons, the joystick and the volume pot
     // the same margin all round each group of keys: around the 10 page buttons, as much as above them (5.75 mm, where
     // their LEDs are); around the 4 part buttons, as much as right of button 4 (5.25 mm), so left of button 1 too
     shell -= rbox(7.0, 118.0, 284.0, 146.0, 4, ZTOP - WELL, ZTOP + 1)
            + rbox(166.0, 86.5, 284.0, 146.0, 4, ZTOP - WELL, ZTOP + 1)
            + box(158.0, 110.0, 166.25, 118.5, ZTOP - WELL, ZTOP + 1)
            - cyl(158.0, 110.0, 16, ZTOP - WELL - 1, ZTOP + 2);   // rounded inside corner (r = 8)
+    // --- the joystick: a round plateau at full height around it (its cap's rim rests there at full tilt, and the
+    // switch underneath needs the panel's thickness), an opening for its body and pots (they rise 1.2 mm above the
+    // panel; the 26 mm cap covers the opening), a pocket underneath for its push switch
+    shell += cyl(JX, JY, 34, ZTOP - WELL - 0.05, ZTOP);
+    shell -= rbox(JX - 8.6, JY - 9.9, JX + 9.9, JY + 7.1, 3, ZP - 1, ZTOP + 1);
+    shell -= box(JX - 5.0, JY + 6.0, JX + 5.0, JY + 12.1, ZP - 1, ZP + 1.5);
 
     // --- white labels under knob 9 and the volume pot (polygons from inscriptions.py)
     Manifold labels;
@@ -316,7 +326,14 @@ int main() {
             const double cx = 180 + 30 * c, cy = 30 + 38 * r; enc(cx, cy, 18);
             for (int k = 0; k < 12; ++k) { const double a = (15 + 30 * k) * M_PI / 180; leds += box(cx + 11 * std::cos(a) - 1, cy + 11 * std::sin(a) - 1, cx + 11 * std::cos(a) + 1, cy + 11 * std::sin(a) + 1, zb, zb + 0.8); }
         }
-        enc(232, 132, 22);
+        {   // the joystick (Alps drawing KJXV14005): frame 13.15 x 13.15 x 11.2, pots 10.8 high, push switch, lever; its cap
+            encs += box(JX - 6.575, JY - 6.575, JX + 6.575, JY + 6.575, zb, zb + 11.2)
+                  + box(JX - 4.7, JY - 9.4, JX + 4.7, JY - 6.575, zb, zb + 10.8) + box(JX + 6.575, JY - 4.7, JX + 9.4, JY + 4.7, zb, zb + 10.8)
+                  + box(JX - 8.1, JY - 3.0, JX - 6.575, JY + 3.0, zb, zb + 6.0) + box(JX - 4.47, JY + 6.575, JX + 4.47, JY + 11.6, zb, zb + 7.8)
+                  + cyl(JX, JY, 4, zb + 11.2, zb + 13.95) + cyl(JX, JY, 3, zb + 13.95, zb + 18.95);
+            knobs += cyl(JX, JY, JCAP_D, J_PIV + JCAP_LO, J_PIV + JCAP_LO + JCAP_T) + cyl(JX, JY, 6.5, J_PIV + 8.2, J_PIV + JCAP_LO)
+                   + (cyl(JX, JY, JCAP_D, J_PIV + JCAP_STOP, J_PIV + JCAP_LO) - cyl(JX, JY, JCAP_D - 2, J_PIV + JCAP_STOP - 1, J_PIV + JCAP_LO + 1));
+        }
         encs += box(272 - 5, 132 - 5, 272 + 5, 132 + 6, zb, zb + 6.5) + cyl(272, 132, 7, zb + 6.5, ZTOP + 2) + cyl(272, 132, 6, ZTOP + 2, ZTOP + 14);
         knobs += cyl(272, 132, 14, ZTOP + 1, ZTOP + 14);
         auto choc = [&](double cx, double cy) { encs += box(cx - 7, cy - 7, cx + 7, cy + 7, zb, zb + 5); caps += rbox(cx - 8.75, cy - 8.25, cx + 8.75, cy + 8.25, 1.5, zb + CHOC_TOP - 1.3, ZTOP + CAP_RAISE); };
@@ -414,7 +431,7 @@ int main() {
         std::printf("capuchons: %.1f mm de haut, %.1f mm au-dessus de la facade, %.1f mm au-dessus du creux\n",
                     T - (P - 3.0), CAP_RAISE, CAP_RAISE + WELL);
     }
-    {   // --- the knobs, printed: 8 x 18 mm (the encoders with LED rings), 22 mm (knob 9), 14 mm (volume); knurled, a
+    {   // --- the knobs, printed: 8 x 18 mm (the encoders with LED rings), 14 mm (volume); knurled, a
         // chamfered top (a white line on the volume's only), a D bore for the 6 mm flatted shafts (4.5 mm across the flat). Printed top
         // on the plate (smooth top, bore upwards, no supports). The bore's fit depends on the printer: a test knob
         // per bore size (6.00 / 6.10 / 6.20), then the plate with the one that holds without forcing.
@@ -438,8 +455,9 @@ int main() {
             char name[64]; std::snprintf(name, sizeof name, "octavio-bouton-test-%.2f.stl", bore);
             writeStl(flip(knob(14, 14, bore, nullptr), 14, 0, 0), name);
             Manifold plate, lines;
-            struct K { double d, H; } ks[10] = {{18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {22, 16}, {14, 14}};
+            struct K { double d, H; } ks[10] = {{18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {18, 16}, {0, 0}, {14, 14}};
             for (int i = 0; i < 10; ++i) {
+                if (ks[i].d == 0) continue;   // knob 9 is now the joystick (its cap below)
                 const double x = (i % 5) * 26.0, y = (i / 5) * 26.0; Manifold l;
                 const bool vol = i == 9;   // the volume pot's knob: the only one with a line
                 plate += flip(knob(ks[i].d, ks[i].H, bore, vol ? &l : nullptr), ks[i].H, x, y);
@@ -449,7 +467,22 @@ int main() {
             writeStl(plate, name);
             if (bore == 6.10) writeStl(lines, "octavio-boutons-traits.stl");
         }
-        std::printf("boutons: 8 x 18 mm, 22 mm, 14 mm ; alesage en D de 6 mm (essais 6.00 / 6.10 / 6.20)\n");
+        std::printf("boutons: 8 x 18 mm, 14 mm ; alesage en D de 6 mm (essais 6.00 / 6.10 / 6.20)\n");
+        // the joystick's cap: a 26 mm disc, a hub that grips the lever's 3 mm tip (5 mm long) and a lip at the rim that
+        // stops the stick on the panel at 23 degrees. Printed top down on the plate (hub and lip upwards, no supports).
+        // The tip's fit depends on the printer: one cap per bore (2.90 / 3.00 / 3.10), a drop of glue if it is loose.
+        for (double bore : {2.90, 3.00, 3.10}) {
+            const double H = JCAP_LO + JCAP_T - 8.2;   // hub bottom -> top
+            Manifold c = Manifold::Cylinder(JCAP_T - 0.6, JCAP_D / 2, JCAP_D / 2, 128).Translate({0, 0, JCAP_LO - 8.2})
+                       + Manifold::Cylinder(0.6, JCAP_D / 2, JCAP_D / 2 - 0.6, 128).Translate({0, 0, H - 0.6})
+                       + Manifold::Cylinder(JCAP_LO - 8.2, 3.25, 3.25, 64)
+                       + (Manifold::Cylinder(JCAP_LO - JCAP_STOP, JCAP_D / 2, JCAP_D / 2, 128) - Manifold::Cylinder(JCAP_LO - JCAP_STOP + 2, JCAP_D / 2 - 1, JCAP_D / 2 - 1, 128).Translate({0, 0, -1})).Translate({0, 0, JCAP_STOP - 8.2});
+            c -= Manifold::Cylinder(4.8, bore / 2, bore / 2, 48).Translate({0, 0, -0.01});            // the lever's tip
+            c -= Manifold::Cylinder(0.5, bore / 2 + 0.5, bore / 2, 48).Translate({0, 0, -0.01});      // a chamfer at its mouth
+            char name[64]; std::snprintf(name, sizeof name, "octavio-joystick-capuchon-%.2f.stl", bore);
+            writeStl(c.Rotate(180, 0, 0).Translate({0, 0, H}), name);
+        }
+        std::printf("capuchon du joystick: 26 mm, alesage 3 mm (essais 2.90 / 3.00 / 3.10)\n");
     }
     std::printf("creux autour des boutons: %.1f mm (facade %.1f mm a cet endroit), capuchons Choc standard %.1f mm au-dessus du fond du creux\n",
                 WELL, PANEL - WELL, (ZP - BOARD_GAP + CHOC_TOP) - (ZTOP - WELL));

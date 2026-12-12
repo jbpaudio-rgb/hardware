@@ -40,10 +40,10 @@ La façade limite elle-même le courant total des LED à environ 1,2 A.
 - Sans hôte USB depuis 5 s (Pi arrêté), toutes les LED s'éteignent.
 - DÉFILER (le poussoir du joystick) tenu 2 s :
   - Pi allumé : note 9. octavio-box enregistre la session (`~/octavio/.derniere-session`, rechargée au démarrage) puis lance `systemctl poweroff`.
-  - Pi arrêté : GPIO28 passe à 1 pendant 300 ms. Q1 (2N7002) tire alors à la masse les pastilles du bouton d'alimentation du Pi 5 (J2), reliées à J5, et le Pi démarre.
+  - Pi arrêté : GPIO16 passe à 1 pendant 300 ms. Q1 (2N7002) tire alors à la masse les pastilles du bouton d'alimentation du Pi 5 (J2), reliées à J5, et le Pi démarre.
 - L'appui court reste lecture / arrêt (note 8).
 
 ## Joystick (v1.2)
-- Il remplace le gros encodeur 9. X sur GPIO27 (ADC1), Y sur GPIO29 (ADC3), son poussoir sur l'ancienne entrée du poussoir de l'encodeur 9.
+- Il remplace le gros encodeur 9. X sur GPIO27 (ADC1), Y sur GPIO28 (ADC2), le bouton d'alimentation du Pi passe sur GPIO16, son poussoir sur l'ancienne entrée du poussoir de l'encodeur 9.
 - Navigation : octavio-box reçoit ses inclinaisons comme des crans du knob 9 (CC 24), donc rien ne change de son côté.
 - Modulation : octavio-box lit CC 25 et 26. Page MOD > JOYSTICK : destination et quantité pour X et pour Y, et XY PLAY. Avec XY PLAY allumé, le joystick module la partie et ne navigue plus.

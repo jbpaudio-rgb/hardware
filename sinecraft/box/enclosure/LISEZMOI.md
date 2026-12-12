@@ -34,10 +34,10 @@ Les capuchons dépassent de 1,5 mm au-dessus de la façade, soit 2,9 mm au-dessu
 
 Les cotes de la façade reprennent celles de la carte de façade (`fpb/design.py`), au dixième de millimètre près :
 - 8 encodeurs, chacun entouré de 12 trous de 2 mm pour les LED de son anneau ;
-- l'encodeur 9 et le potentiomètre de volume ;
+- le joystick (à la place de l'encodeur 9) et le potentiomètre de volume. Autour du joystick, un plateau rond à pleine hauteur (34 mm) : son capuchon s'y appuie quand on l'incline à fond (23°), et il garde l'épaisseur de la façade au-dessus de son interrupteur. Une ouverture arrondie laisse passer son corps et ses potentiomètres (ils dépassent de 1,2 mm), une poche dessous loge son interrupteur ;
 - 4 ouvertures pour les boutons de partie, chacune avec un trou pour sa LED ;
 - une seule fente pour les 10 boutons de page. Leurs LED éclairent par le haut de la fente.
-- un grand creux de 1,4 mm de profondeur en forme de L : la rangée des boutons de page, reliée aux boutons de partie, à l'encodeur 9 et au potentiomètre. Dans ce creux, la façade ne fait plus que 1,6 mm d'épaisseur.
+- un grand creux de 1,4 mm de profondeur en forme de L : la rangée des boutons de page, reliée aux boutons de partie, au joystick et au potentiomètre. Dans ce creux, la façade ne fait plus que 1,6 mm d'épaisseur.
   La marge est la même tout autour de chaque groupe de boutons : 5,75 mm autour des boutons de page (comme au-dessus, où sont leurs LED), 5,25 mm autour des boutons de partie (comme à droite du 4).
 - une ouverture ajustée par capuchon, avec 0,25 mm de jeu tout autour, et un petit trou de 2 mm au-dessus de chacun pour sa LED. Entre deux boutons de page, la cloison fait 1 mm. Si un capuchon frotte (carte un peu décalée, imprimante qui fait des trous trop petits), augmente `CAP_GAP` dans `enclosure.cpp`, par exemple à 0,35 mm.
 
@@ -83,7 +83,7 @@ Le boîtier n'a plus de fentes d'aération (ni derrière, ni sur le côté, ni d
   - Un dissipateur passif pour Pi 5, de 7 mm de haut au plus.
   - Le connecteur 2×20 femelle standard du HAT (8,5 mm).
 - **Câbles :** une rallonge USB-C de panneau SparkFun CAB-15455 (vis M3 fournies), et un câble JST PH à 3 fils (pas de 2 mm) entre J2 et les deux jacks de sortie.
-- **Boutons :** imprimés (`octavio-boutons-*-plaque.stl` + `octavio-boutons-traits.stl`) : 8 de 18 mm pour les encodeurs à anneau de LED (pas plus de 18 mm, sinon ils cachent les LED, à 11 mm du centre), 1 de 22 mm pour le gros encodeur, 1 de 14 mm pour le volume, le seul avec un trait blanc (les encodeurs tournent sans fin, un trait n'indiquerait rien). Alésage en D pour axes de 6 mm à méplat ; imprime d'abord `octavio-bouton-test-6.00/6.10/6.20.stl` et garde celui qui tient sans forcer. Voir `FICHE-IMPRESSION.md`.
+- **Boutons :** imprimés (`octavio-boutons-*-plaque.stl` + `octavio-boutons-traits.stl`) : 8 de 18 mm pour les encodeurs à anneau de LED (pas plus de 18 mm, sinon ils cachent les LED, à 11 mm du centre), 1 de 14 mm pour le volume, le seul avec un trait blanc (les encodeurs tournent sans fin, un trait n'indiquerait rien). Alésage en D pour axes de 6 mm à méplat ; imprime d'abord `octavio-bouton-test-6.00/6.10/6.20.stl` et garde celui qui tient sans forcer. Le joystick a son propre capuchon de 26 mm (`octavio-joystick-capuchon-2.90/3.00/3.10.stl`) : il serre la pointe de 3 mm du levier ; garde celui qui tient, une goutte de colle s'il flotte. Voir `FICHE-IMPRESSION.md`.
 - **Pieds :** 4 pieds caoutchouc de 12 mm. Le fond a des creux pour les placer.
 
 ## À vérifier avant la version finale

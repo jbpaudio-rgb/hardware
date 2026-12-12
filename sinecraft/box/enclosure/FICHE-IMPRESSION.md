@@ -11,7 +11,7 @@ Couches / layers : 0,2 mm (0,1 mm pour les capuchons / for the keycaps), 4 paroi
 | `octavio-fond.stl` | 1 | noir | à plat / flat | non / none |
 | `octavio-cadre.stl` | 1 | noir | à plat / flat | non / none |
 | `octavio-capuchons-1.30-plaque.stl` + `octavio-capuchons-texte.stl` | 1 plaque (14 capuchons) | noir + blanc | dessus contre le plateau / top face down | non / none |
-| `octavio-boutons-6.10-plaque.stl` + `octavio-boutons-traits.stl` | 1 plaque (10 boutons) | noir + blanc | dessus contre le plateau / top face down | non / none |
+| `octavio-boutons-6.10-plaque.stl` + `octavio-boutons-traits.stl` | 1 plaque (9 boutons) | noir + blanc | dessus contre le plateau / top face down | non / none |
 
 Sans imprimante multicolore / no multi-colour printer: imprimer le noir seul ; le texte reste gravé en creux de 0,6 mm
 (à remplir de peinture blanche) / print the black parts only, the text stays engraved 0.6 mm deep (fill with white paint).
@@ -27,6 +27,7 @@ fits depend on the printer. Print these small pieces first and keep the size tha
 
 - capuchons / keycaps : `octavio-capuchon-1.25.stl`, `-1.30`, `-1.35` (épaisseur des pattes / leg thickness) → la plaque
   du même numéro / the plate with the same number ;
+- capuchon du joystick / joystick cap : `octavio-joystick-capuchon-2.90.stl`, `-3.00`, `-3.10` (pointe de 3 mm / 3 mm tip), dessus contre le plateau / top face down, sans support / no supports
 - boutons / knobs : `octavio-bouton-test-6.00.stl`, `-6.10`, `-6.20` (alésage en D / D bore, axes de 6 mm) → la plaque
   du même numéro / the plate with the same number.
 

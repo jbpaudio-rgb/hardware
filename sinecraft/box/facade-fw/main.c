@@ -9,7 +9,7 @@
 //
 // Pins (see the board): encoder n A/B = GPIO 2n / 2n+1 (n = 0..7), 74HC165 chain CLK 18, SH/LD 19, QH 20,
 // WS2812B data GPIO 22 (through a 5 V buffer), volume on GPIO 26 (ADC0), joystick X on GPIO 27 (ADC1) and Y on
-// GPIO 29 (ADC3); its push is the 74HC165 input of the former encoder 9.
+// GPIO 28 (ADC2); its push is the 74HC165 input of the former encoder 9.
 #include <string.h>
 #include <stdlib.h>
 #include "pico/stdlib.h"
@@ -30,12 +30,12 @@
 #define PIN_SR_QH 20
 #define PIN_LED 22
 #define PIN_VOL 26
-#define PIN_PWR 28        // -> Q1 (2N7002): pulls the Pi 5's power-button pads (its J2) low, to switch it on
+#define PIN_PWR 16        // (GPIO16, freed by encoder 9) -> Q1 (2N7002): pulls the Pi 5's power-button pads (its J2) low, to switch it on
 #define ADC_VOL 0
 #define PIN_JOY_X 27
-#define PIN_JOY_Y 29
+#define PIN_JOY_Y 28
 #define ADC_JOY_X 1
-#define ADC_JOY_Y 3
+#define ADC_JOY_Y 2
 #define JOY_X_DIR 1              // set to -1 if right / left come out swapped
 #define JOY_Y_DIR 1              // set to -1 if up / down come out swapped
 #define N_LED 110

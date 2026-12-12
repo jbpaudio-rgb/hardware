@@ -31,6 +31,7 @@ FP = {
     "CHOC": f"{LIB}/ks/library/footprints/Switch_Keyboard_Kailh.pretty/SW_Kailh_Choc_V1_1.00u.kicad_mod",
     "LED": "/home/claude/fpb/footprints/LED_WS2812B-2020.kicad_mod",
     "HOLE": f"{LIB}/fp/MountingHole.pretty/MountingHole_3.2mm_M3.kicad_mod",
+    "JOY": __file__.rsplit("/", 2)[0] + "/footprints/Joystick_Alps_RKJXV1224005.kicad_mod",
 }
 FPNAME = {  # library:name written in the board / schematic
     "R0402": "Resistor_SMD:R_0402_1005Metric", "C0402": "Capacitor_SMD:C_0402_1005Metric",
@@ -46,7 +47,7 @@ FPNAME = {  # library:name written in the board / schematic
     "ENC": "Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm",
     "POT": "Potentiometer_THT:Potentiometer_Alps_RK09L_Single_Vertical",
     "CHOC": "Switch_Keyboard_Kailh:SW_Kailh_Choc_V1_1.00u", "LED": "Octavio:LED_WS2812B-2020",
-    "HOLE": "MountingHole:MountingHole_3.2mm_M3",
+    "HOLE": "MountingHole:MountingHole_3.2mm_M3", "JOY": "Octavio:Joystick_Alps_RKJXV1224005",
 }
 
 # LCSC numbers. "?" = checked part family, number to confirm in the JLCPCB BOM tool.
@@ -110,8 +111,8 @@ C("10uF", "+5V_LED", "GND", 280.5, 139.5, 90, fp="C0603")
 
 # ---------------- RP2040 cluster (bottom strip, x 203-222) ----------------
 gp = {}
-encp = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 27, 28]   # GPIO0..17
-for i in range(9):
+encp = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18]   # GPIO0..15 (GPIO16 / 17 free since the joystick)
+for i in range(8):
     gp[str(encp[2 * i])] = f"ENC{i + 1}_A"
     gp[str(encp[2 * i + 1])] = f"ENC{i + 1}_B"
 rp = {**gp}
@@ -122,7 +123,7 @@ for p in (23, 50, 45):
 rp.update({"57": "GND", "19": "GND", "20": "XIN", "21": "XOUT_R", "24": "SWCLK", "25": "SWDIO", "26": "RUN",
            "46": "USB_DN_R", "47": "USB_DP_R", "51": "QSPI_SD3", "52": "QSPI_SCLK", "53": "QSPI_SD0",
            "54": "QSPI_SD2", "55": "QSPI_SD1", "56": "QSPI_SS", "29": "SR_CLK", "30": "SR_LD", "31": "SR_QH",
-           "34": "LED_D3V3", "38": "VOL", "40": "PWR_KEY"})
+           "34": "LED_D3V3", "38": "VOL", "39": "JOY_X", "40": "JOY_Y", "27": "PWR_KEY"})
 RP_NAMES = {'1': 'IOVDD', '2': 'GPIO0', '3': 'GPIO1', '4': 'GPIO2', '5': 'GPIO3', '6': 'GPIO4', '7': 'GPIO5',
             '8': 'GPIO6', '9': 'GPIO7', '10': 'IOVDD', '11': 'GPIO8', '12': 'GPIO9', '13': 'GPIO10', '14': 'GPIO11',
             '15': 'GPIO12', '16': 'GPIO13', '17': 'GPIO14', '18': 'GPIO15', '19': 'TESTEN', '20': 'XIN',
@@ -177,12 +178,21 @@ C("100nF", "+5V_LED", "GND", 220.5, 114.5, 0)
 R("330R", "LED_D5V", "LED_DIN_0", 223, 108.8, 90)
 
 # ---------------- encoders ----------------
-ENC_C = [(180, 30), (210, 30), (240, 30), (270, 30), (180, 68), (210, 68), (240, 68), (270, 68), (232, 132)]
+ENC_C = [(180, 30), (210, 30), (240, 30), (270, 30), (180, 68), (210, 68), (240, 68), (270, 68)]
+JOY_C = (232, 132)   # the joystick, where encoder 9 was (navigation + XY modulation)
 for i, (cx, cy) in enumerate(ENC_C):
     n = i + 1
     add(f"ENC{n}", "ENC", "PEC11R-4220F-S0024", cx - 7.5, cy - 2.5, 0,
         {"A": f"ENC{n}_A", "B": f"ENC{n}_B", "C": "GND", "S1": f"ENC{n}_SW", "S2": "GND", "MP": "GND"},
         sym=("Encodeur", ["A", "B", "C", "S1", "S2"]), lcsc="C143797")
+# Alps RKJXV1224005: two 10 k pots (3 = +3V3, 2 = wiper, 1 = GND, read straight by the ADC as its datasheet asks,
+# a capacitor to ground only) and the centre push (a-c to b-d). Its push takes encoder 9's input on the 74HC165s.
+add("JOY1", "JOY", "RKJXV1224005", JOY_C[0], JOY_C[1], 0,
+    {"X1": "GND", "X2": "JOY_X", "X3": "+3V3", "Y1": "GND", "Y2": "JOY_Y", "Y3": "+3V3",
+     "a": "JOY_SW", "c": "JOY_SW", "b": "GND", "d": "GND", "F": "GND"},
+    sym=("Joystick", ["X1", "X2", "X3", "Y1", "Y2", "Y3", "a", "b", "c", "d"]), lcsc="C146170")
+C("100nF", "JOY_X", "GND", 244, 132, 90)
+C("100nF", "JOY_Y", "GND", 229, 120.5, 0)
 
 # ---------------- buttons ----------------
 PAGE = ["ENGINE", "OSC", "FILTER", "ENV", "MOD", "LFO", "SEQ", "FX", "PRESET", "SHIFT"]
@@ -201,7 +211,7 @@ add("RV1", "POT", "RK09L1140 A10k", 272 - 7.5, 132 + 2.5, 0, {"1": "GND", "2": "
 C("100nF", "VOL", "GND", 262, 126, 90)
 
 # ---------------- shift registers + pull-ups + filters (band between encoder rows, y 44-54) ----------
-INPUTS = [f"SW_{p}" for p in PAGE] + [f"SW_PART{k}" for k in range(1, 5)] + [f"ENC{n}_SW" for n in range(1, 10)] + ["+3V3"]
+INPUTS = [f"SW_{p}" for p in PAGE] + [f"SW_PART{k}" for k in range(1, 5)] + [f"ENC{n}_SW" for n in range(1, 9)] + ["JOY_SW", "+3V3"]
 DPINS = ["11", "12", "13", "14", "3", "4", "5", "6"]   # A..H
 SR_X = [195, 225, 255]
 SER = ["SR_Q5", "SR_Q6", "GND"]
@@ -229,7 +239,7 @@ for u in range(3):
 for net in INPUTS[:-1]:
     x, y = next(slot_iter)
     R("10k", net, "+3V3", x, y, 90)
-for n in range(1, 10):
+for n in range(1, 9):
     for ab in "AB":
         x, y = next(slot_iter)
         C("10nF", f"ENC{n}_{ab}", "GND", x, y, 90)

@@ -4,7 +4,7 @@ Carte de façade avec un RP2040 qui se branche en USB-MIDI sur la carte principa
 
 - 4 couches, 292 × 147 mm, en forme de L autour de l'écran.
 - 8 anneaux de 12 LED autour des encodeurs, plus 4 LED de partie et 10 LED de page.
-- 9 encodeurs, 14 boutons Choc et le potentiomètre de volume.
+- 8 encodeurs, un joystick (à la place de l'encodeur 9), 14 boutons Choc et le potentiomètre de volume.
 
 ## Couches
 | Couche | Rôle |
@@ -40,7 +40,8 @@ Ces valeurs sont dans les capacités standard 4 couches de JLCPCB.
 ## Pièces traversantes posées par JLCPCB
 | Repère | Pièce | LCSC |
 |---|---|---|
-| ENC1 à ENC9 | Encodeurs Bourns PEC11R-4220F-S0024 | C143797 |
+| ENC1 à ENC8 | Encodeurs Bourns PEC11R-4220F-S0024 | C143797 |
+| JOY1 | Joystick Alps RKJXV1224005 (2 potentiomètres de 10 k, poussoir central) | C146170 |
 | SW11 à SW20, SW31 à SW34 | Interrupteurs Kailh Choc v1 rouges (linéaires) CPG135001D01 | C400229 |
 | RV1 | Potentiomètre Alps RK09L1140A2U, 10 kΩ linéaire | C470448 |
 
@@ -55,7 +56,7 @@ Ces valeurs sont dans les capacités standard 4 couches de JLCPCB.
 - Les anneaux ont un condensateur de 100 nF toutes les 3 LED.
 
 ## Allumer et éteindre avec DÉFILER (v1.1)
-Tenir DÉFILER (le poussoir de l'encodeur 9) 2 secondes allume ou éteint la machine. Trois pièces ont été ajoutées pour ça ; les autres n'ont pas bougé.
+Tenir DÉFILER (le poussoir du joystick) 2 secondes allume ou éteint la machine. Trois pièces ont été ajoutées pour ça ; les autres n'ont pas bougé.
 
 - **D3 (B5819W)** relie le +5V_LED (le 5 V du connecteur GPIO du Pi, par J3) au +5V du RP2040. Le Pi 5 coupe ses ports USB quand il est arrêté, mais pas ses broches 5 V : la façade reste donc alimentée et peut attendre l'appui.
 - **Q1 (2N7002) et R32 (100 k)** : le GPIO28 du RP2040 commande Q1, qui tire à la masse le signal du bouton d'alimentation du Pi 5. R32 garde Q1 bloqué tant que le RP2040 démarre.
@@ -68,3 +69,8 @@ Tenir DÉFILER (le poussoir de l'encodeur 9) 2 secondes allume ou éteint la mac
 ### Réglages du Pi
 - Recommandé : `sudo rpi-eeprom-config -e`, puis `POWER_OFF_ON_HALT=1`. À l'arrêt, le Pi consomme alors presque rien, et le bouton d'alimentation le rallume toujours.
 - octavio-box éteint avec `sudo -n systemctl poweroff`. L'utilisateur qui le lance doit pouvoir le faire sans mot de passe. C'est déjà le cas pour l'utilisateur par défaut de Raspberry Pi OS ; sinon, ajouter `TONUTILISATEUR ALL=(root) NOPASSWD: /usr/bin/systemctl poweroff` avec `sudo visudo`.
+
+## Joystick (décembre 2026)
+Le joystick Alps RKJXV1224005 remplace l'encodeur 9, au même endroit (232, 132). Empreinte d'après le dessin Alps KJXV14005 (`footprints/Joystick_Alps_RKJXV1224005.kicad_mod`, origine au levier) : VR1 = axe X à droite, VR2 = axe Y en haut, interrupteur (a-c / b-d) en bas, 4 pattes du cadre à la masse, 2 trous non métallisés pour les ergots.
+- X sur GPIO27 (ADC1), Y sur GPIO28 (ADC2), chacun avec un 100 nF à la masse ; le poussoir prend l'entrée de l'ancien poussoir de l'encodeur 9 (74HC165). Le bouton d'alimentation du Pi (PWR_KEY) passe sur GPIO16, libéré par l'encodeur.
+- Le reste du routage n'a pas bougé : seules les pistes touchées ont été refaites (`generateur/finish.py`), puis zones remplies, DRC et Gerbers avec KiCad 7.0.11. 0 pastille non connectée ; les 188 signaux vérifiés de bout en bout.
