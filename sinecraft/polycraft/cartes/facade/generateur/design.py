@@ -251,7 +251,7 @@ add("RV1", "POT", "RK09L1140 A10k", VOL_C[0] - 7.5, VOL_C[1] + 2.5, 0, {"1": "GN
 C("100nF", "VOL", "GND", VOL_C[0] + 8.5, VOL_C[1] + 12.0, 90)
 
 # ---------------- shift registers (5 x 74HC165, chained) + their pull-ups ----------------
-# chain: U8 (QH -> RP2040) <- U9 <- U10 <- U11 <- U12 (SER = GND); firmware reads U8 first
+# chain: U9 (QH -> RP2040) <- U10 <- U11 <- U8 <- U12 (SER = GND); the firmware reads U9 first
 SR = [  # ref, x, y, rot, its 8 inputs (A..H), pull-up grid (x0, y0, cols); the first one's QH goes to the RP2040
     ("U9", 346.0, 53.7, 90, ["SW_MOD", "SW_SEQ", "SW_FX", "SW_MIXER", "ENC3_SW", "ENC4_SW", "ENC7_SW", "ENC8_SW"],
      (355.0, 55.5, 9)),
@@ -285,15 +285,16 @@ def ring(n):
         r = math.radians(a)
         led_pos.append((cx + 11 * math.cos(r), cy + 11 * math.sin(r), 90 - a,
                         cx + 13.8 * math.cos(r), cy + 13.8 * math.sin(r), -(a + 90), k % 3 == 0))
-def lone(x, y):
-    led_pos.append((x, y, 0, x + 2.8, y, 90, True))
+def lone(x, y, cdx=2.8):
+    led_pos.append((x, y, 0, x + cdx, y, 90, True))
 # order: right block rings, right page column, steps right to left, left page column, left block rings, parts
 for n in (4, 3, 7, 8):
     ring(n)
 for k in range(5, 9):
     lone(PAGE_C[k][0] + PAGE_LED_DX[k], PAGE_C[k][1])
 for x, y in reversed(STEP_C):
-    lone(x, y + STEP_LED_DY)
+    # its capacitor goes between two switches: the Choc's housing sits 0.2 mm above the board outside the light window
+    lone(x, y + STEP_LED_DY, cdx=-9.0)
 for k in reversed(range(5)):
     lone(PAGE_C[k][0] + PAGE_LED_DX[k], PAGE_C[k][1])
 for n in (2, 1, 5, 6):

@@ -43,12 +43,16 @@ Le Polycraft, c'est le Sinecraft avec un clavier de 37 mini touches. Cette carte
 - **Volume** sur GPIO26 (ADC0).
 - **J6 (JST-PH 3 broches)** pour les boutons OCT − / +, posés à gauche du clavier : 1 = OCT −, 2 = masse, 3 = OCT +.
 
-## À vérifier avant de commander
-- **La LED sous chaque bouton de pas.** Elle est posée côté composants, 4,7 mm au sud du centre de l'interrupteur Kailh Choc v1, sous la fenêtre de lumière du boîtier (à l'opposé de ses broches). Vérifie sur la fiche technique du Choc v1 que la fenêtre et le logement de la LED sont bien à cet endroit, et que la LED 2020 (0,84 mm de haut) y entre. Sinon, il faudra une LED montée à l'envers (SK6812MINI-E) dans une découpe de la carte. Les capuchons des pas doivent être translucides.
-- **L'encoche de l'écran.** Elle suit la vitre (143,4 × 91,5 mm) avec 2 mm de jeu sur les côtés et seulement 1 mm en dessous, pour laisser passer les pistes sous l'écran. Le boîtier métallique du Touch Display 2 doit être plus petit que la vitre : à vérifier avec l'écran en main.
-- **Le firmware de la façade** (`sinecraft/box/facade-fw`) doit passer à 5 registres (40 boutons) et à 125 LED, et connaître la nouvelle disposition.
-- **La luminosité.** 125 LED en blanc à pleine puissance demandent plus de 4 A. Le firmware doit limiter la luminosité, comme sur le Sinecraft.
+## Vérifié avant de commander (12 décembre 2026)
+- **La LED sous chaque bouton de pas.** D'après le modèle 3D du Kailh Choc v1, la fenêtre de lumière fait 5,0 × 3,55 mm, centrée à 4,7 mm du centre, du côté opposé aux broches. La LED 2020 y est et y entre : 2,2 × 2,0 mm, 0,84 mm de haut sous un vide de 4,6 mm.
+- **Corrigé : le condensateur de chaque LED de pas.** Il était à 2,8 mm de la LED, donc sous le fond du boîtier du Choc, qui descend à 0,2 mm de la carte (le condensateur 0402 fait 0,5 mm). Il est maintenant à 9 mm à gauche du centre du pas, entre deux interrupteurs. Les LED et condensateurs des anneaux restent autour des encodeurs, hors de leur corps.
+- **L'encoche de l'écran.** Le boîtier métallique du Touch Display 2 (122,7 × 73 mm) reste à plus de 9 mm du bord de l'encoche en haut et en bas, et à plus de 9 mm sur les côtés.
+- **Le firmware de la façade** est fait : `sinecraft/box/facade-fw`, fichier `polycraft_facade.uf2` (voir PROTOCOLE.md, Polycraft). Ses tables de boutons et de LED ont été comparées à `design.py`.
+- **L'alimentation des LED.** Elles prennent le 5 V du Pi par J3 (JST-PH, 2 A). Le firmware limite le courant de l'ensemble à 1,2 A (125 LED en blanc à fond demanderaient plus de 4 A).
+
+## Reste à voir sur les premières cartes
 - Comme pour le Sinecraft : l'empreinte EC11E des encodeurs (Bourns PEC11R), celle du joystick, et la rotation des pièces dans l'aperçu de JLCPCB.
+- Les capuchons des pas doivent être translucides.
 
 ## Fichiers
 - `polycraft-facade.kicad_pro / .kicad_sch / .kicad_pcb` : le projet KiCad.
