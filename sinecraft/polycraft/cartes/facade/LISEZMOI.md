@@ -50,6 +50,9 @@ Le Polycraft, c'est le Sinecraft avec un clavier de 37 mini touches. Cette carte
 - **Le firmware de la façade** est fait : `sinecraft/box/facade-fw`, fichier `polycraft_facade.uf2` (voir PROTOCOLE.md, Polycraft). Ses tables de boutons et de LED ont été comparées à `design.py`.
 - **L'alimentation des LED.** Elles prennent le 5 V du Pi par J3 (JST-PH, 2 A). Le firmware limite le courant de l'ensemble à 1,2 A (125 LED en blanc à fond demanderaient plus de 4 A).
 
+## À faire avant de commander : router à nouveau
+`generateur/design.py` ajoute maintenant les mêmes corrections que la façade du Sinecraft après sa revue indépendante : des rappels de 10 k sur les lignes A et B des 8 encodeurs, sous leurs 10 nF, et un 100 µF (1206) sur le 5 V des LED, à côté de J3. Il ne reste qu'à relancer le routage et à refaire les fichiers. **Les Gerbers, la BOM et le CPL de ce dossier ne contiennent pas encore ces pièces : ne pas les commander tels quels.**
+
 ## Reste à voir sur les premières cartes
 - Comme pour le Sinecraft : l'empreinte EC11E des encodeurs (Bourns PEC11R), celle du joystick, et la rotation des pièces dans l'aperçu de JLCPCB.
 - Les capuchons des pas doivent être translucides.

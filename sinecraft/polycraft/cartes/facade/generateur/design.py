@@ -27,6 +27,7 @@ FP = {
     "R0402": L + "Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
     "C0402": L + "Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
     "C0603": L + "Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod",
+    "C1206": L + "Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod",
     "R0603": L + "Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod",
     "RP2040": OWN + "/RP2040-QFN-56.kicad_mod",
     "SOIC8W": L + "Package_SO.pretty/SOIC-8_5.23x5.23mm_P1.27mm.kicad_mod",
@@ -59,7 +60,7 @@ LCSC = {
     "XC6206P332MR": "C5446", "X322512MSB4SI": "C9002", "B5819W": "C8598", "WS2812B-2020": "C965555",
     "TYPE-C-31-M-12": "C165948", "SM04B-SRSS-TB": "C160404", "S2B-PH-SM4-TB": "C295747",
     "TS-1187A-B-A-B": "C318884", "2N7002": "C8545", "100k": "C25741", "B3B-PH-K-S": "C131339",
-    "RKJXV1224005": "C146170",
+    "RKJXV1224005": "C146170", "100uF": "C15008",
 }
 
 parts = []
@@ -312,6 +313,16 @@ for k, (x, y, rot, cx, cy, crot, cap) in enumerate(led_pos):
 # ---------------- mounting holes ----------------
 for k, (x, y) in enumerate([(8, 8), (60, 8), (375, 8), (8, 116), (58, 116), (318, 96), (404, 98)]):
     add(f"H{k + 1}", "HOLE", "M3", x, y, 0, {}, sym=None, lcsc="", dnp=True)
+
+# ---------------- as on the Sinecraft's panel after its independent review (December 2026) ----------------
+# (at the end, so the references above keep their numbers)
+# 10 k pull-ups on the encoders' A / B (Bourns' recommended filter: 10 k + 10 nF; the RP2040's own 50-80 k pull-ups
+# are slow next to the 10 nF), just under each encoder's two 10 nF
+for i, (cx, cy) in enumerate(ENC_C):
+    R("10k", f"ENC{i + 1}_A", "+3V3", cx - 1.2, cy + 18.6, 90)
+    R("10k", f"ENC{i + 1}_B", "+3V3", cx + 1.2, cy + 18.6, 90)
+# 100 uF on the LEDs' 5 V, next to J3 where it comes in (the LEDs' current steps when they change together)
+C("100uF", "+5V_LED", "GND", *T2(277.5, 139.5), 90, fp="C1206")
 
 # a step LED sits inside its switch's outline, under the light window: those pairs may overlap
 OVERLAP_OK = set()
