@@ -9,6 +9,7 @@
 //   knob 5         the drone's level        knob 6   steer (the games that turn)
 //   knob 7         the tempo                knob 8   the swing (the rhythm games)
 //   part buttons   pick the part, as usual: the game follows its engine
+//   Polycraft      steps 1-14 start a game from the menu; the step LEDs follow its rhythm; OCT - / + as usual
 // Drawn at 400 x 240 (GamesCore.h) and shown 3 x larger in the middle of the 1280 x 720 screen.
 #pragma once
 #include "Canvas.h"
@@ -31,6 +32,17 @@ struct Games {
     void filtRestore() { if (fI >= 0) panel.setp(fT, fI, fV); fI = -1; fLast = -1e9f; }
     Games(box::Box& b, box::Panel& p, box::PanelHost& ph) : box(b), panel(p), h(b, ph), list(makeGames()) {
         panel.intercept = [this](const uint8_t* m, size_t n) { return onPanel(m, n); };
+        // Polycraft: the 16 step LEDs follow the game's rhythm (its step player): the step playing white, the steps
+        // that have notes dim in the part's colour; dark in the menu
+        panel.stepHook = [this](int j, int* c) {
+            if (!active) return false;
+            c[0] = c[1] = c[2] = 0; if (state != 1) return true;
+            const int len = std::clamp(box.gLen, 1, box::Box::G_STEPS), at = box.gStep.load(), t = box.selected.load();
+            bool notes = false; for (int s = j; s < len; s += 16) for (int l = 0; l < box::Box::G_LANES; ++l) notes |= box.gVel[s][l] > 0;
+            if (at >= 0 && at % 16 == j) c[0] = c[1] = c[2] = 110;
+            else if (notes) for (int q = 0; q < 3; ++q) c[q] = box::Panel::COL[t][q] / 6;
+            return true;
+        };
         h.filt = [this](float n) {
             const int t = box.selected.load(), i = panel.knobId(t, 0), e = box.tr[(size_t) t].e.load(); if (i < 0 || box::Panel::isVirtual(i)) return;
             auto& E = panel.eng(t); if (i >= E.np) return;
@@ -78,6 +90,11 @@ struct Games {
         if (st == 0x90 || st == 0x80) {
             const bool down = st == 0x90 && b[2] > 0; const int note = b[1];
             if (note >= 32 && note < 36) return false;   // the part buttons
+            if (note == 56 || note == 57) return false;  // OCT - / + (Polycraft): the keyboard's octave, as usual
+            if (note >= 40 && note < 56) {               // the Polycraft's steps: in the menu, step n starts game n
+                if (down && state == 0 && note - 40 < (int) list.size()) { sel = note - 40; startGame(sel); }
+                return true;
+            }
             if (note < 8) return note < 4 ? false : true;   // knobs 1-4 pushed: back to their default value
             if (note == 8 || note == 17) h.aHeld = down;
             if (!down) return true;
@@ -116,7 +133,7 @@ struct Games {
     void menu(float dt) {
         joyRep -= dt; if (h.iy && joyRep <= 0) { navAcc -= h.iy; joyRep = rep ? .16f : .45f; rep = true; } if (!h.iy) { joyRep = 0; rep = false; }
         nav();
-        pix.clear(0); pix.txt("SINECRAFT", W / 2, 10, 2, WHITE, 1); pix.txt("SECRET GAMES", W / 2, 28, 1, ACC, 1); pix.rect(24, 42, W - 48, 1, rgb(38, 38, 38));
+        pix.clear(0); pix.txt(panel.polycraft ? "POLYCRAFT" : "SINECRAFT", W / 2, 10, 2, WHITE, 1); pix.txt("SECRET GAMES", W / 2, 28, 1, ACC, 1); pix.rect(24, 42, W - 48, 1, rgb(38, 38, 38));
         const int off = menuOff(); if (off > 0) pix.txt("+", 18, 54, 1, DIM); if (off + MV < (int) list.size()) pix.txt("+", 18, 54 + (MV - 1) * 16, 1, DIM);
         for (int i = off; i < std::min((int) list.size(), off + MV); ++i) {
             const float y = 54.f + (i - off) * 16; const bool s = i == sel; const Game& g = *list[(size_t) i];

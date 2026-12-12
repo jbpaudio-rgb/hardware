@@ -96,8 +96,9 @@ rider's, the brightness of the ambient ones); it goes back where it was when the
 Panel while they run: the joystick moves (its push = A), VOICE = A, `+` = B, ENGINE = back (game -> menu -> synth);
 knobs 1-4 stay on the part's FILTER page (the bars at the bottom of the picture), knob 5 = the drone's level, knob 6 =
 steer, knob 7 = tempo, knob 8 = swing; the part buttons still pick the part and the game follows its engine. They are
-drawn at 400 x 240 and shown 3 x larger. In a desktop window: `e` back, `v` or space A, `b` B, `[` `]` the menu.
-`facade <b0> <b1> <b2>` sends front-panel bytes from the terminal (tests).
+drawn at 400 x 240 and shown 3 x larger. On the Polycraft the menu says POLYCRAFT, steps 1-14 start a game from the
+menu, the 16 step LEDs follow the game's rhythm and OCT - / + still move the keyboard's octave. In a desktop window: `e` back, `v` or space A, `b` B, `[` `]` the menu.
+`facade <b0> <b1> ...` sends front-panel bytes from the terminal, SysEx included (tests).
 
 ## In a web browser
 

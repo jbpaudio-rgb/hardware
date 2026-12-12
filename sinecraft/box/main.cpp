@@ -60,7 +60,7 @@ static const char* HELP = R"(Commands (parts 1-4; "p" picks the part the next co
   shot <file.png>         a picture of the screen        screentime   how long a picture takes to draw
   touch <x> <y> [dy] [dx] a finger on the screen (1280 x 720), dragged by dx, dy
   games                   the hidden games (also: part buttons 4, 3, 2, 1 quickly)
-  facade <b0> <b1> <b2>   MIDI bytes as the front panel sends them (channel 16: 191 = CC, 159 = note)
+  facade <b0> <b1> ...    MIDI bytes as the front panel sends them (channel 16: 191 = CC, 159 = note; SysEx too)
   devices                 audio and MIDI devices
   save <file>  load <file>    the whole synth (4 parts) as a command script
   sound <1-5>                 the engine's factory sound into the selected part
@@ -298,8 +298,8 @@ bool App::command(const std::string& line) {
         else { std::lock_guard<std::recursive_mutex> l(g_panel->mx); if (c == "knob") g_panel->knob(k - 1, d); else g_panel->push(k - 1); }
     }
     else if (c == "games" && g_screen) g_screen->openGames();   // the hidden games (ui/Games.h)
-    else if (c == "facade" && g_panel) {   // facade <b0> <b1> <b2>: bytes as the front panel sends them (channel 16), for tests
-        int b0 = 0, b1 = 0, b2 = 0; in >> b0 >> b1 >> b2; const uint8_t b[3] = { (uint8_t) b0, (uint8_t) b1, (uint8_t) b2 }; g_panel->midi(b, 3);
+    else if (c == "facade" && g_panel) {   // facade <b0> <b1> ...: bytes as the front panel sends them (channel 16, or SysEx), for tests
+        std::vector<uint8_t> b; int x; while (in >> x) b.push_back((uint8_t) x); if (!b.empty()) g_panel->midi(b.data(), b.size());   // any length (SysEx too)
     }
     else if (c == "touch" && g_screen) {   // a finger: down at x y, dragged by dy (tests and remote control)
         float x = 0, y = 0, dy = 0; in >> x >> y >> dy; const double t = nowSec();
