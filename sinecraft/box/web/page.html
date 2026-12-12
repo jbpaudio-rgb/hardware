@@ -156,6 +156,11 @@ for (let k = 0; k < 10; k++) {
     G.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
     b.innerHTML = `<svg viewBox="0 0 26 13" style="width:${13 * K}px;height:${6.5 * K}px" fill="#fff" shape-rendering="crispEdges">${r}</svg>`;
   }
+  if (PAGES[k] === '+') {   // PAGE 2's key shows an egg: the way into the hidden games (enclosure/inscriptions.py, EGG), 5.5 x 7 mm
+    let r = ''; const G = ["....###....", "...#...#...", "..#.....#..", ".#.......#.", ".#.......#.", "#.........#", "##...#...##", "#.#.#.#.#.#", "#..#...#..#", "#.........#", "#.........#", ".#.......#.", "..##...##..", "....###...."];
+    G.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
+    b.innerHTML = `<svg viewBox="0 0 11 14" style="width:${5.5 * K}px;height:${7 * K}px" fill="#fff" shape-rendering="crispEdges">${r}</svg>`;
+  }
   pageLeds[k] = el('div', 'led', { left: px(mx(x)), top: px(my(121.5)) });
   hold(b, 16 + k);
 }
