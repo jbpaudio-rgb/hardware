@@ -13,6 +13,7 @@ FP = {
     "R0402": f"{LIB}/fp/Resistor_SMD.pretty/R_0402_1005Metric.kicad_mod",
     "C0402": f"{LIB}/fp/Capacitor_SMD.pretty/C_0402_1005Metric.kicad_mod",
     "C0603": f"{LIB}/fp/Capacitor_SMD.pretty/C_0603_1608Metric.kicad_mod",
+    "C1206": f"{LIB}/fp/Capacitor_SMD.pretty/C_1206_3216Metric.kicad_mod",
     "R0603": f"{LIB}/fp/Resistor_SMD.pretty/R_0603_1608Metric.kicad_mod",
     "RP2040": f"{LIB}/rp/PCB/Libraries/Footprints/RP2040-QFN-56.kicad_mod",
     "SOIC8W": f"{LIB}/fp/Package_SO.pretty/SOIC-8_5.23x5.23mm_P1.27mm.kicad_mod",
@@ -35,7 +36,7 @@ FP = {
 }
 FPNAME = {  # library:name written in the board / schematic
     "R0402": "Resistor_SMD:R_0402_1005Metric", "C0402": "Capacitor_SMD:C_0402_1005Metric",
-    "C0603": "Capacitor_SMD:C_0603_1608Metric", "R0603": "Resistor_SMD:R_0603_1608Metric",
+    "C0603": "Capacitor_SMD:C_0603_1608Metric", "R0603": "Resistor_SMD:R_0603_1608Metric", "C1206": "Capacitor_SMD:C_1206_3216Metric",
     "RP2040": "Octavio:RP2040-QFN-56", "SOIC8W": "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
     "SOIC16": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", "SOT23": "Package_TO_SOT_SMD:SOT-23",
     "SOT353": "Package_TO_SOT_SMD:SOT-353_SC-70-5", "XTAL": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
@@ -57,7 +58,7 @@ LCSC = {
     "RP2040": "C2040", "W25Q16JVSSIQ": "C131025", "74HC165D": "C5613", "74AHCT1G125": "C12495",
     "XC6206P332MR": "C5446", "X322512MSB4SI": "C9002", "B5819W": "C8598", "WS2812B-2020": "C965555",
     "TYPE-C-31-M-12": "C165948", "SM04B-SRSS-TB": "C160404", "S2B-PH-SM4-TB": "C295747",
-    "TS-1187A-B-A-B": "C318884", "2N7002": "C8545", "100k": "C25741",
+    "TS-1187A-B-A-B": "C318884", "2N7002": "C8545", "100k": "C25741", "100uF": "C15008",
 }
 
 parts = []
@@ -270,6 +271,35 @@ for k, (x, y) in enumerate([(8, 113), (8, 147), (163, 8), (292, 8), (292, 147), 
 
 # board outline (L shape around the screen), panel coordinates
 OUTLINE = [(159, 4), (296, 4), (296, 151), (4, 151), (4, 108), (159, 108)]
+
+# ---------------- added after the independent review (December 2026) ----------------
+# (at the end, so the references above keep their numbers)
+# 10 k pull-ups on the encoders' A / B (Bourns' recommended filter: 10 k + 10 nF; the RP2040's own 50-80 k pull-ups
+# were slow next to the 10 nF)
+_n["R"] = max(_n["R"], 32)   # R32 is taken (Q1's 100 k)
+# (positions: the free spots nearest each encoder's 10 nF, so the existing tracks stay put)
+PULLUP_AT = {
+    "ENC1_A": (265.1, 49.1, 90),
+    "ENC1_B": (267.2, 49.1, 90),
+    "ENC2_A": (269.3, 49.1, 90),
+    "ENC2_B": (271.4, 49.1, 90),
+    "ENC3_A": (273.5, 48.1, 0),
+    "ENC3_B": (277.71, 49.87, 90),
+    "ENC4_A": (279.28, 49.86, 90),
+    "ENC4_B": (280.81, 49.83, 90),
+    "ENC5_A": (282.28, 49.75, 90),
+    "ENC5_B": (284.0, 49.1, 90),
+    "ENC6_A": (166.5, 53.9, 90),
+    "ENC6_B": (168.6, 53.9, 90),
+    "ENC7_A": (170.7, 54.4, 0),
+    "ENC7_B": (173.17, 54.55, 0),
+    "ENC8_A": (175.9, 53.9, 0),
+    "ENC8_B": (178.5, 53.9, 0),
+}
+for net, (x, y, r) in PULLUP_AT.items():
+    R("10k", net, "+3V3", x, y, r)
+# a 100 uF reservoir on the LEDs' 5 V, next to its connector J3
+C("100uF", "+5V_LED", "GND", 280.0, 145.0, 0, fp="C1206")
 
 PIN_NAMES = {"U2": RP_NAMES, "U3": FLASH_NAMES, "U4": SR_NAMES, "U5": SR_NAMES, "U6": SR_NAMES}
 for p in parts:

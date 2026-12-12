@@ -74,3 +74,9 @@ Tenir DÉFILER (le poussoir du joystick) 2 secondes allume ou éteint la machine
 Le joystick Alps RKJXV1224005 remplace l'encodeur 9, au même endroit (232, 132). Empreinte d'après le dessin Alps KJXV14005 (`footprints/Joystick_Alps_RKJXV1224005.kicad_mod`, origine au levier) : VR1 = axe X à droite, VR2 = axe Y en haut, interrupteur (a-c / b-d) en bas, 4 pattes du cadre à la masse, 2 trous non métallisés pour les ergots.
 - X sur GPIO27 (ADC1), Y sur GPIO28 (ADC2), chacun avec un 100 nF à la masse ; le poussoir prend l'entrée de l'ancien poussoir de l'encodeur 9 (74HC165). Le bouton d'alimentation du Pi (PWR_KEY) passe sur GPIO16, libéré par l'encodeur.
 - Le reste du routage n'a pas bougé : seules les pistes touchées ont été refaites (`generateur/finish.py`), puis zones remplies, DRC et Gerbers avec KiCad 7.0.11. 0 pastille non connectée ; les 188 signaux vérifiés de bout en bout.
+
+## Après les revues indépendantes (décembre 2026)
+- Résistances de rappel de 10 k sur les sorties A et B des 8 encodeurs (R33 à R48, vers le 3,3 V), comme le recommande Bourns (10 k + 10 nF) : les rotations rapides sont mieux suivies qu'avec les seules résistances internes du RP2040.
+- Un condensateur de 100 µF (C90, 1206, C15008) sur le 5 V des LED, près de J3.
+- La piste +5V ne passe plus sur l'anneau de cuivre d'un trou de fixation du potentiomètre, et SW_MOD est plus loin du bord.
+- Ajoutés sans déplacer le reste du routage ; DRC KiCad : 0 pastille non connectée, 188 signaux vérifiés de bout en bout, aucun court-circuit.
