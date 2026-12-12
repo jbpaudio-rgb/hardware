@@ -13,7 +13,7 @@ La façade est un périphérique USB-MIDI nommé **Octavio Facade**. Tous les me
 | Boutons de partie 1 à 4 | Notes 32 à 35 |
 | Potentiomètre de volume | CC 7, de 0 à 127 |
 | DÉFILER (poussoir du joystick) tenu 2 s | Note 9 (on puis off) : octavio-box garde la session et éteint la machine |
-| Identité (au branchement, ou en réponse à la demande) | `F0 7D 4F 02 <version majeure> <version mineure> <nb encodeurs + joystick = 9> <nb anneaux> F7` |
+| Identité (au branchement, ou en réponse à la demande) | `F0 7D 4F 02 <version majeure> <version mineure> <nb encodeurs + joystick = 9> <nb anneaux> <carte> F7`. Carte (depuis la v1.3) : 0 = Sinecraft, 1 = Polycraft |
 
 ## octavio-box → façade
 | Message | Effet |
@@ -21,7 +21,7 @@ La façade est un périphérique USB-MIDI nommé **Octavio Facade**. Tous les me
 | CC 16 à 23 | Valeur de l'anneau 1 à 8 (0 à 127), sans changer sa couleur |
 | `F0 7D 4F 01 F7` | Demande d'identité |
 | `F0 7D 4F 10 <anneau 0-7> <valeur> <r> <g> <b> <mode> F7` | Anneau complet. Mode : 0 = arc, 1 = point, 2 = bipolaire (centré à midi), 3 = éteint. Couleurs de 0 à 127. |
-| `F0 7D 4F 11 <led 0-109> <r> <g> <b> F7` | Une LED. Elle reste fixée jusqu'au message 14. |
+| `F0 7D 4F 11 <led 0-109, 0-125 sur le Polycraft> <r> <g> <b> F7` | Une LED. Elle reste fixée jusqu'au message 14. |
 | `F0 7D 4F 12 <début> <nombre> (<r> <g> <b>)… F7` | Plusieurs LED à la suite |
 | `F0 7D 4F 13 <luminosité 0-127> F7` | Luminosité générale (48 par défaut) |
 | `F0 7D 4F 14 F7` | Libère les LED fixées par 11 ou 12 |
@@ -47,3 +47,21 @@ La façade limite elle-même le courant total des LED à environ 1,2 A.
 - Il remplace le gros encodeur 9. X sur GPIO27 (ADC1), Y sur GPIO28 (ADC2), le bouton d'alimentation du Pi passe sur GPIO16, son poussoir sur l'ancienne entrée du poussoir de l'encodeur 9.
 - Navigation : octavio-box reçoit ses inclinaisons comme des crans du knob 9 (CC 24), donc rien ne change de son côté.
 - Modulation : octavio-box lit CC 25 et 26. Page MOD > JOY XY : destination et quantité pour X et pour Y. Dès que l'une est réglée, le joystick module la partie et ne navigue plus sur les pages (les boutons de page et les onglets le font). Dans les menus qui en ont besoin (sons, nom, liste CUSTOM, octave du clavier, choix d'un effet, presets, tempo), il navigue et sa modulation se met en pause.
+
+## Polycraft (v1.3)
+Le même programme, compilé avec `POLYCRAFT` (cible `polycraft_facade`, fichier `polycraft_facade.uf2`), pilote la carte de façade du Polycraft (`sinecraft/polycraft/cartes/facade`). Le périphérique USB s'appelle **Octavio Facade Polycraft** ; octavio-box le trouve comme l'autre, par « Octavio Facade ».
+
+Tout ce qui précède reste vrai, avec ces différences :
+
+| Contrôle | Message |
+|---|---|
+| Boutons de page | Notes 16 à 24 (ENGINE … MIXER). Pas de bouton KEYS : le Polycraft a son clavier. |
+| Les 16 boutons de pas | Notes 40 à 55 (pas 1 à 16), note-on à l'appui et note-off au relâchement |
+| OCT − et OCT + (à gauche du clavier, sur J6) | Notes 56 et 57. octavio-box transpose d'une octave les notes MIDI reçues (de −3 à +3 octaves) ; une note se termine avec le décalage qu'elle avait au départ. |
+| LED des pas | LED 110 à 125 (pas 1 à 16), avec les messages 11 et 12. La LED 109 (KEYS) n'existe pas. |
+
+- Câblage : l'encodeur 1 est sur GPIO23/24, les encodeurs 2 à 8 sur GPIO2 à 15 (GPIO0 et 1 libres). 5 registres 74HC165 (40 entrées), dans l'ordre de la chaîne : U9, U10, U11, U8, U12 (voir `design.py`, `SR`).
+- Les 125 LED ne sont pas câblées dans l'ordre des numéros ci-dessus : la façade fait la correspondance (`led_map`). Ordre de la chaîne : anneaux 4, 3, 7, 8 ; pages MOD à MIXER ; pas 16 à 1 ; pages ENV à ENGINE ; anneaux 2, 1, 5, 6 ; parties 2, 1, 3, 4.
+- À la mise sous tension, une lumière court le long des 16 pas après l'animation des anneaux.
+- La limite de courant reste à 1,2 A pour l'ensemble des LED.
+- octavio-box (v. `Panel.h`) : les LED des pas montrent le NOTE SEQ de la partie choisie (ses pas en couleur faible, celui qui joue en blanc). Les boutons de pas sont gardés pour les séquenceurs et la modulation, à venir.

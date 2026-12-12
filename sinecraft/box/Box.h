@@ -107,6 +107,7 @@ struct Track {
 };
 
 struct Box {
+    std::atomic<int> kbdOct { 0 };                // OCT - / + on the Polycraft: MIDI notes coming in, transposed by octaves (-3..3)
     double fs;
     std::array<Track, NT> tr;
     Ring<Msg, 1024> fromMidi, fromUi;          // one queue per writer thread
@@ -603,6 +604,7 @@ struct Box {
 // src: where the bytes came from (1 DIN, 2 USB, 3 Bluetooth); at: when, in seconds (any steady clock). Runs on the MIDI thread(s).
 struct MidiIn {
     Box& box; double beatStart = -1; int clockN = 0;
+    int8_t held[16][128] {};   // the octave shift each note was played with
     explicit MidiIn(Box& b) : box(b) {}
     void bytes(const uint8_t* b, size_t len, int src, double at) {
         if (len == 0) return;
@@ -625,6 +627,12 @@ struct MidiIn {
         if (b[0] >= 0xF0 || len < 2) return;
         const int ch = b[0] & 0x0F;
         Msg m; m.k = MIDI; m.m[0] = b[0]; m.m[1] = b[1]; m.m[2] = len > 2 ? b[2] : 0;
+        const int st = b[0] & 0xF0;
+        if ((st == 0x90 || st == 0x80) && len > 2) {   // OCT - / + (Polycraft): a note ends with the shift it started with
+            int8_t& sh = held[ch][b[1] & 0x7F];
+            if (st == 0x90 && b[2] > 0) sh = (int8_t) (12 * std::clamp(box.kbdOct.load(), -3, 3));
+            m.m[1] = (uint8_t) std::clamp(b[1] + sh, 0, 127);
+        }
         bool any = false;
         for (int t = 0; t < NT; ++t) if (box.chan[(size_t) t].load() == ch) { m.t = (int8_t) t; box.fromMidi.push(m); any = true; }
         if (!any) { m.t = (int8_t) box.selected.load(); box.fromMidi.push(m); }
