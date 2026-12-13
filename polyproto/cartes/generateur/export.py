@@ -30,10 +30,21 @@ for p in parts:
 with open('jlcpcb-bom-main.csv','w',newline='') as f:
     w=csv.writer(f); w.writerow(['Comment','Designator','Footprint','LCSC Part #'])
     for (v,fp,lc),refs in g.items(): w.writerow([v,','.join(refs),fp,lc])
-subprocess.run(['kicad-cli','pcb','export','pos','--format','csv','--units','mm','--use-drill-file-origin','-o','main-pos.csv','polyproto-main.kicad_pcb'],check=True,capture_output=True)
+# CPL : JLCPCB place le centre de la pièce ; pour les pièces traversantes, l'origine KiCad est la broche 1,
+# donc on prend le centre du corps (couche Fab). Les CMS ont déjà leur origine au centre.
+b=pcbnew.LoadBoard('polyproto-main.kicad_pcb')
 keep={p['ref'] for p in parts if p.get('lcsc')}
-with open('main-pos.csv') as f, open('jlcpcb-cpl-main.csv','w',newline='') as o:
+with open('jlcpcb-cpl-main.csv','w',newline='') as o:
     w=csv.writer(o); w.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])
-    for r in csv.DictReader(f):
-        if r['Ref'] in keep:
-            w.writerow([r['Ref'],f"{float(r['PosX']):.6f}mm",f"{float(r['PosY']):.6f}mm",r['Side'].capitalize(),f"{float(r['Rot']):.6f}"])
+    for f in b.Footprints():
+        r=f.GetReference()
+        if r not in keep: continue
+        x,y=f.GetPosition().x,f.GetPosition().y
+        if any(p.GetAttribute()==pcbnew.PAD_ATTRIB_PTH for p in f.Pads()):
+            xs=[];ys=[]
+            for g in f.GraphicalItems():
+                if g.GetLayerName() in ('F.Fab','B.Fab'):
+                    bb=g.GetBoundingBox(); xs+=[bb.GetLeft(),bb.GetRight()]; ys+=[bb.GetTop(),bb.GetBottom()]
+            if xs: x,y=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2
+        rot=f.GetOrientationDegrees()%360
+        w.writerow([r,f"{pcbnew.ToMM(x):.6f}mm",f"{-pcbnew.ToMM(y):.6f}mm",'Bottom' if f.IsFlipped() else 'Top',f"{rot:.6f}"])
