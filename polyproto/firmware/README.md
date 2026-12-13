@@ -130,7 +130,7 @@ du bouton. Amp : trémolo complet.
 ## Presets d'usine
 
 1 INIT, 2 BRASS, 3 STRINGS, 4 PLUCK, 5 PAD, 6 MONO BASS, 7 UNI LEAD, 8 SOFT KEYS, 9 SOFT SWEEP,
-10 à 16 USER (vides).
+10 RANDOMIZER (S&H sur le cutoff), 11 à 16 USER (vides).
 
-Le format des presets a changé avec les modes HARD / SOFT : au premier démarrage de cette version,
+Le format des presets a changé avec les modes HARD / SOFT, puis avec les courbes de LFO : au premier démarrage de cette version,
 la mémoire est réinitialisée aux presets d'usine.
