@@ -87,24 +87,6 @@ def keyboard_grid():
     return ["".join(row) for row in g]
 KEYS_PX = 0.5
 
-# the "+" key (PAGE 2) shows an egg: the way into the hidden games (hold it, then a part button 1-4). 11 x 14 squares of
-# 0.5 mm = 5.5 x 7 mm, an outline with a zigzag band across it
-EGG = [
-    "....###....",
-    "...#...#...",
-    "..#.....#..",
-    ".#.......#.",
-    ".#.......#.",
-    "#.........#",
-    "##...#...##",
-    "#.#.#.#.#.#",
-    "#..#...#..#",
-    "#.........#",
-    "#.........#",
-    ".#.......#.",
-    "..##...##..",
-    "....###....",
-]
 
 def pixel_label(text, cx, cy, px, rows=None):
     """Outline of the pixel lettering, centred on (cx, cy) in Y-up coordinates: outer loops counter-clockwise, holes
@@ -182,13 +164,11 @@ with open("arriere.txt", "w") as f:
 
 # one cap height for all the page names, so the row looks even
 hp = min(CAP_H_PAGE, min(CAP_TEXT_W / width(t, 1) for t in PAGES))
-CAP_H_PLUS = 6.0           # (the PAGE 2 key used to show a big "+"; now an egg, EGG)
+CAP_H_PLUS = 6.0           # the PAGE 2 key just shows a big "+" (also the way into the hidden games: hold it + a part)
 with open("capuchons.txt", "w") as f:
     for t in PAGES:
         if t == "KEYS":
             f.write("# KEYS\n"); dump(f, pixel_label("", 0, 0, KEYS_PX, keyboard_grid())); continue
-        if t == "+":
-            f.write("# PLUS\n"); dump(f, pixel_label("", 0, 0, KEYS_PX, EGG)); continue
         h = CAP_H_PLUS if t == "+" else hp
         f.write("# " + ("PLUS" if t == "+" else t.replace(" ", "_")) + "\n"); dump(f, label(t, 0, -h / 2, h))
     for t in PARTS:

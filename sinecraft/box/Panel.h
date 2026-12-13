@@ -36,7 +36,7 @@
 //                 Y to two destinations, like the VCS3's joystick: then the stick modulates the part (the page
 //                 buttons and the tabs move along the pages), except in the menus that need it, where it navigates
 //                 and its modulation pauses (joyNav)
-//   egg           the PAGE 2 key shows an egg: its page, as any page button; held, then a part button 1-4: back to the
+//   + held        (the PAGE 2 key) its page, as any page button; held, then a part button 1-4: back to the
 //                 page before, and the hidden games on that part (the same again leaves them, to that page)
 //   a page button pressed again: the page's next tab (next LFO, sequencer, effect, DR8 track)
 //   push knob 1-8 back to the default value (a level with an on / off switch: push = on / off)
@@ -1229,7 +1229,7 @@ struct Panel {
     // and navigates otherwise. The menus that need it (sound browser, naming, CUSTOM's list, the keyboard's octave, an
     // effect to pick on FX CHAIN) take it back for a moment: it navigates there and its modulation pauses (0).
     float joyRaw[2] {};
-    // the egg (the PAGE 2 key) held + a part button: the hidden games on that part (ui/Games.h sets eggCombo)
+    // the PAGE 2 key ("+", the "egg" of the easter egg) held + a part button: the hidden games on that part (ui/Games.h sets eggCombo)
     bool eggHeld = false; int eggPrev = VOICE, eggPrevW = 0;   // eggPrev: the page before the egg opened PAGE 2
     std::function<void(int)> eggCombo;
     bool joyMods(int t) {
