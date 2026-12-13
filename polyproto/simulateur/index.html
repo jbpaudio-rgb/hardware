@@ -29,7 +29,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 </style>
 <main>
 <h1>PolyProto, simulateur</h1>
-<p class="sub">Même moteur et mêmes écrans que le firmware de la Daisy Seed. Tourne les boutons (glisser ou molette), joue au clavier, navigue avec les flèches, OK et BACK.</p>
+<p class="sub">Même moteur et mêmes écrans que le firmware de la Daisy Seed : SuperSaw à 5 dents, filtre ladder 24 dB façon Moog, enveloppes à courbes analogiques, légère dérive d'accord entre les voix. Tourne les boutons (glisser ou molette), joue au clavier, navigue avec les flèches, OK et BACK.</p>
 <div id="rig">
 <svg id="panel" viewBox="0 0 204 147.6" aria-label="Façade du PolyProto"></svg>
 <canvas id="oled" width="128" height="64" aria-label="Écran OLED"></canvas>
@@ -82,56 +82,63 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 <script type="text/plain" id="engsrc">
 const P_WFA=0,P_WFB=1,P_OCTA=2,P_TUNEB=3,P_MIX=4,P_NOISE=5,P_CUT=6,P_RES=7,P_FENV=8,P_HP=9,P_ATT=10,P_DEC=11,P_SUS=12,P_GLIDE=13,P_L1RATE=14,P_L1AMT=15,P_L2RATE=16,P_L2AMT=17,P_VOL=18,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23;
 const DST_PITCH=0,DST_PITCHB=1,DST_WAVEA=2,DST_WAVEB=3,DST_MIX=4,DST_NOISE=5,DST_CUTOFF=6,DST_RESO=7,DST_HPF=8,DST_AMP=9;
-const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24],kUD=[-.12,.12,-.05,.05];
+const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24],kUD=[-.12,.12,-.05,.05],kVO=[.02,-.015,.01,-.025],kVC=[0,.4,-.3,.2],kSS=[0,.12,-.12,.42,-.42];
 const C01=x=>x<0?0:x>1?1:x;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ftanh=x=>{if(x>3)return 1;if(x<-3)return -1;const x2=x*x;return x*(27+x2)/(27+9*x2)};
 const blep=(t,dt)=>{if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0};
 const softMix=(wf,sq,t)=>{const tri=t<.5?4*t-1:3-4*t;if(wf<.5){const x=wf*2;return sq*.8*(1-x)+tri*x}const x=(wf-.5)*2;return tri*(1-x)-Math.cos(6.2831853*t)*x};
 class Engine{
- constructor(sr){this.sr=sr;this.p=new Float32Array(24);this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<4;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,st:0,ts:0,a:[0,.3,.6],b:[0,.3,.6],ic1:0,ic2:0,a1:0,a2:0,a3:0,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0}
- static shape(mode,wf,t){if(mode===1)return softMix(wf,t<.5?1:-1,t);if(wf<.5)return 2*t-1;const pw=.5-(wf-.5)*.9;return t<pw?.8:-.8}
+ constructor(sr){this.sr=sr;this.p=new Float32Array(24);this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<4;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
+ static shape(mode,wf,t){if(mode===1)return softMix(wf,t<.5?1:-1,t);const saw=2*t-1;if(wf<.44)return saw;const pw=wf<.5?.5:.5-(wf-.5)*.9,pu=t<pw?.8:-.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
+ static ssr(r,wf){r[0]=1;if(wf>=.34){r[1]=r[2]=r[3]=r[4]=1;return}const d=(.34-wf)/.34,dd=d*(.35+.65*d),a=Math.pow(2,kSS[1]*dd/12),b=Math.pow(2,kSS[3]*dd/12);r[1]=a;r[2]=1/a;r[3]=b;r[4]=1/b}
+ ladder(v,x){const tu=v.tu,rq=v.rq,s=v.s,t=v.t;for(let j=0;j<2;j++){s[0]+=tu*(ftanh(x-rq*v.d5)-t[0]);t[0]=ftanh(s[0]);s[1]+=tu*(t[0]-t[1]);t[1]=ftanh(s[1]);s[2]+=tu*(t[1]-t[2]);t[2]=ftanh(s[2]);s[3]+=tu*(t[2]-ftanh(s[3]));v.d5=(s[3]+v.d4)*.5;v.d4=s[3]}return v.d5*(1+.7*rq)*1.6}
  mode(){return Math.round(this.p[P_MODE])}
  rnd(){let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;return(this.seed>>>8)/16777216}
- panic(){this.held=[];for(const v of this.v){v.gate=false;v.st=0;v.env=0}}
+ panic(){this.held=[];for(const v of this.v){v.gate=false;v.st=0;v.env=0;v.ea=0}}
  oldest(ok){let b=null;for(const v of this.v)if(ok(v)&&(!b||v.ts<b.ts))b=v;return b}
- start(v,n,det){if(v.st===0){v.a=[0,this.rnd(),this.rnd()];v.b=[0,this.rnd(),this.rnd()];v.ic1=v.ic2=0;if(this.p[P_GLIDE]<.01)v.pit=n+det}v.n=n;v.tg=n+det;v.gate=true;v.st=1;v.cnt=0;v.ts=++this.ts}
+ start(v,n,det){if(v.st===0){for(let k=0;k<5;k++){v.a[k]=this.rnd();v.b[k]=this.rnd()}v.s.fill(0);v.t.fill(0);v.d4=v.d5=0;if(this.p[P_GLIDE]<.01)v.pit=n+det}v.n=n;v.tg=n+det;v.gate=true;v.st=1;v.cnt=0;v.ts=++this.ts}
  noteOn(n){this.held=this.held.filter(x=>x!==n);if(this.held.length<16)this.held.push(n);const m=this.mode();
   if(m===0){let b=this.v.find(v=>v.n===n&&v.st!==0)||this.oldest(v=>v.st===0)||this.oldest(v=>!v.gate)||this.oldest(()=>true);this.start(b,n,0)}
   else{const c=m===1?4:1;this.v.forEach((v,i)=>{const det=m===1?kUD[i]:0;if(i>=c){v.gate=false;return}if(v.gate){v.n=n;v.tg=n+det}else this.start(v,n,det)})}}
  noteOff(n){this.held=this.held.filter(x=>x!==n);const m=this.mode();
   if(m===0){for(const v of this.v)if(v.n===n&&v.gate)v.gate=false;return}
   const c=m===1?4:1;if(this.held.length){const last=this.held[this.held.length-1];for(let i=0;i<c;i++){this.v[i].n=last;this.v[i].tg=last+(m===1?kUD[i]:0)}}else for(let i=0;i<c;i++)this.v[i].gate=false}
- osc(ph,f,wf,mode){const sr=this.sr;let dt=f/sr;if(dt>.45)dt=.45;
+ osc(ph,f,wf,mode,ssr){const sr=this.sr;let dt=f/sr;if(dt>.45)dt=.45;
   if(mode===1){const t=ph[0],q=t+dt;ph[0]=q>=1?q-1:q;let sq=0;if(wf<.5){let u=t+.5;if(u>=1)u-=1;sq=(t<.5?1:-1)+blep(t,dt)-blep(u,dt)}return softMix(wf,sq,t)}
-  if(wf<.34){const d=(.34-wf)/.34,r=Math.pow(2,.3*d/12),ds=[dt,dt*r,dt/r];let s=0;for(let k=0;k<3;k++){const t=ph[k],g=k===0?1:d;s+=g*(2*t-1-blep(t,ds[k]));const q=t+ds[k];ph[k]=q>=1?q-1:q}return s/(1+d*1.2)}
-  const t=ph[0],q=t+dt;ph[0]=q>=1?q-1:q;if(wf<.5)return 2*t-1-blep(t,dt);
-  const pw=.5-(wf-.5)*.9;let s=t<pw?1:-1;s+=blep(t,dt);let u=t-pw;if(u<0)u+=1;s-=blep(u,dt);return s*.8}
+  if(wf<.34){const d=(.34-wf)/.34,gc=1-.3*d,gs=.9*d;let s=0;for(let k=0;k<5;k++){let dk=dt*ssr[k];if(dk>.45)dk=.45;const t=ph[k],q=t+dk;s+=(k?gs:gc)*(2*t-1-blep(t,dk));ph[k]=q>=1?q-1:q}return s/Math.sqrt(gc*gc+4*gs*gs)*.8}
+  const t=ph[0],q=t+dt;ph[0]=q>=1?q-1:q;const saw=2*t-1-blep(t,dt);if(wf<.44)return saw;
+  const pw=wf<.5?.5:.5-(wf-.5)*.9;let pu=t<pw?1:-1;pu+=blep(t,dt);let u=t-pw;if(u<0)u+=1;pu-=blep(u,dt);pu*=.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  render(out){const p=this.p,sr=this.sr,N=out.length;
-  const att=.001+p[P_ATT]*p[P_ATT]*4,dec=.005+p[P_DEC]*p[P_DEC]*6,sus=p[P_SUS],ai=1/(att*sr),dc=Math.exp(-4.6/(dec*sr));
+  const att=.002+p[P_ATT]*p[P_ATT]*4,dec=.01+p[P_DEC]*p[P_DEC]*6,sus=p[P_SUS],ac=1-Math.exp(-1.6094/(att*sr)),dc=Math.exp(-4.6/(dec*sr));
+  const vs=1-Math.exp(-1/(.0007*sr)),ks=1-Math.exp(-1/(.005*sr));if(!this.sm)this.sm=Float32Array.from(p.slice(0,19));const sm=this.sm,SM=[0,1,4,5,6,7,8,9,18];
   const gl=p[P_GLIDE],gc=gl<.01?1:1-Math.exp(-1/(gl*gl*1.2*sr));
-  const octA=Math.round(p[P_OCTA]*4)-2,tB=kBT[Math.round(p[P_TUNEB]*10)],fenv=p[P_FENV]*84,m=this.mode();
-  const gain=.45*p[P_VOL]*p[P_VOL]*(m===1?.55:1);
+  const octA=Math.round(p[P_OCTA]*4)-2,tB=kBT[Math.round(p[P_TUNEB]*10)],m=this.mode();
   const lr=[.05+p[P_L1RATE]*p[P_L1RATE]*20,.05+p[P_L2RATE]*p[P_L2RATE]*20],la=[p[P_L1AMT]*p[P_L1AMT],p[P_L2AMT]*p[P_L2AMT]],ld=[Math.round(p[P_L1DST]),Math.round(p[P_L2DST])];
   const mA_=Math.round(p[P_OSCA]),mB_=Math.round(p[P_OSCB]),bnd=this.bend*this.bendRange;
   const mod=new Float32Array(10);
   for(let i=0;i<N;i++){mod.fill(0);let mAmp=1;
    for(let j=0;j<2;j++){let t=this.l[j]+lr[j]/sr;if(t>=1)t-=1;this.l[j]=t;const tri=t<.5?4*t-1:3-4*t;if(ld[j]===DST_AMP)mAmp*=1-la[j]*(.5+.5*tri);else mod[ld[j]]+=la[j]*tri}
    this.vib+=5.5/sr;if(this.vib>=1)this.vib-=1;
+   for(const j of SM)sm[j]+=(p[j]-sm[j])*ks;
    const mP=bnd+mod[DST_PITCH]*12+this.modWheel*.6*Math.sin(6.2831853*this.vib),mPB=mod[DST_PITCHB]*12;
-   const wfA=C01(p[P_WFA]+mod[DST_WAVEA]*.5),wfB=C01(p[P_WFB]+mod[DST_WAVEB]*.5),mix=C01(p[P_MIX]+mod[DST_MIX]*.5);
-   const gA=Math.cos(mix*1.5707963),gB=Math.sin(mix*1.5707963),nzk=C01(p[P_NOISE]+mod[DST_NOISE]*.5),nz=nzk*nzk;
-   const mC=mod[DST_CUTOFF]*48,k=2-1.94*C01(p[P_RES]+mod[DST_RESO]*.5);
-   if(this.hpCnt--<=0){this.hpCnt=15;this.ha=1-Math.exp(-6.2831853*(20*Math.pow(100,C01(p[P_HP]+mod[DST_HPF]*.5)))/sr)}
+   const wfA=C01(sm[P_WFA]+mod[DST_WAVEA]*.5),wfB=C01(sm[P_WFB]+mod[DST_WAVEB]*.5),mix=C01(sm[P_MIX]+mod[DST_MIX]*.5);
+   const gA=Math.cos(mix*1.5707963),gB=Math.sin(mix*1.5707963),nzk=C01(sm[P_NOISE]+mod[DST_NOISE]*.5),nz=nzk*nzk;
+   const mC=mod[DST_CUTOFF]*48,res=C01(sm[P_RES]+mod[DST_RESO]*.5),cut=20+sm[P_CUT]*115+mC,fenv=sm[P_FENV]*84;
+   Engine.ssr(this.ssA,wfA);Engine.ssr(this.ssB,wfB);
+   const gain=.6*sm[P_VOL]*sm[P_VOL]*(m===1?.55:1);
+   if(this.hpCnt--<=0){this.hpCnt=15;this.ha=1-Math.exp(-6.2831853*(20*Math.pow(100,C01(sm[P_HP]+mod[DST_HPF]*.5)))/sr)}
    let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;const noise=this.seed*4.6566129e-10-1;
    let sum=0;
-   for(const v of this.v){if(v.st===0)continue;if(!v.gate&&v.st<4)v.st=4;
-    if(v.st===1){v.env+=ai;if(v.env>=1){v.env=1;v.st=2}}else if(v.st===2)v.env=sus+(v.env-sus)*dc;else{v.env*=dc;if(v.env<1e-4){v.env=0;v.st=0;continue}}
-    v.pit+=(v.tg-v.pit)*gc;
-    const sa=this.osc(v.a,mtof(v.pit+octA*12+mP),wfA,mA_),sb=this.osc(v.b,mtof(v.pit+tB+mP+mPB),wfB,mB_);
-    if(v.cnt--<=0){v.cnt=3;let fc=mtof(20+p[P_CUT]*115+fenv*v.env+(v.n-60)*.5+mC);if(fc>sr*.42)fc=sr*.42;if(fc<20)fc=20;const g=Math.tan(3.14159265*fc/sr);v.a1=1/(1+g*(g+k));v.a2=g*v.a1;v.a3=g*v.a2}
-    const x=ftanh((sa*gA+sb*gB+nz*noise)*.7),v3=x-v.ic2,v1=v.a1*v.ic1+v.a2*v3,v2=v.ic2+v.a2*v.ic1+v.a3*v3;
-    v.ic1=2*v1-v.ic1;v.ic2=2*v2-v.ic2;sum+=v2*v.env*mAmp}
+   for(let vi=0;vi<4;vi++){const v=this.v[vi];if(v.st===0)continue;if(!v.gate&&v.st<4)v.st=4;
+    if(v.st===1){v.env+=(1.25-v.env)*ac;if(v.env>=1){v.env=1;v.st=2}}else if(v.st===2)v.env=sus+(v.env-sus)*dc;else v.env*=dc;
+    v.ea+=(v.env-v.ea)*vs;if(v.st===4&&v.env<1e-4&&v.ea<1e-4){v.env=v.ea=0;v.st=0;continue}
+    if(--v.cnt<=0){v.cnt=2048;v.dt=(this.rnd()*2-1)*.05}v.dr+=(v.dt-v.dr)*.0004;
+    v.pit+=(v.tg-v.pit)*gc;const base=v.pit+mP+kVO[vi]+v.dr;
+    const sa=this.osc(v.a,mtof(base+octA*12),wfA,mA_,this.ssA),sb=this.osc(v.b,mtof(base+tB+mPB-v.dr*.7),wfB,mB_,this.ssB);
+    const x=(sa*gA+sb*gB+nz*noise)*.75;
+    if(!(i&1)){let fc=mtof(cut+fenv*v.env+(v.n-60)*.5+kVC[vi]);if(fc>sr*.45)fc=sr*.45;if(fc<15)fc=15;const f=fc/sr,f2=f*f,fcr=1.873*f2*f+.4955*f2-.649*f+.9988;v.tu=1-Math.exp(-3.14159265*f*fcr);v.rq=4*res*1.02*(-3.9364*f2+1.8409*f+.9968)}
+    sum+=this.ladder(v,x*.6)*v.ea*mAmp}
    sum*=gain;this.hlp+=this.ha*(sum-this.hlp);out[i]=ftanh((sum-this.hlp)*1.3)*.85}}
 }
 </script>
@@ -247,7 +254,7 @@ const sgn=n=>(n>=0?'+':'')+n;
 function fmt(i){const v=cur[i];const tim=s=>s<1?Math.round(s*1000)+'MS':Math.floor(s)+'.'+String(Math.round((s-Math.floor(s))*100)%100).padStart(2,'0')+'S';
  const hz=f=>f<1000?Math.round(f)+'HZ':Math.floor(f/1000)+'.'+Math.floor(f/100)%10+'K';
  switch(i){case 0:case 1:{const m=cur[i===0?P_OSCA:P_OSCB];if(m===1)return v<.1?'SQUARE':v<.45?'SQR>TRI':v<.55?'TRIANGLE':v<.9?'TRI>SINE':'SINE';
-   return v<.34?'SSAW '+Math.round((.34-v)/.34*100)+'%':v<.5?'SAW':'PULSE '+Math.round((.5-(v-.5)*.9)*100)+'%'}
+   return v<.34?'SSAW '+Math.round((.34-v)/.34*100)+'%':v<.44?'SAW':v<.56?'SAW>PULSE':'PULSE '+Math.round((.5-(v-.5)*.9)*100)+'%'}
   case 2:return sgn(Math.round(v*4)-2)+' OCT';
   case 3:{const x=kBT[Math.round(v*10)];return x===Math.trunc(x)?sgn(x)+' ST':'+'+Math.round(x*100)+' CT'}
   case 4:return Math.round((1-v)*100)+'/'+Math.round(v*100);
@@ -266,7 +273,8 @@ function Header(l,r){Txt(0,0,l);TxtR(127,0,r);for(let x=0;x<128;x+=2)Px(x,9)}
 let rnd=1;
 function PageOsc(){const mix=cur[4],g=[Math.cos(mix*1.5707963),Math.sin(mix*1.5707963)];
  [0,66].forEach((ox,o)=>{const mode=cur[o?P_OSCB:P_OSCA];let py=-1;Frame(ox,12,ox+61,52);
-  for(let x=0;x<58;x++){const t=(x/38)%1,y=32-Math.round(Engine.shape(mode,cur[o],t)*g[o]*17);if(py>=0)Line(ox+1+x,py,ox+2+x,y);py=y}
+  const wf=cur[o];for(let x=0;x<58;x++){const t=(x/38)%1,y=32-Math.round(Engine.shape(mode,wf,t)*g[o]*17);if(py>=0)Line(ox+1+x,py,ox+2+x,y);py=y}
+  if(mode===0&&wf<.34){const d=(.34-wf)/.34;for(const sd of [-2,-1,1,2]){const off=sd*d*.11;for(let x=0;x<58;x+=2){const t=(x/38+off+2)%1;Px(ox+2+x,32-Math.round((2*t-1)*.85*d*g[o]*17))}}}
   for(let k=0;k<(cur[5]*40|0);k++){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;Px(ox+2+(rnd>>>8)%58,14+(rnd>>>20)%37)}
   TxtC(ox+31,56,(o?'B ':'A ')+OSCN[mode])})}
 function PageFilter(){const k=2-1.94*cur[7],fh=cur[9]<.01?0:20*Math.pow(100,cur[9]);
@@ -321,7 +329,7 @@ function release(id){bEls[id]?.classList.remove('dn');clearTimeout(rep[id])}
 async function power(){if(ctx)return;
  ctx=new AudioContext({latencyHint:'interactive'});
  const src=SRC+`;class P extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.c=0;this.port.onmessage=m=>{const d=m.data,e=this.e;if(d.t==='p')e.p[d.i]=d.v;else if(d.t==='on')e.noteOn(d.n);else if(d.t==='off')e.noteOff(d.n);else if(d.t==='panic')e.panic();else if(d.t==='mw')e.modWheel=d.v;else if(d.t==='bend')e.bend=d.v;else if(d.t==='br')e.bendRange=d.v}}
- process(i,o){const c=o[0];this.e.render(c[0]);for(let j=1;j<c.length;j++)c[j].set(c[0]);if((this.c+=c[0].length)>=1024){this.c=0;this.port.postMessage({env:this.e.v.map(v=>v.env),l:this.e.l.slice()})}return true}}registerProcessor('polyproto',P);`;
+ process(i,o){const c=o[0];this.e.render(c[0]);for(let j=1;j<c.length;j++)c[j].set(c[0]);if((this.c+=c[0].length)>=1024){this.c=0;this.port.postMessage({env:this.e.v.map(v=>v.ea),l:this.e.l.slice()})}return true}}registerProcessor('polyproto',P);`;
  const url=URL.createObjectURL(new Blob([src],{type:'application/javascript'}));
  await ctx.audioWorklet.addModule(url);
  node=new AudioWorkletNode(ctx,'polyproto',{numberOfInputs:0,outputChannelCount:[2]});

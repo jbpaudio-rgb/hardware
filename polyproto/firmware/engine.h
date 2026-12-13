@@ -1,6 +1,7 @@
 // engine.h — moteur DSP du PolyProto (4 voix)
-// 2 oscillateurs, chacun en mode HARD (SuperSaw -> Saw -> Square/PWM) ou SOFT (Square -> Triangle -> Sine),
-// bruit, SVF passe-bas, passe-haut global, enveloppe A/D/S (release = decay), glide,
+// 2 oscillateurs, chacun en mode HARD (SuperSaw 5 dents -> Saw -> Pulse/PWM) ou SOFT (Square -> Triangle -> Sine),
+// bruit, filtre ladder 24 dB/oct façon Moog (4 étages saturés, suréchantillonné x2), passe-haut global,
+// enveloppe A/D/S à courbes RC (release = decay) avec VCA adouci, glide, dérive analogique par voix,
 // 2 LFO à 10 destinations, modes Poly / Unison / Mono.
 #pragma once
 #pragma GCC push_options
@@ -31,6 +32,9 @@ enum LfoDest
 
 static constexpr float kBT[11] = {-24, -17, -12, -5, 0, 0.08f, 0.2f, 7, 12, 19, 24};
 static constexpr float kUD[4]  = {-.12f, .12f, -.05f, .05f};
+static constexpr float kVO[4]  = {.02f, -.015f, .01f, -.025f}; // petits écarts d'accord fixes entre voix (demi-tons)
+static constexpr float kVC[4]  = {0, .4f, -.3f, .2f};          // écarts de cutoff entre voix (demi-tons)
+static constexpr float kSS[5]  = {0, .12f, -.12f, .42f, -.42f}; // SuperSaw : désaccord des 5 dents à fond (demi-tons)
 
 static inline float Clamp01(float x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 
@@ -47,8 +51,11 @@ class Engine
         float    env  = 0;
         int      st   = 0; // 0 libre, 1 attack, 2 decay/sustain, 4 release
         uint32_t ts   = 0;
-        float    a[3] = {0, .3f, .6f}, b[3] = {0, .3f, .6f};
-        float    ic1 = 0, ic2 = 0, a1 = 0, a2 = 0, a3 = 0;
+        float    ea   = 0;               // enveloppe vue par le VCA (adoucie)
+        float    a[5] = {0, .3f, .6f, .1f, .8f}, b[5] = {0, .3f, .6f, .1f, .8f};
+        float    s[4] = {}, t[3] = {}, d4 = 0, d5 = 0; // ladder
+        float    dr = 0, dt = 0;          // dérive d'accord
+        float    tu = 0, rq = 0;          // coefficients du ladder
         int      cnt = 0;
     };
 
@@ -64,13 +71,13 @@ class Engine
     }
 
     bool  VoiceActive(int i) const { return v_[i].st != 0; }
-    float VoiceEnv(int i) const { return v_[i].env; }
+    float VoiceEnv(int i) const { return v_[i].ea; }
     float LfoPhase(int j) const { return l_[j]; }
 
     void Panic()
     {
         heldN_ = 0;
-        for(auto &v : v_) { v.gate = false; v.st = 0; v.env = 0; }
+        for(auto &v : v_) { v.gate = false; v.st = 0; v.env = 0; v.ea = 0; }
     }
 
     void NoteOn(int n)
@@ -128,25 +135,28 @@ class Engine
     static float Shape(int mode, float wf, float t)
     {
         if(mode == OSC_SOFT) return SoftMix(wf, t < .5f ? 1.f : -1.f, t);
-        if(wf < .5f) return 2 * t - 1;
-        float pw = .5f - (wf - .5f) * .9f;
-        return t < pw ? .8f : -.8f;
+        float saw = 2 * t - 1;
+        if(wf < .44f) return saw;
+        float pw = wf < .5f ? .5f : .5f - (wf - .5f) * .9f, pu = t < pw ? .8f : -.8f;
+        if(wf < .56f) { float x = (wf - .44f) / .12f; return saw * (1 - x) + pu * x; }
+        return pu;
     }
 
     void Render(float *out, size_t N)
     {
         const float sr = sr_;
-        const float att = .001f + p[P_ATT] * p[P_ATT] * 4.f;
-        const float dec = .005f + p[P_DEC] * p[P_DEC] * 6.f;
+        const float att = .002f + p[P_ATT] * p[P_ATT] * 4.f;
+        const float dec = .01f + p[P_DEC] * p[P_DEC] * 6.f;
         const float sus = p[P_SUS];
-        const float ai = 1.f / (att * sr), dc = expf(-4.6f / (dec * sr));
+        const float ac = 1.f - expf(-1.6094f / (att * sr)), dc = expf(-4.6f / (dec * sr));
+        const float vs = 1.f - expf(-1.f / (.0007f * sr)); // VCA adouci : pas de clic, même sur les enveloppes les plus courtes
+        const float ks = 1.f - expf(-1.f / (.005f * sr));  // lissage des réglages (5 ms)
+        if(!smInit_) { for(int i = 0; i < P_KNOB_COUNT; i++) sm_[i] = p[i]; smInit_ = true; }
         const float gl = p[P_GLIDE];
         const float gc = gl < .01f ? 1.f : 1.f - expf(-1.f / (gl * gl * 1.2f * sr));
         const int   octA = (int)lrintf(p[P_OCTA] * 4) - 2;
         const float tB   = kBT[(int)lrintf(p[P_TUNEB] * 10)];
-        const float fenv = p[P_FENV] * 84.f;
         const int   m    = Mode();
-        const float gain = .45f * p[P_VOL] * p[P_VOL] * (m == MODE_UNISON ? .55f : 1.f);
         const float lr[2] = {.05f + p[P_L1RATE] * p[P_L1RATE] * 20.f, .05f + p[P_L2RATE] * p[P_L2RATE] * 20.f};
         const float la[2] = {p[P_L1AMT] * p[P_L1AMT], p[P_L2AMT] * p[P_L2AMT]};
         const int   ld[2] = {(int)lrintf(p[P_L1DST]), (int)lrintf(p[P_L2DST])};
@@ -169,54 +179,65 @@ class Engine
             vib_ += 5.5f / sr;
             if(vib_ >= 1) vib_ -= 1;
             const float mP  = bnd + mod[DST_PITCH] * 12.f + modWheel * .6f * sinf(6.2831853f * vib_);
+            static constexpr int kSm[9] = {P_WFA, P_WFB, P_MIX, P_NOISE, P_CUT, P_RES, P_FENV, P_HP, P_VOL};
+            for(int j : kSm) sm_[j] += (p[j] - sm_[j]) * ks;
             const float mPB = mod[DST_PITCHB] * 12.f;
-            const float wfA = Clamp01(p[P_WFA] + mod[DST_WAVEA] * .5f);
-            const float wfB = Clamp01(p[P_WFB] + mod[DST_WAVEB] * .5f);
-            const float mix = Clamp01(p[P_MIX] + mod[DST_MIX] * .5f);
+            const float wfA = Clamp01(sm_[P_WFA] + mod[DST_WAVEA] * .5f);
+            const float wfB = Clamp01(sm_[P_WFB] + mod[DST_WAVEB] * .5f);
+            const float mix = Clamp01(sm_[P_MIX] + mod[DST_MIX] * .5f);
             const float mA = cosf(mix * 1.5707963f), mB = sinf(mix * 1.5707963f);
-            const float nzk = Clamp01(p[P_NOISE] + mod[DST_NOISE] * .5f), nz = nzk * nzk;
+            const float nzk = Clamp01(sm_[P_NOISE] + mod[DST_NOISE] * .5f), nz = nzk * nzk;
             const float mC  = mod[DST_CUTOFF] * 48.f;
-            const float k   = 2.f - 1.94f * Clamp01(p[P_RES] + mod[DST_RESO] * .5f);
+            const float res = Clamp01(sm_[P_RES] + mod[DST_RESO] * .5f);
+            const float cut = 20.f + sm_[P_CUT] * 115.f + mC, fenv = sm_[P_FENV] * 84.f;
+            float ssA[5], ssB[5];
+            SsRatios(ssA, wfA);
+            SsRatios(ssB, wfB);
+            const float gain = .6f * sm_[P_VOL] * sm_[P_VOL] * (m == MODE_UNISON ? .55f : 1.f);
             if(hpCnt_-- <= 0)
             {
                 hpCnt_ = 15;
-                ha_    = 1.f - expf(-6.2831853f * (20.f * powf(100.f, Clamp01(p[P_HP] + mod[DST_HPF] * .5f))) / sr);
+                ha_    = 1.f - expf(-6.2831853f * (20.f * powf(100.f, Clamp01(sm_[P_HP] + mod[DST_HPF] * .5f))) / sr);
             }
 
             seed_ ^= seed_ << 13; seed_ ^= seed_ >> 17; seed_ ^= seed_ << 5;
             const float noise = (float)seed_ * 4.6566129e-10f - 1.f;
 
             float sum = 0;
-            for(auto &v : v_)
+            for(int vi = 0; vi < kVoices; vi++)
             {
+                Voice &v = v_[vi];
                 if(v.st == 0) continue;
                 if(!v.gate && v.st < 4) v.st = 4;
-                if(v.st == 1) { v.env += ai; if(v.env >= 1) { v.env = 1; v.st = 2; } }
+                if(v.st == 1) { v.env += (1.25f - v.env) * ac; if(v.env >= 1) { v.env = 1; v.st = 2; } } // charge RC
                 else if(v.st == 2) v.env = sus + (v.env - sus) * dc;
-                else { v.env *= dc; if(v.env < 1e-4f) { v.env = 0; v.st = 0; continue; } }
+                else v.env *= dc;
+                v.ea += (v.env - v.ea) * vs;
+                if(v.st == 4 && v.env < 1e-4f && v.ea < 1e-4f) { v.env = v.ea = 0; v.st = 0; continue; }
 
+                if(--v.cnt <= 0) { v.cnt = 2048; v.dt = (Rand() * 2 - 1) * .05f; } // dérive lente, ±5 cents
+                v.dr += (v.dt - v.dr) * .0004f;
                 v.pit += (v.tg - v.pit) * gc;
-                float fa = Mtof(v.pit + octA * 12 + mP), fb = Mtof(v.pit + tB + mP + mPB);
-                float sa = Osc(v.a, fa, wfA, modeA), sb = Osc(v.b, fb, wfB, modeB);
+                float base = v.pit + mP + kVO[vi] + v.dr;
+                float sa = Osc(v.a, Mtof(base + octA * 12), wfA, modeA, ssA);
+                float sb = Osc(v.b, Mtof(base + tB + mPB - v.dr * .7f), wfB, modeB, ssB);
+                float x  = (sa * mA + sb * mB + nz * noise) * .75f;
 
-                if(v.cnt-- <= 0) // coefficients du filtre toutes les 4 frames
+                if(!(i & 1)) // coefficients du ladder un échantillon sur deux
                 {
-                    v.cnt    = 3;
-                    float fc = Mtof(20.f + p[P_CUT] * 115.f + fenv * v.env + (v.n - 60) * .5f + mC);
-                    if(fc > sr * .42f) fc = sr * .42f;
-                    if(fc < 20) fc = 20;
-                    float g = tanf(3.14159265f * fc / sr);
-                    v.a1 = 1 / (1 + g * (g + k)); v.a2 = g * v.a1; v.a3 = g * v.a2;
+                    float fc = Mtof(cut + fenv * v.env + (v.n - 60) * .5f + kVC[vi]);
+                    if(fc > sr * .45f) fc = sr * .45f;
+                    if(fc < 15) fc = 15;
+                    float f = fc / sr, f2 = f * f;
+                    float fcr = 1.873f * f2 * f + .4955f * f2 - .649f * f + .9988f;
+                    v.tu = 1 - expf(-3.14159265f * f * fcr); // 2 pi (f/2) : suréchantillonné
+                    v.rq = 4.f * res * 1.02f * (-3.9364f * f2 + 1.8409f * f + .9968f);
                 }
-                float x  = FastTanh((sa * mA + sb * mB + nz * noise) * .7f);
-                float v3 = x - v.ic2, v1 = v.a1 * v.ic1 + v.a2 * v3, v2 = v.ic2 + v.a2 * v.ic1 + v.a3 * v3;
-                v.ic1 = 2 * v1 - v.ic1;
-                v.ic2 = 2 * v2 - v.ic2;
-                sum += v2 * v.env * mAmp;
+                sum += Ladder(v, x * .6f) * v.ea * mAmp; // niveau d'entrée : un peu de saturation sur les sons forts, pas plus
             }
             sum *= gain;
             hlp_ += ha_ * (sum - hlp_);
-            out[i] = FastTanh((sum - hlp_) * 1.3f) * .85f;
+            out[i] = FastTanh((sum - hlp_) * 1.3f) * .85f; // sortie légèrement saturée
         }
     }
 
@@ -226,6 +247,8 @@ class Engine
     uint32_t ts_ = 0, seed_ = 22222;
     int      held_[16], heldN_ = 0, hpCnt_ = 0;
     float    l_[2] = {0, 0}, vib_ = 0, hlp_ = 0, ha_ = 0;
+    float    sm_[P_KNOB_COUNT] = {};
+    bool     smInit_ = false;
 
     int Mode() const { return (int)lrintf(p[P_MODE]); }
 
@@ -250,9 +273,10 @@ class Engine
     {
         if(v.st == 0)
         {
-            v.a[0] = 0; v.a[1] = Rand(); v.a[2] = Rand();
-            v.b[0] = 0; v.b[1] = Rand(); v.b[2] = Rand();
-            v.ic1 = v.ic2 = 0;
+            for(int k = 0; k < 5; k++) { v.a[k] = Rand(); v.b[k] = Rand(); }
+            for(auto &x : v.s) x = 0;
+            for(auto &x : v.t) x = 0;
+            v.d4 = v.d5 = 0;
             if(p[P_GLIDE] < .01f) v.pit = n + det;
         }
         v.n = n; v.tg = n + det; v.gate = true; v.st = 1; v.cnt = 0; v.ts = ++ts_;
@@ -288,7 +312,7 @@ class Engine
         return tri * (1 - x) + sn * x;
     }
 
-    inline float Osc(float *ph, float f, float wf, int mode)
+    inline float Osc(float *ph, float f, float wf, int mode, const float *ssr)
     {
         float dt = f / sr_;
         if(dt > .45f) dt = .45f;
@@ -305,29 +329,63 @@ class Engine
             }
             return SoftMix(wf, sq, t);
         }
-        if(wf < .34f) // HARD SuperSaw : 3 dents de scie, le désaccord diminue en tournant
+        if(wf < .34f) // HARD SuperSaw : 5 dents de scie, plus on tourne vers la gauche, plus elles s'écartent
         {
-            float d = (.34f - wf) / .34f, r = exp2f(.3f * d / 12.f);
-            float ds[3] = {dt, dt * r, dt / r}, s = 0;
-            for(int k = 0; k < 3; k++)
+            float d = (.34f - wf) / .34f;
+            float gc = 1 - .3f * d, gs = .9f * d, s = 0;
+            for(int k = 0; k < 5; k++)
             {
-                float t = ph[k], g = k == 0 ? 1 : d;
-                s += g * (2 * t - 1 - Blep(t, ds[k]));
-                float q = t + ds[k];
-                ph[k]   = q >= 1 ? q - 1 : q;
+                float dk = dt * ssr[k];
+                if(dk > .45f) dk = .45f;
+                float t = ph[k], q = t + dk;
+                s += (k ? gs : gc) * (2 * t - 1 - Blep(t, dk));
+                ph[k] = q >= 1 ? q - 1 : q;
             }
-            return s / (1 + d * 1.2f);
+            return s / sqrtf(gc * gc + 4 * gs * gs) * .8f;
         }
         float t = ph[0], q = t + dt;
         ph[0] = q >= 1 ? q - 1 : q;
-        if(wf < .5f) return 2 * t - 1 - Blep(t, dt);
-        float pw = .5f - (wf - .5f) * .9f;
-        float s  = t < pw ? 1.f : -1.f;
-        s += Blep(t, dt);
+        float saw = 2 * t - 1 - Blep(t, dt);
+        if(wf < .44f) return saw;
+        // Saw -> Pulse en fondu enchaîné (plus de clic), puis largeur d'impulsion
+        float pw = wf < .5f ? .5f : .5f - (wf - .5f) * .9f;
+        float pu = t < pw ? 1.f : -1.f;
+        pu += Blep(t, dt);
         float u = t - pw;
         if(u < 0) u += 1;
-        s -= Blep(u, dt);
-        return s * .8f;
+        pu -= Blep(u, dt);
+        pu *= .8f;
+        if(wf < .56f) { float x = (wf - .44f) / .12f; return saw * (1 - x) + pu * x; }
+        return pu;
+    }
+
+    // Rapports de fréquence des 5 dents du SuperSaw (communs aux 4 voix)
+    static inline void SsRatios(float *r, float wf)
+    {
+        r[0] = 1;
+        if(wf >= .34f) return;
+        float d = (.34f - wf) / .34f, dd = d * (.35f + .65f * d);
+        float a = exp2f(kSS[1] * dd * (1.f / 12.f)), b = exp2f(kSS[3] * dd * (1.f / 12.f));
+        r[1] = a; r[2] = 1 / a; r[3] = b; r[4] = 1 / b;
+    }
+
+    // Ladder 4 pôles façon Moog (modèle de Huovilainen), chaque étage sature, suréchantillonné x2
+    static inline float Ladder(Voice &v, float in)
+    {
+        const float tune = v.tu, rq = v.rq;
+        for(int j = 0; j < 2; j++)
+        {
+            v.s[0] += tune * (FastTanh(in - rq * v.d5) - v.t[0]);
+            v.t[0] = FastTanh(v.s[0]);
+            v.s[1] += tune * (v.t[0] - v.t[1]);
+            v.t[1] = FastTanh(v.s[1]);
+            v.s[2] += tune * (v.t[1] - v.t[2]);
+            v.t[2] = FastTanh(v.s[2]);
+            v.s[3] += tune * (v.t[2] - FastTanh(v.s[3]));
+            v.d5 = (v.s[3] + v.d4) * .5f;
+            v.d4 = v.s[3];
+        }
+        return v.d5 * (1 + .7f * rq) * 1.6f; // compense en partie la perte de grave quand la résonance monte (comme sur un vrai ladder, il en reste un peu)
     }
 };
 #pragma GCC pop_options

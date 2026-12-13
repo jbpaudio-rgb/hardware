@@ -239,7 +239,8 @@ static void FmtValue(int i, char *s, size_t n)
                 else snprintf(s, n, "SINE");
             }
             else if(v < .34f) snprintf(s, n, "SSAW %d%%", (int)lrintf((.34f - v) / .34f * 100));
-            else if(v < .5f) snprintf(s, n, "SAW");
+            else if(v < .44f) snprintf(s, n, "SAW");
+            else if(v < .56f) snprintf(s, n, "SAW>PULSE");
             else snprintf(s, n, "PULSE %d%%", (int)lrintf((.5f - (v - .5f) * .9f) * 100));
             break;
         }
@@ -314,12 +315,27 @@ static void PageOsc()
     {
         int mode = (int)cur[pm[o]], prevY = -1;
         Frame(ox[o], 12, ox[o] + 61, 52);
+        float wf = cur[pw[o]];
         for(int x = 0; x < 58; x++)
         {
-            float t = fmodf(x / 38.f, 1.f), v = Engine::Shape(mode, cur[pw[o]], t) * g[o];
+            float t = fmodf(x / 38.f, 1.f), v = Engine::Shape(mode, wf, t) * g[o];
             int   y = 32 - (int)lrintf(v * 17);
             if(prevY >= 0) Line(ox[o] + 1 + x, prevY, ox[o] + 2 + x, y);
             prevY = y;
+        }
+        if(mode == OSC_HARD && wf < .34f) // SuperSaw : les dents désaccordées, en pointillé, s'écartent avec le réglage
+        {
+            float d = (.34f - wf) / .34f;
+            for(int sd = -2; sd <= 2; sd++)
+            {
+                if(!sd) continue;
+                float off = sd * d * .11f;
+                for(int x = 0; x < 58; x += 2)
+                {
+                    float t = fmodf(x / 38.f + off + 2.f, 1.f);
+                    Px(ox[o] + 2 + x, 32 - (int)lrintf((2 * t - 1) * .85f * d * g[o] * 17));
+                }
+            }
         }
         for(int k = 0; k < (int)(cur[P_NOISE] * 40); k++)
         {

@@ -1,11 +1,13 @@
 # PolyProto — synthé poly 4 voix sur Daisy Seed
 
 Virtual analog 4 voix, volontairement simple : 2 oscillateurs, chacun en mode HARD
-(SuperSaw → Saw → Pulse/PWM) ou SOFT (Square → Triangle → Sine), bruit, passe-bas résonant (SVF)
-+ passe-haut, enveloppe A/D/S (release = decay), glide, 2 LFO à 10 destinations,
+(SuperSaw 5 dents → Saw → Pulse/PWM) ou SOFT (Square → Triangle → Sine), bruit,
+filtre ladder 24 dB/oct façon Moog (4 étages saturés, suréchantillonné ×2) + passe-haut,
+enveloppe A/D/S à courbes RC (release = decay) avec VCA adouci, glide, légère dérive d'accord
+et de cutoff entre les voix, 2 LFO à 10 destinations,
 modes Poly / Unison / Mono, 16 presets nommés, MIDI TRS 3,5 mm + USB.
 
-Le moteur (`engine.h`) est le même que celui du prototype web.
+Le moteur (`engine.h`) est le même que celui du simulateur web (`../simulateur/`).
 
 ## Compiler et flasher
 
@@ -103,8 +105,8 @@ Après un changement de preset, les potentiomètres sont en **soft takeover** : 
 
 | Wave | HARD | SOFT |
 |---|---|---|
-| 0 | SuperSaw (3 dents de scie désaccordées) | Square |
-| milieu | Saw | Triangle |
+| 0 | SuperSaw (5 dents de scie, désaccord jusqu'à ±42 cents) | Square |
+| milieu | Saw, puis fondu enchaîné vers la Pulse | Triangle |
 | 1 | Pulse étroite | Sine |
 
 ### Profondeur des LFO (Amount au maximum)
