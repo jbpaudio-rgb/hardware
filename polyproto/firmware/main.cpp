@@ -1,0 +1,822 @@
+// main.cpp — PolyProto, synthé poly 4 voix sur Daisy Seed
+// Matériel : 19 potentiomètres (16 via CD74HC4067 + 3 directs), OLED SSD1306 I2C 128 x 64,
+// MIDI TRS 3,5 mm type A (H11L1) + USB MIDI, 4 flèches + OK + BACK.
+#include "daisy_seed.h"
+#include "dev/oled_ssd130x.h"
+#include "engine.h"
+#include "pixfont.h"
+#include <cstdio>
+#include <cstring>
+
+using namespace daisy;
+using namespace daisy::seed;
+
+// ---------------------------------------------------------------- brochage
+static const Pin kMuxSel[4]   = {D1, D2, D3, D4};          // CD74HC4067 S0..S3, SIG -> A0 (D15)
+static const Pin kBtnPins[6]  = {D7, D8, D9, D10, D5, D6}; // UP DOWN LEFT RIGHT OK BACK (vers GND)
+enum Btn { B_UP, B_DOWN, B_LEFT, B_RIGHT, B_OK, B_BACK, B_COUNT };
+// Potentiomètres directs : CUTOFF A1 (D16), RESO A2 (D17), VOLUME A3 (D18)
+// MIDI TRS 3,5 mm : USART1 RX = D14. OLED : SCL D11, SDA D12.
+
+static const int kMuxMap[16]   = {P_WFA, P_OCTA, P_WFB, P_TUNEB, P_MIX, P_NOISE, P_FENV, P_HP,
+                                  P_ATT, P_DEC, P_SUS, P_GLIDE, P_L1RATE, P_L1AMT, P_L2RATE, P_L2AMT};
+static const int kDirectMap[3] = {P_CUT, P_RES, P_VOL};
+
+static const char *kParamName[P_COUNT] = {"WAVE A", "WAVE B", "OCT A", "TUNE B", "MIX", "NOISE",
+                                          "CUTOFF", "RESO", "ENV AMT", "HPF",
+                                          "ATTACK", "DECAY", "SUSTAIN", "GLIDE",
+                                          "LFO1 RATE", "LFO1 AMT", "LFO2 RATE", "LFO2 AMT",
+                                          "VOLUME", "LFO1 DEST", "LFO2 DEST", "MODE", "OSC A", "OSC B"};
+static const char *kModeName[3]        = {"POLY", "UNISON", "MONO"};
+static const char *kOscName[2]         = {"HARD", "SOFT"};
+static const char *kDstName[DST_COUNT] = {"PITCH", "PITCH B", "WAVE A", "WAVE B", "MIX",
+                                          "NOISE", "CUTOFF", "RESO", "HPF", "AMP"};
+
+// ---------------------------------------------------------------- presets
+static constexpr int      kNameLen = 10;
+static constexpr int      kSlots   = 16;
+static constexpr uint32_t kMagic   = 0x504F4C32;
+
+struct Preset
+{
+    char  name[kNameLen + 1];
+    float v[P_COUNT];
+};
+
+struct Bank
+{
+    uint32_t magic;
+    uint8_t  midiCh;    // 0 = omni, 1..16
+    uint8_t  bendRange; // demi-tons
+    uint8_t  lastSlot;
+    Preset   slot[kSlots];
+    bool operator!=(const Bank &o) const { return memcmp(this, &o, sizeof(Bank)) != 0; }
+};
+
+static const float kDefault[P_COUNT] = {.4f, .4f, .5f, .4f, .5f, 0, .6f, .3f, .4f, 0,
+                                        .05f, .4f, .7f, 0, .4f, 0, .3f, 0, .7f,
+                                        DST_PITCH, DST_CUTOFF, MODE_POLY, OSC_HARD, OSC_HARD};
+
+struct Tweak { int p; float v; };
+static void MakePreset(Preset &pr, const char *name, std::initializer_list<Tweak> t)
+{
+    memset(pr.name, ' ', kNameLen);
+    pr.name[kNameLen] = 0;
+    for(int i = 0; i < kNameLen && name[i]; i++) pr.name[i] = name[i];
+    memcpy(pr.v, kDefault, sizeof(pr.v));
+    for(auto &x : t) pr.v[x.p] = x.v;
+}
+
+static Bank FactoryBank()
+{
+    Bank b;
+    memset(&b, 0, sizeof(b));
+    b.magic = kMagic; b.midiCh = 0; b.bendRange = 2; b.lastSlot = 0;
+    MakePreset(b.slot[0], "INIT", {});
+    MakePreset(b.slot[1], "BRASS", {{P_WFA, .45f}, {P_WFB, .45f}, {P_TUNEB, .55f}, {P_CUT, .38f}, {P_RES, .2f}, {P_FENV, .55f}, {P_ATT, .22f}, {P_DEC, .45f}, {P_SUS, .65f}, {P_L1AMT, .12f}, {P_L1RATE, .42f}});
+    MakePreset(b.slot[2], "STRINGS", {{P_WFA, 0}, {P_WFB, .05f}, {P_TUNEB, .5f}, {P_CUT, .62f}, {P_RES, .1f}, {P_FENV, .1f}, {P_ATT, .45f}, {P_DEC, .6f}, {P_SUS, .85f}, {P_HP, .25f}, {P_L2AMT, .25f}, {P_L2RATE, .2f}});
+    MakePreset(b.slot[3], "PLUCK", {{P_WFA, .7f}, {P_WFB, .45f}, {P_TUNEB, .8f}, {P_MIX, .35f}, {P_CUT, .3f}, {P_RES, .45f}, {P_FENV, .7f}, {P_ATT, 0}, {P_DEC, .3f}, {P_SUS, 0}});
+    MakePreset(b.slot[4], "PAD", {{P_WFA, .1f}, {P_WFB, .75f}, {P_TUNEB, .6f}, {P_NOISE, .15f}, {P_CUT, .45f}, {P_RES, .35f}, {P_FENV, .2f}, {P_ATT, .6f}, {P_DEC, .7f}, {P_SUS, .8f}, {P_L1AMT, .35f}, {P_L1RATE, .2f}, {P_L1DST, DST_WAVEB}, {P_L2AMT, .3f}, {P_L2RATE, .15f}});
+    MakePreset(b.slot[5], "MONO BASS", {{P_MODE, MODE_MONO}, {P_WFA, .45f}, {P_WFB, .9f}, {P_OCTA, .25f}, {P_MIX, .45f}, {P_CUT, .25f}, {P_RES, .55f}, {P_FENV, .6f}, {P_ATT, 0}, {P_DEC, .35f}, {P_SUS, .3f}, {P_GLIDE, .25f}});
+    MakePreset(b.slot[6], "UNI LEAD", {{P_MODE, MODE_UNISON}, {P_WFA, .2f}, {P_WFB, .45f}, {P_TUNEB, .7f}, {P_CUT, .55f}, {P_RES, .4f}, {P_FENV, .35f}, {P_ATT, .02f}, {P_DEC, .4f}, {P_SUS, .8f}, {P_GLIDE, .2f}});
+    MakePreset(b.slot[7], "SOFT KEYS", {{P_OSCA, OSC_SOFT}, {P_OSCB, OSC_SOFT}, {P_WFA, .5f}, {P_WFB, 1}, {P_TUNEB, .8f}, {P_MIX, .35f}, {P_CUT, .7f}, {P_RES, .1f}, {P_FENV, .15f}, {P_ATT, 0}, {P_DEC, .5f}, {P_SUS, .35f}});
+    MakePreset(b.slot[8], "SOFT SWEEP", {{P_OSCA, OSC_SOFT}, {P_OSCB, OSC_SOFT}, {P_WFA, .2f}, {P_WFB, .6f}, {P_TUNEB, .55f}, {P_CUT, .5f}, {P_RES, .5f}, {P_ATT, .4f}, {P_DEC, .6f}, {P_SUS, .8f}, {P_L1DST, DST_WAVEA}, {P_L1AMT, .6f}, {P_L1RATE, .15f}, {P_L2AMT, .35f}, {P_L2RATE, .1f}});
+    for(int i = 9; i < kSlots; i++)
+    {
+        char n[12];
+        snprintf(n, sizeof(n), "USER %02d", i + 1);
+        MakePreset(b.slot[i], n, {});
+    }
+    return b;
+}
+
+// ---------------------------------------------------------------- objets
+static DaisySeed                           hw;
+static Engine                              eng;
+static MidiUartHandler                     midi;
+static MidiUsbHandler                      usbMidi;
+static OledDisplay<SSD130xI2c128x64Driver> oled;
+static PersistentStorage<Bank>             storage(hw.qspi);
+static Switch                              btn[B_COUNT];
+static GPIO                                muxSel[4];
+
+// File d'événements main -> callback audio (un écrivain, un lecteur)
+struct Ev { uint8_t t, n; };
+enum { EV_ON = 1, EV_OFF, EV_PANIC };
+static volatile Ev       evq[64];
+static volatile uint32_t evW = 0, evR = 0;
+static void Push(uint8_t t, uint8_t n)
+{
+    uint32_t w = evW;
+    if(w - evR >= 64) return;
+    evq[w & 63].t = t;
+    evq[w & 63].n = n;
+    __DMB();
+    evW = w + 1;
+}
+
+static void AudioCallback(AudioHandle::InputBuffer, AudioHandle::OutputBuffer out, size_t size)
+{
+    while(evR != evW)
+    {
+        Ev e{evq[evR & 63].t, evq[evR & 63].n};
+        if(e.t == EV_ON) eng.NoteOn(e.n);
+        else if(e.t == EV_OFF) eng.NoteOff(e.n);
+        else eng.Panic();
+        evR = evR + 1;
+    }
+    eng.Render(out[0], size);
+    memcpy(out[1], out[0], size * sizeof(float));
+}
+
+// ---------------------------------------------------------------- état
+static float  cur[P_COUNT];
+static float  potRaw[P_KNOB_COUNT], potLast[P_KNOB_COUNT];
+static bool   potLock[P_KNOB_COUNT]; // soft takeover
+static int8_t potSide[P_KNOB_COUNT];
+static int    slot  = 0;
+static bool   dirty = false;
+
+static void SetParam(int i, float v)
+{
+    cur[i]   = v;
+    eng.p[i] = v;
+}
+
+static void LoadSlot(int s)
+{
+    slot = (s + kSlots) % kSlots;
+    Push(EV_PANIC, 0);
+    const Preset &p = storage.GetSettings().slot[slot];
+    for(int i = 0; i < P_COUNT; i++) SetParam(i, p.v[i]);
+    for(int i = 0; i < P_KNOB_COUNT; i++)
+    {
+        potLock[i] = true;
+        potSide[i] = potRaw[i] < cur[i] ? -1 : 1;
+    }
+    dirty = false;
+}
+
+// ---------------------------------------------------------------- dessin de base
+// Tout passe par Px() : décalage horizontal pour l'animation d'entrée, et découpe aux bords.
+static int gDx = 0;
+
+static void Px(int x, int y, bool on = true)
+{
+    x += gDx;
+    if(x < 0 || x > 127 || y < 0 || y > 63) return;
+    oled.DrawPixel(x, y, on);
+}
+static void Fill(int x0, int y0, int x1, int y1, bool on = true)
+{
+    for(int y = y0; y <= y1; y++)
+        for(int x = x0; x <= x1; x++) Px(x, y, on);
+}
+static void Frame(int x0, int y0, int x1, int y1)
+{
+    for(int x = x0; x <= x1; x++) { Px(x, y0); Px(x, y1); }
+    for(int y = y0; y <= y1; y++) { Px(x0, y); Px(x1, y); }
+}
+static void Line(int x0, int y0, int x1, int y1, bool dotted = false)
+{
+    int dx = abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -abs(y1 - y0), sy = y0 < y1 ? 1 : -1, e = dx + dy, n = 0;
+    for(;;)
+    {
+        if(!dotted || (n++ & 1) == 0) Px(x0, y0);
+        if(x0 == x1 && y0 == y1) break;
+        int e2 = 2 * e;
+        if(e2 >= dy) { e += dy; x0 += sx; }
+        if(e2 <= dx) { e += dx; y0 += sy; }
+    }
+}
+
+// Texte dans la police pixel de la façade (5 x 7, échelle 1 à 3)
+static int TxtW(const char *s, int sc) { int n = (int)strlen(s); return n ? n * 6 * sc - sc : 0; }
+static void Txt(int x, int y, const char *s, int sc = 1, bool on = true)
+{
+    for(; *s; s++, x += 6 * sc)
+    {
+        char        c = (*s >= 'a' && *s <= 'z') ? *s - 32 : *s;
+        const char *f = strchr(kPixChars, c);
+        if(!f || c == 0) continue;
+        const uint8_t *g = kPix[f - kPixChars];
+        for(int cx = 0; cx < 5; cx++)
+            for(int cy = 0; cy < 7; cy++)
+                if(g[cx] & (1 << cy))
+                {
+                    if(sc == 1) Px(x + cx, y + cy, on);
+                    else Fill(x + cx * sc, y + cy * sc, x + cx * sc + sc - 1, y + cy * sc + sc - 1, on);
+                }
+    }
+}
+static void TxtR(int xr, int y, const char *s, int sc = 1) { Txt(xr - TxtW(s, sc) + 1, y, s, sc); }
+static void TxtC(int xc, int y, const char *s, int sc = 1) { Txt(xc - TxtW(s, sc) / 2, y, s, sc); }
+
+// ---------------------------------------------------------------- valeurs
+static void FmtValue(int i, char *s, size_t n)
+{
+    float v = cur[i];
+    auto  tim = [&](float sec) {
+        if(sec < 1) snprintf(s, n, "%dMS", (int)lrintf(sec * 1000));
+        else snprintf(s, n, "%d.%02dS", (int)sec, (int)lrintf((sec - (int)sec) * 100) % 100);
+    };
+    auto hz = [&](float f) {
+        if(f < 1000) snprintf(s, n, "%dHZ", (int)lrintf(f));
+        else snprintf(s, n, "%d.%dK", (int)(f / 1000), (int)(f / 100) % 10);
+    };
+    switch(i)
+    {
+        case P_WFA:
+        case P_WFB:
+        {
+            int m = (int)cur[i == P_WFA ? P_OSCA : P_OSCB];
+            if(m == OSC_SOFT)
+            {
+                if(v < .1f) snprintf(s, n, "SQUARE");
+                else if(v < .45f) snprintf(s, n, "SQR>TRI");
+                else if(v < .55f) snprintf(s, n, "TRIANGLE");
+                else if(v < .9f) snprintf(s, n, "TRI>SINE");
+                else snprintf(s, n, "SINE");
+            }
+            else if(v < .34f) snprintf(s, n, "SSAW %d%%", (int)lrintf((.34f - v) / .34f * 100));
+            else if(v < .5f) snprintf(s, n, "SAW");
+            else snprintf(s, n, "PULSE %d%%", (int)lrintf((.5f - (v - .5f) * .9f) * 100));
+            break;
+        }
+        case P_OCTA: snprintf(s, n, "%+d OCT", (int)lrintf(v * 4) - 2); break;
+        case P_TUNEB:
+        {
+            float x = kBT[(int)lrintf(v * 10)];
+            if(x == (int)x) snprintf(s, n, "%+d ST", (int)x);
+            else snprintf(s, n, "+%d CT", (int)lrintf(x * 100));
+            break;
+        }
+        case P_MIX: snprintf(s, n, "%d/%d", (int)lrintf((1 - v) * 100), (int)lrintf(v * 100)); break;
+        case P_CUT: hz(440.f * exp2f((20 + v * 115 - 69) / 12)); break;
+        case P_HP: if(v < .01f) snprintf(s, n, "OFF"); else hz(20 * powf(100, v)); break;
+        case P_ATT: tim(.001f + v * v * 4); break;
+        case P_DEC: tim(.005f + v * v * 6); break;
+        case P_GLIDE: if(v < .01f) snprintf(s, n, "OFF"); else tim(v * v * 1.2f); break;
+        case P_L1RATE:
+        case P_L2RATE:
+        {
+            float f = .05f + v * v * 20;
+            snprintf(s, n, "%d.%02dHZ", (int)f, (int)lrintf((f - (int)f) * 100) % 100);
+            break;
+        }
+        default: snprintf(s, n, "%d%%", (int)lrintf(v * 100));
+    }
+}
+
+// ---------------------------------------------------------------- écrans
+enum Screen { SCR_HOME, SCR_MENU, SCR_SAVE };
+static Screen   screen   = SCR_HOME;
+static int      popParam = -1;
+static uint32_t popStart = 0, popUntil = 0;
+static int      menuSel  = 0;
+static const char *kMenu[] = {"MODE", "OSC A", "OSC B", "LFO1 DEST", "LFO2 DEST", "MIDI CH", "BEND", "SAVE", "REVERT", "UPDATE"};
+static constexpr int kMenuCount = 10;
+static int  saveSlot = 0, saveCur = 0;
+static char saveName[kNameLen + 1];
+static const char kChars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.#&+*";
+static uint32_t msgUntil = 0;
+static char     msg[20];
+
+static void ShowParam(int i, uint32_t now, uint32_t hold = 1400)
+{
+    if(popParam != i || now >= popUntil) popStart = now; // nouvelle page : elle glisse depuis la droite
+    popParam = i;
+    popUntil = now + hold;
+}
+
+static void Flash(const char *t, uint32_t now)
+{
+    snprintf(msg, sizeof(msg), "%s", t);
+    msgUntil = now + 1200;
+}
+
+static void Header(const char *left, const char *right)
+{
+    Txt(0, 0, left);
+    TxtR(127, 0, right);
+    for(int x = 0; x < 128; x += 2) Px(x, 9);
+}
+
+// Deux formes d'onde côte à côte, leur hauteur suit le MIX ; le bruit ajoute des points
+static void PageOsc()
+{
+    float mix = cur[P_MIX], ga = cosf(mix * 1.5707963f), gb = sinf(mix * 1.5707963f);
+    const int   ox[2] = {0, 66};
+    const int   pw[2] = {P_WFA, P_WFB}, pm[2] = {P_OSCA, P_OSCB};
+    const float g[2]  = {ga, gb};
+    static uint32_t rnd = 1;
+    for(int o = 0; o < 2; o++)
+    {
+        int mode = (int)cur[pm[o]], prevY = -1;
+        Frame(ox[o], 12, ox[o] + 61, 52);
+        for(int x = 0; x < 58; x++)
+        {
+            float t = fmodf(x / 38.f, 1.f), v = Engine::Shape(mode, cur[pw[o]], t) * g[o];
+            int   y = 32 - (int)lrintf(v * 17);
+            if(prevY >= 0) Line(ox[o] + 1 + x, prevY, ox[o] + 2 + x, y);
+            prevY = y;
+        }
+        for(int k = 0; k < (int)(cur[P_NOISE] * 40); k++)
+        {
+            rnd = rnd * 1664525u + 1013904223u;
+            Px(ox[o] + 2 + (rnd >> 8) % 58, 14 + (rnd >> 20) % 37);
+        }
+        char s[16];
+        snprintf(s, sizeof(s), "%c %s", o ? 'B' : 'A', kOscName[mode]);
+        TxtC(ox[o] + 31, 56, s);
+    }
+}
+
+// Réponse du filtre (passe-bas résonant + passe-haut) ; en pointillé, le sommet de l'enveloppe
+static void PageFilter()
+{
+    float k  = 2.f - 1.94f * cur[P_RES];
+    float fh = cur[P_HP] < .01f ? 0 : 20 * powf(100, cur[P_HP]);
+    for(int pass = 0; pass < 2; pass++)
+    {
+        float note = 20 + cur[P_CUT] * 115 + (pass ? cur[P_FENV] * 84 : 0);
+        if(pass && cur[P_FENV] < .02f) break;
+        float fc = 440.f * exp2f((note - 69) / 12);
+        int   prevY = -1;
+        for(int x = 0; x < 128; x++)
+        {
+            float f = 20.f * powf(1000.f, x / 127.f), r = f / fc;
+            float m = 1.f / sqrtf((1 - r * r) * (1 - r * r) + k * k * r * r);
+            if(fh > 0) { float q = f / fh; m *= q / sqrtf(1 + q * q); }
+            float db = 20 * log10f(m + 1e-6f);
+            int   y  = 30 - (int)lrintf(db * .75f);
+            y        = y < 12 ? 12 : y > 63 ? 63 : y;
+            if(prevY >= 0) Line(x - 1, prevY, x, y, pass == 1);
+            prevY = y;
+        }
+    }
+}
+
+static void PageEnv()
+{
+    if(popParam == P_GLIDE)
+    {
+        int w = 4 + (int)(cur[P_GLIDE] * 100);
+        Line(0, 52, 10, 52);
+        for(int x = 0; x <= w; x++)
+        {
+            float t = (float)x / w, y = 52 - 30 * (1 - expf(-4 * t)) / (1 - expf(-4.f));
+            Px(10 + x, (int)y);
+        }
+        Line(10 + w, 22, 127, 22);
+        return;
+    }
+    int   a = 2 + (int)(cur[P_ATT] * 36), d = 2 + (int)(cur[P_DEC] * 36), s = 26, top = 14, bot = 60;
+    int   sy = bot - (int)(cur[P_SUS] * (bot - top));
+    int   x0 = 2, x1 = x0 + a, x2 = x1 + d, x3 = x2 + s;
+    Line(x0, bot, x1, top);
+    int py = top;
+    for(int x = x1; x <= x2; x++) // decay exponentiel
+    {
+        float t = (float)(x - x1) / d, y = sy + (top - sy) * expf(-4.6f * t);
+        Line(x - 1 < x1 ? x1 : x - 1, py, x, (int)y);
+        py = (int)y;
+    }
+    Line(x2, sy, x3, sy);
+    py = sy;
+    for(int x = x3; x <= x3 + d; x++) // release = decay
+    {
+        float t = (float)(x - x3) / d, y = bot + (sy - bot) * expf(-4.6f * t);
+        Line(x - 1 < x3 ? x3 : x - 1, py, x, (int)y);
+        py = (int)y;
+    }
+    for(int x = 0; x < 128; x += 3) Px(x, bot + 1);
+}
+
+static void PageLfo(uint32_t now)
+{
+    int   j     = (popParam == P_L1RATE || popParam == P_L1AMT) ? 0 : 1;
+    float rate  = cur[j ? P_L2RATE : P_L1RATE], amt = cur[j ? P_L2AMT : P_L1AMT];
+    float cyc   = 1 + rate * 5, h = 2 + amt * 17;
+    float phase = eng.LfoPhase(j);
+    int   prevY = -1;
+    for(int x = 0; x < 128; x++)
+    {
+        float t = fmodf(x / 127.f * cyc + phase, 1.f), tri = t < .5f ? 4 * t - 1 : 3 - 4 * t;
+        int   y = 31 - (int)lrintf(tri * h);
+        if(prevY >= 0) Line(x - 1, prevY, x, y);
+        prevY = y;
+    }
+    Fill(0, 29, 2, 33); // point de lecture, la vague défile
+    char s[24];
+    snprintf(s, sizeof(s), "< %s >", kDstName[(int)cur[j ? P_L2DST : P_L1DST]]);
+    TxtC(64, 55, s);
+    (void)now;
+}
+
+static void PageVolume()
+{
+    int w = (int)(cur[P_VOL] * 120);
+    for(int x = 0; x < 120; x += 6)
+    {
+        if(x < w) Fill(4 + x, 20, 7 + x, 50);
+        else Px(5 + x, 50);
+    }
+}
+
+static void DrawPopup(uint32_t now)
+{
+    // entrée : la page glisse depuis la droite en ~150 ms
+    uint32_t el = now - popStart;
+    gDx         = el < 150 ? (int)(128 * (1 - el / 150.f) * (1 - el / 150.f)) : 0;
+    char v[24];
+    FmtValue(popParam, v, sizeof(v));
+    Header(kParamName[popParam], v);
+    if(popParam < P_KNOB_COUNT && potLock[popParam])
+    {
+        // soft takeover : flèche vers la valeur à rejoindre
+        TxtR(127, 12, potRaw[popParam] < cur[popParam] ? "TURN >" : "< TURN");
+    }
+    switch(popParam)
+    {
+        case P_WFA: case P_WFB: case P_OCTA: case P_TUNEB: case P_MIX: case P_NOISE: PageOsc(); break;
+        case P_CUT: case P_RES: case P_FENV: case P_HP: PageFilter(); break;
+        case P_ATT: case P_DEC: case P_SUS: case P_GLIDE: PageEnv(); break;
+        case P_L1RATE: case P_L1AMT: case P_L2RATE: case P_L2AMT: PageLfo(now); break;
+        default: PageVolume();
+    }
+    gDx = 0;
+}
+
+static void MenuValue(int item, char *s, size_t n)
+{
+    const Bank &b = storage.GetSettings();
+    switch(item)
+    {
+        case 0: snprintf(s, n, "%s", kModeName[(int)cur[P_MODE]]); break;
+        case 1: snprintf(s, n, "%s", kOscName[(int)cur[P_OSCA]]); break;
+        case 2: snprintf(s, n, "%s", kOscName[(int)cur[P_OSCB]]); break;
+        case 3: snprintf(s, n, "%s", kDstName[(int)cur[P_L1DST]]); break;
+        case 4: snprintf(s, n, "%s", kDstName[(int)cur[P_L2DST]]); break;
+        case 5: if(b.midiCh == 0) snprintf(s, n, "OMNI"); else snprintf(s, n, "%d", b.midiCh); break;
+        case 6: snprintf(s, n, "%d ST", b.bendRange); break;
+        default: snprintf(s, n, ">");
+    }
+}
+
+static void Draw(uint32_t now)
+{
+    char s[32];
+    oled.Fill(false);
+
+    if(screen == SCR_SAVE)
+    {
+        snprintf(s, sizeof(s), "P%02d", saveSlot + 1);
+        Header("SAVE TO", s);
+        if(saveCur == 0) Line(110, 8, 127, 8);
+        Txt(4, 22, saveName, 2);
+        if(saveCur > 0 && (now / 250) % 2) // curseur clignotant
+        {
+            int x = 4 + (saveCur - 1) * 12;
+            Fill(x, 38, x + 9, 39);
+        }
+        Txt(0, 56, "OK SAVE");
+        TxtR(127, 56, "BACK EXIT");
+        oled.Update();
+        return;
+    }
+
+    if(popParam >= 0 && now < popUntil)
+    {
+        DrawPopup(now);
+        oled.Update();
+        return;
+    }
+
+    if(screen == SCR_MENU)
+    {
+        Header("MENU", "");
+        int first = menuSel > 4 ? menuSel - 4 : 0;
+        for(int r = 0; r < 5 && first + r < kMenuCount; r++)
+        {
+            int  it = first + r, y = 13 + r * 10;
+            bool sel = it == menuSel;
+            if(sel) Fill(0, y - 2, 127, y + 8);
+            Txt(3, y, kMenu[it], 1, !sel);
+            MenuValue(it, s, sizeof(s));
+            Txt(124 - TxtW(s, 1) + 1, y, s, 1, !sel);
+        }
+        oled.Update();
+        return;
+    }
+
+    // ACCUEIL
+    snprintf(s, sizeof(s), "P%02d%s", slot + 1, dirty ? "*" : "");
+    Header(s, kModeName[(int)cur[P_MODE]]);
+    const char *name = storage.GetSettings().slot[slot].name;
+    char        trimmed[kNameLen + 1];
+    snprintf(trimmed, sizeof(trimmed), "%s", name);
+    for(int i = kNameLen - 1; i >= 0 && trimmed[i] == ' '; i--) trimmed[i] = 0;
+    TxtC(64, 18, trimmed, 2);
+    for(int v = 0; v < Engine::kVoices; v++) // 4 voix : barres qui suivent l'enveloppe
+    {
+        int h = (int)(eng.VoiceEnv(v) * 20), x = 2 + v * 8;
+        Frame(x, 42, x + 5, 63);
+        if(h > 0) Fill(x + 1, 63 - h, x + 4, 62);
+    }
+    if(now < msgUntil) TxtR(127, 56, msg);
+    else
+    {
+        const Bank &b = storage.GetSettings();
+        if(b.midiCh == 0) snprintf(s, sizeof(s), "CH OMNI");
+        else snprintf(s, sizeof(s), "CH %d", b.midiCh);
+        TxtR(127, 56, s);
+    }
+    snprintf(s, sizeof(s), "A %s B %s", kOscName[(int)cur[P_OSCA]], kOscName[(int)cur[P_OSCB]]);
+    TxtR(127, 45, s);
+    oled.Update();
+}
+
+// ---------------------------------------------------------------- MIDI
+static void HandleMidi(MidiEvent e, uint32_t now)
+{
+    const Bank &b = storage.GetSettings();
+    if(b.midiCh != 0 && e.channel != b.midiCh - 1) return;
+    switch(e.type)
+    {
+        case NoteOn:
+        {
+            auto n = e.AsNoteOn();
+            Push(n.velocity ? EV_ON : EV_OFF, n.note);
+            break;
+        }
+        case NoteOff: Push(EV_OFF, e.AsNoteOff().note); break;
+        case PitchBend: eng.bend = e.AsPitchBend().value / 8192.f; break;
+        case ProgramChange: LoadSlot(e.AsProgramChange().program % kSlots); break;
+        case ControlChange:
+        {
+            auto c = e.AsControlChange();
+            if(c.control_number == 1) eng.modWheel = c.value / 127.f;
+            else if(c.control_number == 123) Push(EV_PANIC, 0);
+            else if(c.control_number >= 20 && c.control_number < 20 + P_KNOB_COUNT) // CC 20..38
+            {
+                int i = c.control_number - 20;
+                SetParam(i, c.value / 127.f);
+                potLock[i] = true;
+                potSide[i] = potRaw[i] < cur[i] ? -1 : 1;
+                dirty      = true;
+            }
+            break;
+        }
+        default: break;
+    }
+    hw.SetLed(true);
+    (void)now;
+}
+
+// ---------------------------------------------------------------- potentiomètres
+static void PotUpdate(int i, float raw, uint32_t now)
+{
+    potRaw[i] = raw;
+    if(potLock[i])
+    {
+        int8_t side = raw < cur[i] ? -1 : 1;
+        if(fabsf(raw - cur[i]) < .02f || side != potSide[i]) potLock[i] = false;
+        else
+        {
+            if(fabsf(raw - potLast[i]) > .015f) { potLast[i] = raw; ShowParam(i, now); }
+            return;
+        }
+    }
+    if(fabsf(raw - potLast[i]) > .004f)
+    {
+        bool moved = fabsf(raw - potLast[i]) > .012f || popParam == i;
+        potLast[i] = raw;
+        SetParam(i, raw);
+        dirty = true;
+        if(moved) ShowParam(i, now);
+    }
+}
+
+// ---------------------------------------------------------------- boutons
+static bool Hit(int b, uint32_t now) // appui + répétition si maintenu (flèches)
+{
+    static uint32_t next[B_COUNT];
+    if(btn[b].RisingEdge()) { next[b] = now + 400; return true; }
+    if(b <= B_RIGHT && btn[b].Pressed() && now >= next[b]) { next[b] = now + 80; return true; }
+    return false;
+}
+
+static int CharIndex(char c)
+{
+    for(int i = 0; kChars[i]; i++) if(kChars[i] == c) return i;
+    return 0;
+}
+
+static void Cycle(int p, int n, int d)
+{
+    SetParam(p, (float)(((int)cur[p] + n + d) % n));
+    dirty = true;
+}
+
+static void UiButtons(uint32_t now)
+{
+    bool up = Hit(B_UP, now), dn = Hit(B_DOWN, now), lf = Hit(B_LEFT, now), rt = Hit(B_RIGHT, now);
+    bool ok = Hit(B_OK, now), bk = Hit(B_BACK, now);
+    if(!(up || dn || lf || rt || ok || bk)) return;
+
+    // Page d'un LFO ouverte : gauche / droite changent sa destination
+    bool lfoPage = now < popUntil && popParam >= P_L1RATE && popParam <= P_L2AMT;
+    if(lfoPage && (lf || rt))
+    {
+        Cycle(popParam <= P_L1AMT ? P_L1DST : P_L2DST, DST_COUNT, rt ? 1 : -1);
+        popUntil = now + 2500;
+        return;
+    }
+    popUntil = 0; // tout autre bouton ferme la page du potentiomètre
+
+    Bank &b = storage.GetSettings();
+    switch(screen)
+    {
+        case SCR_HOME:
+            if(lf || dn) LoadSlot(slot - 1);
+            if(rt || up) LoadSlot(slot + 1);
+            if(ok) { screen = SCR_MENU; menuSel = 0; }
+            if(bk) { Push(EV_PANIC, 0); Flash("ALL OFF", now); }
+            break;
+
+        case SCR_MENU:
+        {
+            if(up) menuSel = (menuSel + kMenuCount - 1) % kMenuCount;
+            if(dn) menuSel = (menuSel + 1) % kMenuCount;
+            int d = rt ? 1 : lf ? -1 : 0;
+            if(d)
+            {
+                switch(menuSel)
+                {
+                    case 0: Push(EV_PANIC, 0); Cycle(P_MODE, 3, d); break;
+                    case 1: Cycle(P_OSCA, 2, d); break;
+                    case 2: Cycle(P_OSCB, 2, d); break;
+                    case 3: Cycle(P_L1DST, DST_COUNT, d); break;
+                    case 4: Cycle(P_L2DST, DST_COUNT, d); break;
+                    case 5: b.midiCh = (uint8_t)((b.midiCh + 17 + d) % 17); break;
+                    case 6:
+                    {
+                        int r = b.bendRange + d;
+                        b.bendRange   = (uint8_t)(r < 1 ? 1 : r > 12 ? 12 : r);
+                        eng.bendRange = b.bendRange;
+                        break;
+                    }
+                }
+            }
+            if((ok || rt) && menuSel == 7)
+            {
+                screen   = SCR_SAVE;
+                saveSlot = slot;
+                saveCur  = 1;
+                memcpy(saveName, b.slot[slot].name, kNameLen + 1);
+            }
+            if((ok || rt) && menuSel == 8) { LoadSlot(slot); Flash("REVERTED", now); screen = SCR_HOME; }
+            if(ok && menuSel == 9) // mise à jour par USB sans ouvrir le boîtier (bouton BOOT de la Seed)
+            {
+                oled.Fill(false);
+                TxtC(64, 16, "USB UPDATE", 1);
+                TxtC(64, 32, "MAKE PROGRAM-DFU", 1);
+                oled.Update();
+                System::Delay(300);
+                System::ResetToBootloader(System::BootloaderMode::STM);
+            }
+            if(bk)
+            {
+                storage.Save(); // canal MIDI et bend mémorisés en sortant du menu
+                screen = SCR_HOME;
+            }
+            break;
+        }
+
+        case SCR_SAVE:
+        {
+            if(lf) saveCur = saveCur > 0 ? saveCur - 1 : 0;
+            if(rt) saveCur = saveCur < kNameLen ? saveCur + 1 : kNameLen;
+            int d = up ? 1 : dn ? -1 : 0;
+            if(d)
+            {
+                if(saveCur == 0) saveSlot = (saveSlot + kSlots + d) % kSlots;
+                else
+                {
+                    int n  = (int)strlen(kChars);
+                    int ci = (CharIndex(saveName[saveCur - 1]) + n + d) % n;
+                    saveName[saveCur - 1] = kChars[ci];
+                }
+            }
+            if(ok)
+            {
+                Preset &p = b.slot[saveSlot];
+                memcpy(p.name, saveName, kNameLen + 1);
+                memcpy(p.v, cur, sizeof(p.v));
+                b.lastSlot = (uint8_t)saveSlot;
+                storage.Save();
+                slot   = saveSlot;
+                dirty  = false;
+                screen = SCR_HOME;
+                Flash("SAVED", now);
+            }
+            if(bk) screen = SCR_MENU;
+            break;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- main
+int main(void)
+{
+    hw.Init(true); // CPU à 480 MHz
+    hw.SetAudioBlockSize(48);
+    hw.SetAudioSampleRate(SaiHandle::Config::SampleRate::SAI_48KHZ);
+
+    // ADC : 0 = SIG du mux, 1..3 = potentiomètres directs
+    AdcChannelConfig adc[4];
+    adc[0].InitSingle(A0);
+    adc[1].InitSingle(A1);
+    adc[2].InitSingle(A2);
+    adc[3].InitSingle(A3);
+    hw.adc.Init(adc, 4);
+    hw.adc.Start();
+
+    for(int i = 0; i < 4; i++) muxSel[i].Init(kMuxSel[i], GPIO::Mode::OUTPUT);
+    for(int i = 0; i < B_COUNT; i++) btn[i].Init(kBtnPins[i], 0.f);
+
+    OledDisplay<SSD130xI2c128x64Driver>::Config oc;
+    oc.driver_config.transport_config.i2c_config.pin_config.scl = D11;
+    oc.driver_config.transport_config.i2c_config.pin_config.sda = D12;
+    oled.Init(oc);
+
+    MidiUartHandler::Config mc; // USART1 : RX D14, TX D13
+    midi.Init(mc);
+    midi.StartReceive();
+    MidiUsbHandler::Config uc;
+    uc.transport_config.periph = MidiUsbTransport::Config::INTERNAL;
+    usbMidi.Init(uc);
+    usbMidi.StartReceive();
+
+    storage.Init(FactoryBank());
+    if(storage.GetSettings().magic != kMagic) storage.RestoreDefaults();
+
+    eng.Init(hw.AudioSampleRate());
+    eng.bendRange = storage.GetSettings().bendRange;
+
+    // Lecture initiale de tous les potentiomètres avant de charger le preset
+    for(int ch = 0; ch < 16; ch++)
+    {
+        for(int b = 0; b < 4; b++) muxSel[b].Write((ch >> b) & 1);
+        System::Delay(2);
+        potRaw[kMuxMap[ch]] = potLast[kMuxMap[ch]] = hw.adc.GetFloat(0);
+    }
+    for(int d = 0; d < 3; d++) potRaw[kDirectMap[d]] = potLast[kDirectMap[d]] = hw.adc.GetFloat(1 + d);
+    LoadSlot(storage.GetSettings().lastSlot);
+
+    hw.StartAudio(AudioCallback);
+
+    int      muxCh = 0;
+    uint32_t lastTick = 0, lastDraw = 0, ledOff = 0;
+    float    smooth[P_KNOB_COUNT];
+    for(int i = 0; i < P_KNOB_COUNT; i++) smooth[i] = potRaw[i];
+
+    for(;;)
+    {
+        uint32_t now = System::GetNow();
+
+        midi.Listen();
+        while(midi.HasEvents()) { HandleMidi(midi.PopEvent(), now); ledOff = now + 30; }
+        usbMidi.Listen();
+        while(usbMidi.HasEvents()) { HandleMidi(usbMidi.PopEvent(), now); ledOff = now + 30; }
+        if(now > ledOff) hw.SetLed(false);
+
+        if(now != lastTick) // 1 kHz : un canal du mux + boutons
+        {
+            lastTick = now;
+            // le canal sélectionné à la ms précédente a eu le temps de se stabiliser
+            int   pi = kMuxMap[muxCh];
+            smooth[pi] += .5f * (hw.adc.GetFloat(0) - smooth[pi]);
+            PotUpdate(pi, smooth[pi], now);
+            muxCh = (muxCh + 1) & 15;
+            for(int b = 0; b < 4; b++) muxSel[b].Write((muxCh >> b) & 1);
+
+            for(int d = 0; d < 3; d++)
+            {
+                int i = kDirectMap[d];
+                smooth[i] += .1f * (hw.adc.GetFloat(1 + d) - smooth[i]);
+                PotUpdate(i, smooth[i], now);
+            }
+
+            for(auto &b : btn) b.Debounce();
+            UiButtons(now);
+        }
+
+        if(now - lastDraw >= 33) // ~30 images/s
+        {
+            lastDraw = now;
+            Draw(now);
+        }
+    }
+}

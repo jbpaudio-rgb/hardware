@@ -1,0 +1,22 @@
+# PolyProto
+
+Synthé virtual analog polyphonique 4 voix, volontairement simple, sur **Daisy Seed 3**. Inspiré du PolyAnalog de YMNK, avec notre propre moteur, notre écran et notre façade.
+
+![Façade](cartes/facade/facade-apercu.png)
+
+- 2 oscillateurs par voix, chacun en **HARD** (SuperSaw → Saw → Pulse) ou **SOFT** (Square → Triangle → Sine), bruit
+- Passe-bas résonant + passe-haut, enveloppe A/D/S, glide
+- 2 LFO à 10 destinations, choisies à l'écran
+- Modes Poly / Unison / Mono, 16 presets nommés
+- MIDI TRS 3,5 mm (type A) + USB MIDI, sortie ligne 6,35 mm
+- 19 potentiomètres, écran OLED 0,96" avec pages animées, 4 flèches + OK + BACK
+
+| Dossier | Contenu |
+|---|---|
+| [`firmware/`](firmware/README.md) | Code C++ (libDaisy), `PolyProto.bin` prêt à flasher, captures de l'écran |
+| [`cartes/`](cartes/LISEZMOI.md) | Façade PCB et carte principale (KiCad 7), Gerbers + BOM + CPL pour JLCPCB, schéma, générateur Python |
+| [`boitier/`](boitier/LISEZMOI.md) | Boîtier imprimé d'une pièce : STL et source OpenSCAD |
+
+Statut : **prototype v1**, pas encore monté. Les connexions, le contrôle de KiCad et le firmware sont vérifiés ; le son, le MIDI et la mécanique restent à confirmer sur la première carte.
+
+Le générateur (`cartes/generateur/`) écrit dans un dossier `out/` voisin ; il suppose KiCad 7 (API pcbnew), Freerouting 1.9 et matplotlib.
