@@ -558,6 +558,15 @@ static void HandleMidi(MidiEvent e, uint32_t now)
             auto c = e.AsControlChange();
             if(c.control_number == 1) eng.modWheel = c.value / 127.f;
             else if(c.control_number == 123) Push(EV_PANIC, 0);
+            else if(c.control_number >= 39 && c.control_number <= 43) // CC 39..43 : réglages du menu
+            {
+                static const int  prm[5] = {P_MODE, P_OSCA, P_OSCB, P_L1DST, P_L2DST};
+                static const int  cnt[5] = {3, 2, 2, DST_COUNT, DST_COUNT};
+                int k = c.control_number - 39, v = c.value * cnt[k] / 128; // 0..127 réparti sur les choix
+                if(k == 0 && v != (int)cur[P_MODE]) Push(EV_PANIC, 0);
+                SetParam(prm[k], (float)v);
+                dirty = true;
+            }
             else if(c.control_number >= 20 && c.control_number < 20 + P_KNOB_COUNT) // CC 20..38
             {
                 int i = c.control_number - 20;

@@ -10,7 +10,7 @@ Le moteur (`engine.h`) est le même que celui du prototype web.
 ## Compiler et flasher
 
 ```
-git clone --recurse-submodules https://github.com/electro-smith/libDaisy
+git submodule add https://github.com/electro-smith/libDaisy
 cd libDaisy && make && cd ..
 make
 ```
@@ -117,6 +117,10 @@ du bouton. Amp : trémolo complet.
 - Note On/Off, mod wheel (CC 1 → vibrato), pitch bend, Program Change (presets 1 à 16), CC 123 (all notes off).
 - CC 20 à 38 : les 19 boutons, dans l'ordre Wave A, Wave B, Oct A, Tune B, Mix, Noise, Cutoff, Reso,
   Env Amt, HPF, Attack, Decay, Sustain, Glide, LFO1 Rate, LFO1 Amt, LFO2 Rate, LFO2 Amt, Volume.
+- CC 39 à 43 : les réglages du menu, la plage 0-127 répartie sur les choix :
+  - CC 39 MODE : 0-42 Poly, 43-85 Unison, 86-127 Mono
+  - CC 40 OSC A et CC 41 OSC B : 0-63 HARD, 64-127 SOFT
+  - CC 42 LFO1 DEST et CC 43 LFO2 DEST : 10 destinations, environ 13 valeurs chacune, dans l'ordre Pitch, Pitch B, Wave A, Wave B, Mix, Noise, Cutoff, Reso, HPF, Amp
 - Le MIDI TRS et l'USB MIDI fonctionnent en même temps. La LED de la Seed clignote à la réception.
 
 ## Presets d'usine
