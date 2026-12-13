@@ -92,7 +92,7 @@ const ftanh=x=>{if(x>3)return 1;if(x<-3)return -1;const x2=x*x;return x*(27+x2)/
 const blep=(t,dt)=>{if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0};
 const softMix=(wf,sq,t)=>{const tri=t<.5?4*t-1:3-4*t;if(wf<.5){const x=wf*2;return sq*.8*(1-x)+tri*x}const x=(wf-.5)*2;return tri*(1-x)-Math.cos(6.2831853*t)*x};
 class Engine{
- constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.hb=0;this.oct=0;this.crh=0;this.crc=0;this.wow=0;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,nd:0,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
+ constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.hb=0;this.oct=0;this.crh=0;this.crc=0;this.wow=0;this.lin=0;this.lout=0;this.agc=1;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,nd:0,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
  static shape(mode,wf,t){if(mode===1)return softMix(wf,t<.5?1:-1,t);const saw=2*t-1;if(wf<.44)return saw;const pw=wf<.5?.5:.5-(wf-.5)*.9,pu=t<pw?.8:-.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  static lfoShape(w,t,sh){switch(w){case 1:return Math.sin(6.2831853*t);case 2:return 1-2*t;case 3:return 2*t-1;case 4:return t<.5?1:-1;case 5:return sh;default:return t<.5?4*t-1:3-4*t}}
  static ssr(r,wf){r[0]=1;if(wf>=.34){r[1]=r[2]=r[3]=r[4]=1;return}const d=(.34-wf)/.34,dd=d*(.35+.65*d),a=Math.pow(2,kSS[1]*dd/12),b=Math.pow(2,kSS[3]*dd/12);r[1]=a;r[2]=1/a;r[3]=b;r[4]=1/b}
@@ -118,7 +118,7 @@ class Engine{
   const pw=wf<.5?.5:.5-(wf-.5)*.9;let pu=t<pw?1:-1;pu+=blep(t,dt);let u=t-pw;if(u<0)u+=1;pu-=blep(u,dt);pu*=.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  render(out){const p=this.p,sr=this.sr,N=out.length;
   const att=.002+p[P_ATT]*p[P_ATT]*4,dec=.01+p[P_DEC]*p[P_DEC]*6,sus=p[P_SUS],ec=Math.round(p[P_ECURVE]),at=ec===1?2:ec===2?1.05:1.25,ac=1-Math.exp(-Math.log(at/(at-1))/(att*sr)),dc=Math.exp(-4.6/(dec*(ec===1?.55:ec===2?1.6:1)*sr));
-  const age=Math.round(p[P_AGE]),ag=age===0?.1:age===2?4:1,drv=Math.round(p[P_DRIVE]),dg=drv===0?.5:drv===2?2.2:1,dco=drv===0?1.6:drv===2?.62:1,os=Math.round(p[P_OUT]),olp=1-Math.exp(-6.2831853*(os===2?4000:7000)/sr),hbk=1-Math.exp(-6.2831853*150/sr);
+  const age=Math.round(p[P_AGE]),ag=age===0?.1:age===2?4:1,drv=Math.round(p[P_DRIVE]),dg=drv===0?.5:drv===2?2.2:1,dco=drv===0?1.6:drv===2?.62:1,os=Math.round(p[P_OUT]),olp=1-Math.exp(-6.2831853*(os===2?4000:7000)/sr),hbk=1-Math.exp(-6.2831853*150/sr),lk2=1-Math.exp(-1/(.3*sr));
   const vs=1-Math.exp(-1/(.0007*sr)),ks=1-Math.exp(-1/(.005*sr));if(!this.sm)this.sm=Float32Array.from(p.slice(0,19));const sm=this.sm,SM=[0,1,4,5,6,7,8,9,18];
   const gl=p[P_GLIDE],gc=gl<.01?1:1-Math.exp(-1/(gl*gl*1.2*sr));
   const octA=Math.round(p[P_OCTA]*4)-2,tB=kBT[Math.round(p[P_TUNEB]*10)],m=this.mode();
@@ -152,10 +152,12 @@ class Engine{
      else{const g=Math.tan(1.5707963*f),R=ft===1?1-.97*res:1.05-1.7*res;v.tu=g;v.rq=R;v.fh=1/(1+2*R*g+g*g)}}
     const y=ft===1?this.svf(v,x*dg,false):ft===2?this.svf(v,x*dg,true):ft===3?this.diode(v,x*.9*dg):this.ladder(v,x*.8*dg);
     sum+=y*dco*v.va*v.ea*mAmp}
-   sum*=gain;this.hlp+=this.ha*(sum-this.hlp);let o=sum-this.hlp;
+   sum*=gain;this.hlp+=this.ha*(sum-this.hlp);let o=sum-this.hlp;const inp=o;
    if(os===1){o=ftanh(o*3.5+.12)-.1194;this.hb+=hbk*(o-this.hb);o+=this.hb*.7;this.olp+=olp*(o-this.olp);o=this.olp*.45}
    else if(os===2){o*=14;o=o>0?o/(1+o):o/(1-.6*o);const a=Math.abs(o);this.oct+=.002*(a-this.oct);o+=.45*(a-this.oct);this.olp+=olp*(o-this.olp);o=this.olp*.45}
-   else if(os===3){if(++this.crc>=4){this.crc=0;this.crh=Math.floor(ftanh(o*1.6)*32+.5)/32}o=this.crh*.75}else o=ftanh(o*1.3)*.85;out[i]=o}}
+   else if(os===3){if(++this.crc>=4){this.crc=0;this.crh=Math.floor(ftanh(o*1.6)*32+.5)/32}o=this.crh*.75}else o=ftanh(o*1.3)*.85;
+   if(os!==0){this.lin+=lk2*(inp*inp-this.lin);this.lout+=lk2*(o*o-this.lout);let g=Math.sqrt((this.lin*1.2+1e-9)/(this.lout+1e-9));g=g<.1?.1:g>2?2:g;this.agc+=.0005*(g-this.agc);o*=this.agc}
+   out[i]=o}}
 }
 </script>
 
@@ -170,7 +172,7 @@ const mx=p=>(p-20)*.6,mz=p=>(p-10)*.6;
 // ------------------------------------------------ paramètres (même ordre que engine.h)
 const P_KNOB=19,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23,P_L1WAV=24,P_L2WAV=25,P_FTYPE=26,P_DRIVE=27,P_ECURVE=28,P_VEL=29,P_AGE=30,P_OUT=31,P_GLMODE=32,DSTN=10,LWN=6,FTN=4;
 const PNAME=["WAVE A","WAVE B","OCT A","TUNE B","MIX","NOISE","CUTOFF","RESO","ENV AMT","HPF","ATTACK","DECAY","SUSTAIN","GLIDE","LFO1 RATE","LFO1 AMT","LFO2 RATE","LFO2 AMT","VOLUME","LFO1 DEST","LFO2 DEST","MODE","OSC A","OSC B","LFO1 WAVE","LFO2 WAVE","FILTER","DRIVE","CURVE","VELOCITY","AGE","OUTPUT","GLIDE MODE"];
-const DRN=["CLEAN","WARM","HOT"],ECN=["VINTAGE","PUNCH","SLOW"],VLN=["VEL OFF","VEL SOFT","VEL FULL"],AGN=["AGE NEW","AGE USED","AGE OLD"],OSN=["CLEAN","TAPE","FUZZ","LO-FI"],GMN=["ALWAYS","LEGATO"];
+const DRN=["CLEAN","WARM","HOT"],ECN=["VINTAGE","PUNCH","SLOW"],VLN=["VEL OFF","VEL SOFT","VEL FULL"],AGN=["NEW","USED","OLD"],OSN=["CLEAN","TAPE","FUZZ","LO-FI"],GMN=["ALWAYS","LEGATO"];
 const FTNAME=["LADDER","SEM","MS-20","DIODE"],LWNAME=["TRI","SINE","SAW DN","SAW UP","SQUARE","S&H"],MODEN=["POLY","UNISON","MONO"],OSCN=["HARD","SOFT"],DSTNAME=["PITCH","PITCH B","WAVE A","WAVE B","MIX","NOISE","CUTOFF","RESO","HPF","AMP"];
 const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24];
 const DEF=[.4,.4,.5,.4,.5,0,.6,.3,.4,0,.05,.4,.7,0,.4,0,.3,0,.7,0,6,0,0,0,0,0,0,1,0,0,1,0,0];

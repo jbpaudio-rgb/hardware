@@ -47,7 +47,7 @@ Les flèches ne changent jamais de preset quand une page est ouverte. Tout est e
 | ENVELOPE | **VELOCITY** : OFF (défaut), SOFT, FULL (volume et ouverture du filtre) | **CURVE** : VINTAGE (défaut), PUNCH, SLOW |
 | GLIDE | — | **GLIDE MODE** : ALWAYS (défaut), LEGATO (glisse seulement si une autre touche est tenue) |
 | LFO | destination | courbe |
-| VOLUME | **OUTPUT** : CLEAN (défaut), TAPE (saturation poussée, grave gonflé, aigus arrondis), FUZZ (écrêtage dur avec octave au-dessus), LO-FI (12 kHz, 6 bits) | **AGE** : NEW (presque parfait), USED (défaut), OLD (dérive x4, voix très écartées, chaque note tombe un peu à côté, pleurage lent) |
+| VOLUME | **OUTPUT** : CLEAN (défaut), TAPE (saturation poussée, grave gonflé, aigus arrondis), FUZZ (écrêtage dur avec octave au-dessus), LO-FI (12 kHz, 6 bits) ; TAPE, FUZZ et LO-FI sont ramenés au même volume perçu que CLEAN | **AGE** : NEW (presque parfait), USED (défaut), OLD (dérive x4, voix très écartées, chaque note tombe un peu à côté, pleurage lent) |
 
 MIDI : CC 47 DRIVE, 48 CURVE, 49 VELOCITY, 50 AGE, 51 OUTPUT, 52 GLIDE MODE (0-127 réparti sur les choix).
 Les réglages par défaut donnent exactement le son de la v1.

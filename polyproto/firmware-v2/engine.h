@@ -186,7 +186,7 @@ class Engine
         const float dg  = drv == DR_CLEAN ? .5f : drv == DR_HOT ? 2.2f : 1.f, dco = drv == DR_CLEAN ? 1.6f : drv == DR_HOT ? .62f : 1.f;
         const int   os  = (int)lrintf(p[P_OUT]);
         const float olp = 1.f - expf(-6.2831853f * (os == OS_FUZZ ? 4000.f : 7000.f) / sr);
-        const float hbk = 1.f - expf(-6.2831853f * 150.f / sr); // TAPE : bosse de grave de la tête de lecture
+        const float hbk = 1.f - expf(-6.2831853f * 150.f / sr), lk2 = 1.f - expf(-1.f / (.3f * sr)); // TAPE : bosse de grave de la tête de lecture
         const float vs = 1.f - expf(-1.f / (.0007f * sr)); // VCA adouci : pas de clic, même sur les enveloppes les plus courtes
         const float ks = 1.f - expf(-1.f / (.005f * sr));  // lissage des réglages (5 ms)
         if(!smInit_) { for(int i = 0; i < P_KNOB_COUNT; i++) sm_[i] = p[i]; smInit_ = true; }
@@ -302,7 +302,7 @@ class Engine
             }
             sum *= gain;
             hlp_ += ha_ * (sum - hlp_);
-            float o = sum - hlp_;
+            float o = sum - hlp_, in = o;
             if(os == OS_TAPE) // bande : saturation poussée et asymétrique, grave gonflé, aigus arrondis
             {
                 o = FastTanh(o * 3.5f + .12f) - .1194f;
@@ -327,6 +327,15 @@ class Engine
                 o = crh_ * .75f;
             }
             else o = FastTanh(o * 1.3f) * .85f; // sortie propre, juste un peu saturée tout en haut
+            if(os != OS_CLEAN) // TAPE, FUZZ, LO-FI : même volume perçu que CLEAN, pour comparer à l'oreille sans se faire tromper
+            {
+                lin_ += lk2 * (in * in - lin_);
+                lout_ += lk2 * (o * o - lout_);
+                float g = sqrtf((lin_ * 1.2f + 1e-9f) / (lout_ + 1e-9f));
+                g = g < .1f ? .1f : g > 2.f ? 2.f : g;
+                ag_ += .0005f * (g - ag_);
+                o *= ag_;
+            }
             out[i] = o;
         }
     }
@@ -341,7 +350,7 @@ class Engine
     float    sh_[2] = {}, lo_[2] = {};
     uint32_t cyc_[2] = {};
     int      ft_ = -1;
-    float    vel_ = 1, olp_ = 0, hb_ = 0, oct_ = 0, crh_ = 0, wow_ = 0;
+    float    vel_ = 1, olp_ = 0, hb_ = 0, oct_ = 0, crh_ = 0, wow_ = 0, lin_ = 0, lout_ = 0, ag_ = 1;
     int      crc_ = 0;
     bool     smInit_ = false;
 
