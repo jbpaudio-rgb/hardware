@@ -77,7 +77,7 @@ la valeur et un dessin qui suit le réglage :
 - OSC (Wave, Oct, Tune, Mix, Noise) : les deux formes d'onde côte à côte, à la hauteur du mix, avec le bruit en points.
 - FILTER (Cutoff, Reso, Env, HPF) : la courbe du filtre ; en pointillé, l'ouverture maximale avec l'enveloppe.
 - ENVELOPE : la forme de l'enveloppe, ou la courbe du glide.
-- LFO : la vague qui défile à la vitesse du LFO et sa destination. GAUCHE / DROITE changent la destination directement sur cette page.
+- LFO : la vague qui défile à la vitesse du LFO, sa courbe et sa destination. Sur cette page, GAUCHE / DROITE changent la destination et HAUT / BAS la courbe.
 - VOLUME : un vumètre en barres.
 
 Après un changement de preset, les potentiomètres sont en **soft takeover** : la page affiche
@@ -88,6 +88,7 @@ Après un changement de preset, les potentiomètres sont en **soft takeover** : 
 - MODE : Poly / Unison / Mono.
 - OSC A, OSC B : HARD ou SOFT.
 - LFO1 DEST, LFO2 DEST : Pitch, Pitch B, Wave A, Wave B, Mix, Noise, Cutoff, Reso, HPF, Amp.
+- LFO1 WAVE, LFO2 WAVE : Tri, Sine, Saw Down, Saw Up, Square, S&H (valeur au hasard à chaque cycle). Le carré et le S&H sont adoucis sur 2 ms pour ne pas cliquer.
 - MIDI CH : Omni ou 1 à 16.
 - BEND : 1 à 12 demi-tons.
 - SAVE : ouvre l'écran d'enregistrement.
@@ -119,10 +120,11 @@ du bouton. Amp : trémolo complet.
 - Note On/Off, mod wheel (CC 1 → vibrato), pitch bend, Program Change (presets 1 à 16), CC 123 (all notes off).
 - CC 20 à 38 : les 19 boutons, dans l'ordre Wave A, Wave B, Oct A, Tune B, Mix, Noise, Cutoff, Reso,
   Env Amt, HPF, Attack, Decay, Sustain, Glide, LFO1 Rate, LFO1 Amt, LFO2 Rate, LFO2 Amt, Volume.
-- CC 39 à 43 : les réglages du menu, la plage 0-127 répartie sur les choix :
+- CC 39 à 45 : les réglages du menu, la plage 0-127 répartie sur les choix :
   - CC 39 MODE : 0-42 Poly, 43-85 Unison, 86-127 Mono
   - CC 40 OSC A et CC 41 OSC B : 0-63 HARD, 64-127 SOFT
   - CC 42 LFO1 DEST et CC 43 LFO2 DEST : 10 destinations, environ 13 valeurs chacune, dans l'ordre Pitch, Pitch B, Wave A, Wave B, Mix, Noise, Cutoff, Reso, HPF, Amp
+  - CC 44 LFO1 WAVE et CC 45 LFO2 WAVE : 6 courbes, environ 21 valeurs chacune, dans l'ordre Tri, Sine, Saw Down, Saw Up, Square, S&H
 - Le MIDI TRS et l'USB MIDI fonctionnent en même temps. La LED de la Seed clignote à la réception.
 
 ## Presets d'usine

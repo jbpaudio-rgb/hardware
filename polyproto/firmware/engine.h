@@ -17,7 +17,7 @@ enum Param
     P_L1RATE, P_L1AMT, P_L2RATE, P_L2AMT,
     P_VOL,
     P_KNOB_COUNT, // 19 boutons rotatifs
-    P_L1DST = P_KNOB_COUNT, P_L2DST, P_MODE, P_OSCA, P_OSCB,
+    P_L1DST = P_KNOB_COUNT, P_L2DST, P_MODE, P_OSCA, P_OSCB, P_L1WAV, P_L2WAV,
     P_COUNT
 };
 
@@ -29,6 +29,7 @@ enum LfoDest
     DST_NOISE, DST_CUTOFF, DST_RESO, DST_HPF, DST_AMP,
     DST_COUNT
 };
+enum LfoWave { LW_TRI = 0, LW_SINE, LW_SAWDN, LW_SAWUP, LW_SQUARE, LW_SH, LW_COUNT };
 
 static constexpr float kBT[11] = {-24, -17, -12, -5, 0, 0.08f, 0.2f, 7, 12, 19, 24};
 static constexpr float kUD[4]  = {-.12f, .12f, -.05f, .05f};
@@ -72,7 +73,22 @@ class Engine
 
     bool  VoiceActive(int i) const { return v_[i].st != 0; }
     float VoiceEnv(int i) const { return v_[i].ea; }
-    float LfoPhase(int j) const { return l_[j]; }
+    float    LfoPhase(int j) const { return l_[j]; }
+    uint32_t LfoCycle(int j) const { return cyc_[j]; }
+
+    // Courbe d'un LFO (t = 0..1) ; S&H : valeur tirée au début de chaque cycle
+    static float LfoShape(int w, float t, float sh)
+    {
+        switch(w)
+        {
+            case LW_SINE: return sinf(6.2831853f * t);
+            case LW_SAWDN: return 1 - 2 * t;
+            case LW_SAWUP: return 2 * t - 1;
+            case LW_SQUARE: return t < .5f ? 1.f : -1.f;
+            case LW_SH: return sh;
+            default: return t < .5f ? 4 * t - 1 : 3 - 4 * t;
+        }
+    }
 
     void Panic()
     {
@@ -160,6 +176,8 @@ class Engine
         const float lr[2] = {.05f + p[P_L1RATE] * p[P_L1RATE] * 20.f, .05f + p[P_L2RATE] * p[P_L2RATE] * 20.f};
         const float la[2] = {p[P_L1AMT] * p[P_L1AMT], p[P_L2AMT] * p[P_L2AMT]};
         const int   ld[2] = {(int)lrintf(p[P_L1DST]), (int)lrintf(p[P_L2DST])};
+        const int   lw[2] = {(int)lrintf(p[P_L1WAV]), (int)lrintf(p[P_L2WAV])};
+        const float lk    = 1.f - expf(-1.f / (.002f * sr)); // 2 ms : carré et S&H sans clic
         const int   modeA = (int)lrintf(p[P_OSCA]), modeB = (int)lrintf(p[P_OSCB]);
         const float bnd   = bend * bendRange;
 
@@ -170,11 +188,12 @@ class Engine
             for(int j = 0; j < 2; j++)
             {
                 float t = l_[j] + lr[j] / sr;
-                if(t >= 1) t -= 1;
+                if(t >= 1) { t -= 1; sh_[j] = Rand() * 2 - 1; cyc_[j]++; }
                 l_[j] = t;
-                float tri = t < .5f ? 4 * t - 1 : 3 - 4 * t;
-                if(ld[j] == DST_AMP) mAmp *= 1 - la[j] * (.5f + .5f * tri);
-                else mod[ld[j]] += la[j] * tri;
+                lo_[j] += (LfoShape(lw[j], t, sh_[j]) - lo_[j]) * lk;
+                float w = lo_[j];
+                if(ld[j] == DST_AMP) mAmp *= 1 - la[j] * (.5f + .5f * w);
+                else mod[ld[j]] += la[j] * w;
             }
             vib_ += 5.5f / sr;
             if(vib_ >= 1) vib_ -= 1;
@@ -248,6 +267,8 @@ class Engine
     int      held_[16], heldN_ = 0, hpCnt_ = 0;
     float    l_[2] = {0, 0}, vib_ = 0, hlp_ = 0, ha_ = 0;
     float    sm_[P_KNOB_COUNT] = {};
+    float    sh_[2] = {}, lo_[2] = {};
+    uint32_t cyc_[2] = {};
     bool     smInit_ = false;
 
     int Mode() const { return (int)lrintf(p[P_MODE]); }
