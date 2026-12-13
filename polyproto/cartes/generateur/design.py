@@ -36,7 +36,7 @@ NAME_C = (mx(65), 18.0)            # POLYPROTO en lettres pixel
 MOUNT = [(mx(29), mz(19)), (mx(351), mz(19)), (mx(29), mz(247)), (mx(351), mz(247))]
 DIVIDER = ((mx(110), mz(26)), (mx(110), mz(240)))
 CUTOFF_RING = 14.0
-POT_HOLE = 7.5                     # bague M7 de l'Alps RK09K
+POT_HOLE = 9.5                     # bague filetée M9 de l'Alps RK09L (écrou M9 fourni)
 BTN_HOLE = 7.5                     # capuchon rond de 7 mm sur bouton 6 x 6 mm, tige de 13 mm
 
 # ---------------------------------------------------------------- carte principale
@@ -67,5 +67,4 @@ MUX_AT = (118.0, 39.0)
 MAIN_OUTLINE = [(3, 12), (12, 12), (12, 3), (192, 3), (192, 12), (201, 12), (201, 135.6), (192, 135.6),
                 (192, 144.6), (12, 144.6), (12, 135.6), (3, 135.6)]   # encoches aux coins pour les vis de la façade
 
-# entretoises M3 entre la façade et la carte principale (les RK09K en stock n'ont pas de bague filetée)
-STANDOFFS = [(80.0, 8.0), (140.0, 10.0), (46.0, 140.0), (130.0, 140.0), (170.0, 140.0)]
+STANDOFFS = []   # plus d'entretoises : les écrous des 19 potentiomètres tiennent la façade

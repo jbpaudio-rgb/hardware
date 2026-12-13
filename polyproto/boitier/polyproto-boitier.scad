@@ -31,7 +31,7 @@ BOSS_D = 7.5;      // colonnette
 SCREW  = 2.5;      // avant-trou pour vis M3 autotaraudeuse (ou 4,0 pour un insert à chaud M3)
 
 // panneau arrière (x depuis la gauche vu de face, z depuis le sol)
-USB_X  = WALL + CLR / 2 + 44.6;   USB_Z = 25.5;   USB_W = 13;  USB_H = 9;
+USB_X  = WALL + CLR / 2 + 44.6;   USB_Z = 24.6;   USB_W = 13;  USB_H = 9;
 MIDI_X = 88;                      MIDI_Z = 22;    MIDI_D = 6.2;      // jack 3,5 mm TRS (filetage M6)
 OUT_X  = 118;                     OUT_Z = 22;     OUT_D  = 9.7;      // jack 6,35 mm (filetage 3/8")
 LOGO_X = 168;                     LOGO_Z = 25;    LOGO_W = 70;

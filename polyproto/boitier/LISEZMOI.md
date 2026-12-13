@@ -20,4 +20,4 @@ Une seule pièce, 212 × 155 × 50 mm, 28 mm de haut à l'avant, pente de 8°. L
 
 Tout est réglable en haut de `polyproto-boitier.scad` (OpenSCAD) : angle, hauteur avant, épaisseurs, positions et diamètres des prises.
 
-**À contrôler sur la première carte montée** : la hauteur de la prise USB-C (`USB_Z = 25.5`, calculée pour des entretoises de 6,5 mm et des barrettes femelles de 8,5 mm). Si elle tombe un peu à côté, change `USB_Z` et réexporte.
+**À contrôler sur la première carte montée** : la hauteur de la prise USB-C (`USB_Z = 24.6`, calculée pour le corps des potentiomètres de 7,45 mm et des barrettes femelles de 8,5 mm). Si elle tombe un peu à côté, change `USB_Z` et réexporte.
