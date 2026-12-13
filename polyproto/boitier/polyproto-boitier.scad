@@ -62,7 +62,7 @@ difference() {
         difference() {
             intersection() {
                 translate([WALL + LEDGE, WALL + LEDGE, FLOOR]) cube([W - 2 * (WALL + LEDGE), D - 2 * (WALL + LEDGE), 200]);
-                top_frame() translate([-50, -50, -SEAT - 200]) cube([W + 100, LS + 100, 200]);
+                top_frame() translate([-50, -50, -SEAT - 200]) cube([W + 100, LS + 100, 201]);   // dépasse de 1 mm dans la feuillure : pas de face commune
             }
             for (p = MOUNT) boss(p);
         }
