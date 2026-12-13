@@ -10,7 +10,7 @@ et sert à ajouter des fonctions sans la limite de 128 Ko.
 | | v1 | v2 |
 |---|---|---|
 | Où vit le programme | flash interne, 128 Ko | flash QSPI de 8 Mo, exécuté en SRAM, 480 Ko |
-| Place utilisée | ~130,9 Ko sur 128 Ko (plein) | ~138 Ko sur 480 Ko |
+| Place utilisée | ~130,9 Ko sur 128 Ko (plein) | ~140 Ko sur 480 Ko |
 | Optimisation | `-Os` (taille) + moteur en `-O2` | tout en `-O2` |
 | Presets | début de la flash QSPI | fin de la flash QSPI (`0x7F0000`) |
 | Menu UPDATE | redémarre dans le DFU de la puce | redémarre dans le bootloader de la Daisy, qui attend le flash |
@@ -35,8 +35,23 @@ make program-dfu
 Maintenir BOOT, appuyer sur RESET, puis `make program-dfu` dans `../firmware/` : la v1 réécrit la flash
 interne par-dessus le bootloader. Les presets de la v2 restent à la fin de la flash QSPI, sans gêner.
 
+## Réglages de caractère (flèches sur les pages des boutons)
+
+Les flèches ne changent jamais de preset quand une page est ouverte. Tout est enregistré dans les presets.
+
+| Page | Gauche / droite | Haut / bas |
+|---|---|---|
+| OSC | oscillateur A ou B | HARD ↔ SOFT |
+| FILTER | **DRIVE** : CLEAN, WARM (défaut), HOT | type : LADDER, SEM, MS-20, DIODE |
+| ENVELOPE | **VELOCITY** : OFF (défaut), SOFT, FULL (volume et ouverture du filtre) | **CURVE** : VINTAGE (défaut), PUNCH, SLOW |
+| GLIDE | — | **GLIDE MODE** : ALWAYS (défaut), LEGATO (glisse seulement si une autre touche est tenue) |
+| LFO | destination | courbe |
+| VOLUME | **OUTPUT** : CLEAN (défaut), TAPE, FUZZ | **AGE** : NEW, USED (défaut), OLD (dérive x3, voix plus écartées, léger souffle) |
+
+MIDI : CC 47 DRIVE, 48 CURVE, 49 VELOCITY, 50 AGE, 51 OUTPUT, 52 GLIDE MODE (0-127 réparti sur les choix).
+Les réglages par défaut donnent exactement le son de la v1.
+
 ## Idées pour cette version
 
-- Flèches inactives à remplir (page ENVELOPE : sensibilité au toucher, etc.).
 - Indicateur de charge du processeur.
 - Fonctions qui ne rentraient pas dans 128 Ko.

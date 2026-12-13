@@ -26,11 +26,18 @@ static const char *kParamName[P_COUNT] = {"WAVE A", "WAVE B", "OCT A", "TUNE B",
                                           "CUTOFF", "RESO", "ENV AMT", "HPF",
                                           "ATTACK", "DECAY", "SUSTAIN", "GLIDE",
                                           "LFO1 RATE", "LFO1 AMT", "LFO2 RATE", "LFO2 AMT",
-                                          "VOLUME", "LFO1 DEST", "LFO2 DEST", "MODE", "OSC A", "OSC B", "LFO1 WAVE", "LFO2 WAVE", "FILTER"};
+                                          "VOLUME", "LFO1 DEST", "LFO2 DEST", "MODE", "OSC A", "OSC B", "LFO1 WAVE", "LFO2 WAVE", "FILTER",
+                                          "DRIVE", "CURVE", "VELOCITY", "AGE", "OUTPUT", "GLIDE MODE"};
 static const char *kModeName[3]        = {"POLY", "UNISON", "MONO"};
 static const char *kOscName[2]         = {"HARD", "SOFT"};
 static const char *kDstName[DST_COUNT] = {"PITCH", "PITCH B", "WAVE A", "WAVE B", "MIX",
                                           "NOISE", "CUTOFF", "RESO", "HPF", "AMP"};
+static const char *kDrvName[DR_COUNT]  = {"CLEAN", "WARM", "HOT"};
+static const char *kEcName[EC_COUNT]   = {"VINTAGE", "PUNCH", "SLOW"};
+static const char *kVelName[VL_COUNT]  = {"VEL OFF", "VEL SOFT", "VEL FULL"};
+static const char *kAgeName[AG_COUNT]  = {"AGE NEW", "AGE USED", "AGE OLD"};
+static const char *kOutName[OS_COUNT]  = {"CLEAN", "TAPE", "FUZZ"};
+static const char *kGlName[GM_COUNT]   = {"ALWAYS", "LEGATO"};
 static const char *kFtName[FT_COUNT]   = {"LADDER", "SEM", "MS-20", "DIODE"};
 static const char *kLfoName[LW_COUNT]  = {"TRI", "SINE", "SAW DN", "SAW UP", "SQUARE", "S&H"};
 
@@ -39,7 +46,7 @@ static constexpr int      kNameLen = 10;
 static constexpr int      kSlots   = 16;
 // Les presets vont à la fin de la flash QSPI de 8 Mo, loin du programme (rangé au début par le bootloader)
 static constexpr uint32_t kStorageOffset = 0x7F0000;
-static constexpr uint32_t kMagic   = 0x504F4C35; // change quand le format des presets change
+static constexpr uint32_t kMagic   = 0x504F4C36; // change quand le format des presets change
 
 struct Preset
 {
@@ -59,7 +66,8 @@ struct Bank
 
 static const float kDefault[P_COUNT] = {.4f, .4f, .5f, .4f, .5f, 0, .6f, .3f, .4f, 0,
                                         .05f, .4f, .7f, 0, .4f, 0, .3f, 0, .7f,
-                                        DST_PITCH, DST_CUTOFF, MODE_POLY, OSC_HARD, OSC_HARD, LW_TRI, LW_TRI, FT_LADDER};
+                                        DST_PITCH, DST_CUTOFF, MODE_POLY, OSC_HARD, OSC_HARD, LW_TRI, LW_TRI, FT_LADDER,
+                                        DR_WARM, EC_VINTAGE, VL_OFF, AG_USED, OS_CLEAN, GM_ALWAYS};
 
 // Presets d'usine en table compacte : nombre de réglages, puis paires (paramètre, valeur).
 // Valeur : réglage x 200 pour les boutons (0..200), choix direct pour les menus (mode, oscillateur, LFO, filtre).
@@ -117,16 +125,17 @@ static Switch                              btn[B_COUNT];
 static GPIO                                muxSel[4];
 
 // File d'événements main -> callback audio (un écrivain, un lecteur)
-struct Ev { uint8_t t, n; };
+struct Ev { uint8_t t, n, v; };
 enum { EV_ON = 1, EV_OFF, EV_PANIC };
 static volatile Ev       evq[64];
 static volatile uint32_t evW = 0, evR = 0;
-static void Push(uint8_t t, uint8_t n)
+static void Push(uint8_t t, uint8_t n, uint8_t v = 127)
 {
     uint32_t w = evW;
     if(w - evR >= 64) return;
     evq[w & 63].t = t;
     evq[w & 63].n = n;
+    evq[w & 63].v = v;
     __DMB();
     evW = w + 1;
 }
@@ -135,8 +144,8 @@ static void AudioCallback(AudioHandle::InputBuffer, AudioHandle::OutputBuffer ou
 {
     while(evR != evW)
     {
-        Ev e{evq[evR & 63].t, evq[evR & 63].n};
-        if(e.t == EV_ON) eng.NoteOn(e.n);
+        Ev e{evq[evR & 63].t, evq[evR & 63].n, evq[evR & 63].v};
+        if(e.t == EV_ON) eng.NoteOn(e.n, e.v * (1.f / 127));
         else if(e.t == EV_OFF) eng.NoteOff(e.n);
         else eng.Panic();
         evR = evR + 1;
@@ -380,7 +389,7 @@ static void PageFilter()
     float K  = ft == FT_DIODE ? 7.2f * rs : 3.8f * rs; // ladder 4 pôles ou diode 3 pôles
     float fh = cur[P_HP] < .01f ? 0 : 20 * powf(100, cur[P_HP]);
     Txt(0, 12, kFtName[ft]);
-    TxtR(127, 12, "UP/DN");
+    TxtR(127, 12, kDrvName[(int)cur[P_DRIVE]]);
     for(int pass = 0; pass < 2; pass++)
     {
         float note = 20 + cur[P_CUT] * 115 + (pass ? cur[P_FENV] * 84 : 0);
@@ -413,6 +422,7 @@ static void PageEnv()
 {
     if(popParam == P_GLIDE)
     {
+        Txt(0, 12, kGlName[(int)cur[P_GLMODE]]);
         int w = 4 + (int)(cur[P_GLIDE] * 100);
         Line(0, 52, 10, 52);
         for(int x = 0; x <= w; x++)
@@ -423,14 +433,18 @@ static void PageEnv()
         Line(10 + w, 22, 127, 22);
         return;
     }
-    int   a = 2 + (int)(cur[P_ATT] * 36), d = 2 + (int)(cur[P_DEC] * 36), s = 26, top = 14, bot = 60;
+    int   ec = (int)cur[P_ECURVE];
+    Txt(0, 12, kEcName[ec]);
+    TxtR(127, 12, kVelName[(int)cur[P_VEL]]);
+    float dk = ec == EC_PUNCH ? -7.f : ec == EC_SLOW ? -2.6f : -4.6f; // pente du decay dessinée
+    int   a = 2 + (int)(cur[P_ATT] * 36), d = 2 + (int)(cur[P_DEC] * 36), s = 26, top = 22, bot = 60;
     int   sy = bot - (int)(cur[P_SUS] * (bot - top));
     int   x0 = 2, x1 = x0 + a, x2 = x1 + d, x3 = x2 + s;
     Line(x0, bot, x1, top);
     int py = top;
     for(int x = x1; x <= x2; x++) // decay exponentiel
     {
-        float t = (float)(x - x1) / d, y = sy + (top - sy) * expf(-4.6f * t);
+        float t = (float)(x - x1) / d, y = sy + (top - sy) * expf(dk * t);
         Line(x - 1 < x1 ? x1 : x - 1, py, x, (int)y);
         py = (int)y;
     }
@@ -438,7 +452,7 @@ static void PageEnv()
     py = sy;
     for(int x = x3; x <= x3 + d; x++) // release = decay
     {
-        float t = (float)(x - x3) / d, y = bot + (sy - bot) * expf(-4.6f * t);
+        float t = (float)(x - x3) / d, y = bot + (sy - bot) * expf(dk * t);
         Line(x - 1 < x3 ? x3 : x - 1, py, x, (int)y);
         py = (int)y;
     }
@@ -474,6 +488,8 @@ static void PageLfo(uint32_t now)
 
 static void PageVolume()
 {
+    Txt(0, 12, kAgeName[(int)cur[P_AGE]]);
+    TxtR(127, 12, kOutName[(int)cur[P_OUT]]);
     int w = (int)(cur[P_VOL] * 120);
     for(int x = 0; x < 120; x += 6)
     {
@@ -608,7 +624,7 @@ static void HandleMidi(MidiEvent e, uint32_t now)
         case NoteOn:
         {
             auto n = e.AsNoteOn();
-            Push(n.velocity ? EV_ON : EV_OFF, n.note);
+            Push(n.velocity ? EV_ON : EV_OFF, n.note, n.velocity);
             break;
         }
         case NoteOff: Push(EV_OFF, e.AsNoteOff().note); break;
@@ -619,10 +635,12 @@ static void HandleMidi(MidiEvent e, uint32_t now)
             auto c = e.AsControlChange();
             if(c.control_number == 1) eng.modWheel = c.value / 127.f;
             else if(c.control_number == 123) Push(EV_PANIC, 0);
-            else if(c.control_number >= 39 && c.control_number <= 46) // CC 39..46 : réglages du menu
+            else if(c.control_number >= 39 && c.control_number <= 52) // CC 39..52 : réglages des menus et des flèches
             {
-                static const int  prm[8] = {P_MODE, P_OSCA, P_OSCB, P_L1DST, P_L2DST, P_L1WAV, P_L2WAV, P_FTYPE};
-                static const int  cnt[8] = {3, 2, 2, DST_COUNT, DST_COUNT, LW_COUNT, LW_COUNT, FT_COUNT};
+                static const int  prm[14] = {P_MODE, P_OSCA, P_OSCB, P_L1DST, P_L2DST, P_L1WAV, P_L2WAV, P_FTYPE,
+                                             P_DRIVE, P_ECURVE, P_VEL, P_AGE, P_OUT, P_GLMODE};
+                static const int  cnt[14] = {3, 2, 2, DST_COUNT, DST_COUNT, LW_COUNT, LW_COUNT, FT_COUNT,
+                                             DR_COUNT, EC_COUNT, VL_COUNT, AG_COUNT, OS_COUNT, GM_COUNT};
                 int k = c.control_number - 39, v = c.value * cnt[k] / 128; // 0..127 réparti sur les choix
                 if(k == 0 && v != (int)cur[P_MODE]) Push(EV_PANIC, 0);
                 SetParam(prm[k], (float)v);
@@ -714,15 +732,20 @@ static void UiButtons(uint32_t now)
         popUntil = now + 3000;
         return;
     }
-    bool fltPage = now < popUntil && popParam >= P_CUT && popParam <= P_HP;
-    if(fltPage && (up || dn)) // page du filtre : haut / bas changent le type
+    // Pages des boutons : chaque flèche a un réglage de caractère (ou rien), jamais un changement de preset
+    if(now < popUntil && (up || dn || lf || rt))
     {
-        Cycle(P_FTYPE, FT_COUNT, up ? 1 : -1);
+        int d = (up || rt) ? 1 : -1, pp = -1, n = 0;
+        bool v = up || dn;
+        if(popParam >= P_CUT && popParam <= P_HP) { pp = v ? P_FTYPE : P_DRIVE; n = v ? FT_COUNT : DR_COUNT; }
+        else if(popParam >= P_ATT && popParam <= P_SUS) { pp = v ? P_ECURVE : P_VEL; n = v ? EC_COUNT : VL_COUNT; }
+        else if(popParam == P_GLIDE && v) { pp = P_GLMODE; n = GM_COUNT; }
+        else if(popParam == P_VOL) { pp = v ? P_AGE : P_OUT; n = v ? AG_COUNT : OS_COUNT; }
+        if(pp >= 0) Cycle(pp, n, d);
         popUntil = now + 3000;
         return;
     }
     if(bk && now < popUntil) { popUntil = 0; return; } // BACK ferme simplement la page ouverte
-    if(now < popUntil && (up || dn || lf || rt)) { popUntil = now + 3000; return; } // flèches sans fonction sur cette page : rien (jamais de changement de preset)
     popUntil = 0; // tout autre bouton ferme la page du potentiomètre
 
     Bank &b = storage.GetSettings();

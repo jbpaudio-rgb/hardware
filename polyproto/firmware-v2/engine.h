@@ -18,6 +18,7 @@ enum Param
     P_VOL,
     P_KNOB_COUNT, // 19 boutons rotatifs
     P_L1DST = P_KNOB_COUNT, P_L2DST, P_MODE, P_OSCA, P_OSCB, P_L1WAV, P_L2WAV, P_FTYPE,
+    P_DRIVE, P_ECURVE, P_VEL, P_AGE, P_OUT, P_GLMODE, // réglages de caractère (pages des boutons, flèches)
     P_COUNT
 };
 
@@ -29,6 +30,12 @@ enum LfoDest
     DST_NOISE, DST_CUTOFF, DST_RESO, DST_HPF, DST_AMP,
     DST_COUNT
 };
+enum Drive { DR_CLEAN = 0, DR_WARM, DR_HOT, DR_COUNT };
+enum EnvCurve { EC_VINTAGE = 0, EC_PUNCH, EC_SLOW, EC_COUNT };
+enum Velocity { VL_OFF = 0, VL_SOFT, VL_FULL, VL_COUNT };
+enum Age { AG_NEW = 0, AG_USED, AG_OLD, AG_COUNT };
+enum OutStage { OS_CLEAN = 0, OS_TAPE, OS_FUZZ, OS_COUNT };
+enum GlideMode { GM_ALWAYS = 0, GM_LEGATO, GM_COUNT };
 enum FilterType { FT_LADDER = 0, FT_SEM, FT_MS20, FT_DIODE, FT_COUNT };
 enum LfoWave { LW_TRI = 0, LW_SINE, LW_SAWDN, LW_SAWUP, LW_SQUARE, LW_SH, LW_COUNT };
 
@@ -48,6 +55,7 @@ class Engine
     struct Voice
     {
         int      n = 60;
+        float    va = 1, vf = 1;          // vélocité : volume, ouverture du filtre
         float    pit = 60, tg = 60;
         bool     gate = false;
         float    env  = 0;
@@ -97,8 +105,9 @@ class Engine
         for(auto &v : v_) { v.gate = false; v.st = 0; v.env = 0; v.ea = 0; }
     }
 
-    void NoteOn(int n)
+    void NoteOn(int n, float vel = 1)
     {
+        vel_ = vel;
         RemoveHeld(n);
         if(heldN_ < 16) held_[heldN_++] = n;
         int m = Mode();
@@ -165,7 +174,17 @@ class Engine
         const float att = .002f + p[P_ATT] * p[P_ATT] * 4.f;
         const float dec = .01f + p[P_DEC] * p[P_DEC] * 6.f;
         const float sus = p[P_SUS];
-        const float ac = 1.f - expf(-1.6094f / (att * sr)), dc = expf(-4.6f / (dec * sr));
+        // courbes : VINTAGE (RC), PUNCH (attaque plus droite, decay plus vif), SLOW (tout plus mou)
+        const int   ec  = (int)lrintf(p[P_ECURVE]);
+        const float at  = ec == EC_PUNCH ? 2.f : ec == EC_SLOW ? 1.05f : 1.25f;
+        const float ac  = 1.f - expf(-logf(at / (at - 1)) / (att * sr));
+        const float dc  = expf(-4.6f / (dec * (ec == EC_PUNCH ? .55f : ec == EC_SLOW ? 1.6f : 1.f) * sr));
+        const int   age = (int)lrintf(p[P_AGE]);
+        const float ag  = age == AG_NEW ? .3f : age == AG_OLD ? 3.f : 1.f; // dérive et écarts entre voix
+        const int   drv = (int)lrintf(p[P_DRIVE]);
+        const float dg  = drv == DR_CLEAN ? .5f : drv == DR_HOT ? 2.2f : 1.f, dco = drv == DR_CLEAN ? 1.6f : drv == DR_HOT ? .62f : 1.f;
+        const int   os  = (int)lrintf(p[P_OUT]);
+        const float olp = 1.f - expf(-6.2831853f * (os == OS_FUZZ ? 5000.f : 9000.f) / sr);
         const float vs = 1.f - expf(-1.f / (.0007f * sr)); // VCA adouci : pas de clic, même sur les enveloppes les plus courtes
         const float ks = 1.f - expf(-1.f / (.005f * sr));  // lissage des réglages (5 ms)
         if(!smInit_) { for(int i = 0; i < P_KNOB_COUNT; i++) sm_[i] = p[i]; smInit_ = true; }
@@ -235,23 +254,23 @@ class Engine
                 Voice &v = v_[vi];
                 if(v.st == 0) continue;
                 if(!v.gate && v.st < 4) v.st = 4;
-                if(v.st == 1) { v.env += (1.25f - v.env) * ac; if(v.env >= 1) { v.env = 1; v.st = 2; } } // charge RC
+                if(v.st == 1) { v.env += (at - v.env) * ac; if(v.env >= 1) { v.env = 1; v.st = 2; } } // charge RC
                 else if(v.st == 2) v.env = sus + (v.env - sus) * dc;
                 else v.env *= dc;
                 v.ea += (v.env - v.ea) * vs;
                 if(v.st == 4 && v.env < 1e-4f && v.ea < 1e-4f) { v.env = v.ea = 0; v.st = 0; continue; }
 
-                if(--v.cnt <= 0) { v.cnt = 2048; v.dt = (Rand() * 2 - 1) * .05f; } // dérive lente, ±5 cents
+                if(--v.cnt <= 0) { v.cnt = 2048; v.dt = (Rand() * 2 - 1) * .05f * ag; } // dérive lente, ±5 cents (x AGE)
                 v.dr += (v.dt - v.dr) * .0004f;
                 v.pit += (v.tg - v.pit) * gc;
-                float base = v.pit + mP + kVO[vi] + v.dr;
+                float base = v.pit + mP + kVO[vi] * ag + v.dr;
                 float sa = Osc(v.a, Mtof(base + octA * 12), wfA, modeA, ssA);
                 float sb = Osc(v.b, Mtof(base + tB + mPB - v.dr * .7f), wfB, modeB, ssB);
                 float x  = (sa * mA + sb * mB + nz * noise) * .75f;
 
                 if(!(i & 1)) // coefficients du filtre un échantillon sur deux
                 {
-                    float fc = Mtof(cut + fenv * v.env + (v.n - 60) * .5f + kVC[vi]);
+                    float fc = Mtof(cut + fenv * v.vf * v.env + (v.n - 60) * .5f + kVC[vi] * ag);
                     if(fc > sr * .45f) fc = sr * .45f;
                     if(fc < 15) fc = 15;
                     float f = fc / sr, f2 = f * f;
@@ -270,16 +289,32 @@ class Engine
                 float y;
                 switch(ft)
                 {
-                    case FT_SEM: y = Svf(v, x, false); break;
-                    case FT_MS20: y = Svf(v, x, true); break;
-                    case FT_DIODE: y = Diode(v, x * .9f); break;
-                    default: y = Ladder(v, x * .8f); // gras : les étages saturent dès que ça joue fort
+                    case FT_SEM: y = Svf(v, x * dg, false); break;
+                    case FT_MS20: y = Svf(v, x * dg, true); break;
+                    case FT_DIODE: y = Diode(v, x * .9f * dg); break;
+                    default: y = Ladder(v, x * .8f * dg); // gras : les étages saturent dès que ça joue fort
                 }
-                sum += y * v.ea * mAmp;
+                sum += y * dco * v.va * v.ea * mAmp;
             }
             sum *= gain;
             hlp_ += ha_ * (sum - hlp_);
-            out[i] = FastTanh((sum - hlp_) * 1.3f) * .85f; // sortie légèrement saturée
+            float o = sum - hlp_;
+            if(age == AG_OLD) o += noise * .0015f; // un vieux synthé souffle un peu
+            if(os == OS_TAPE) // bande : saturation douce, un peu asymétrique, aigus arrondis
+            {
+                o = FastTanh(o * 2.4f + .08f) - .0798f;
+                olp_ += olp * (o - olp_);
+                o = olp_ * .7f;
+            }
+            else if(os == OS_FUZZ) // fuzz : écrêtage franc puis filtre doux
+            {
+                o *= 7.f;
+                o = o / (1 + fabsf(o));
+                olp_ += olp * (o - olp_);
+                o = olp_ * .55f;
+            }
+            else o = FastTanh(o * 1.3f) * .85f; // sortie propre, juste un peu saturée tout en haut
+            out[i] = o;
         }
     }
 
@@ -293,6 +328,7 @@ class Engine
     float    sh_[2] = {}, lo_[2] = {};
     uint32_t cyc_[2] = {};
     int      ft_ = -1;
+    float    vel_ = 1, olp_ = 0;
     bool     smInit_ = false;
 
     int Mode() const { return (int)lrintf(p[P_MODE]); }
@@ -324,6 +360,10 @@ class Engine
             v.d4 = v.d5 = 0;
             if(p[P_GLIDE] < .01f) v.pit = n + det;
         }
+        if((int)lrintf(p[P_GLMODE]) == GM_LEGATO && heldN_ <= 1) v.pit = n + det; // LEGATO : glisse seulement si une autre touche est tenue
+        int vm = (int)lrintf(p[P_VEL]);
+        v.va = vm == VL_FULL ? .15f + .85f * vel_ : vm == VL_SOFT ? .6f + .4f * vel_ : 1;
+        v.vf = vm == VL_FULL ? .3f + .7f * vel_ : vm == VL_SOFT ? .7f + .3f * vel_ : 1;
         v.n = n; v.tg = n + det; v.gate = true; v.st = 1; v.cnt = 0; v.ts = ++ts_;
     }
 
