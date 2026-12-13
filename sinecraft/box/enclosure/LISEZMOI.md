@@ -9,7 +9,7 @@ Le boîtier est prévu en noir, avec les inscriptions en blanc. Toutes les pièc
 | `octavio-cadre.stl` | Pont sous l'écran : quatre vis le relient à l'écran et tirent la vitre sur son rebord | À plat |
 | `octavio-inscriptions.stl` | Inscriptions blanches, toutes en anglais : « SINECRAFT » en petit sur le dessus, au-dessus de l'écran, en lettres pixelisées (pixels de 0,7 mm, 35,7 × 4,9 mm, dessinées dans `inscriptions.py`) ; « VOLUME » sous le potentiomètre ; le logo OCTAVIO (70 × 12,6 mm) au milieu de la partie libre du panneau arrière ; le nom de chaque prise à l'arrière | Avec le capot, en deuxième filament (voir plus bas) |
 | `octavio-capuchon-1.25.stl`, `-1.30`, `-1.35` | Capuchon Choc v1 surélevé, sans texte, pour tester l'épaisseur des pattes | Dessus à plat sur le plateau, pattes vers le haut, couches de 0,1 mm |
-| `octavio-capuchons-1.30-plaque.stl` (ou `-1.25`, `-1.35`) + `octavio-capuchons-texte.stl` | Les 14 capuchons avec leur nom : ENGINE, VOICE, un petit œuf dessiné (la page 2, et l'entrée des jeux cachés : œuf tenu + bouton de partie 1 à 4 ; 5,5 × 7 mm), FILTER, ENV, MOD, SEQ, FX, MIXER, KEYS (un petit clavier dessiné, 13 × 6,5 mm) et 1 à 4 | En noir, avec le texte en blanc, comme le capot |
+| `octavio-capuchons-1.30-plaque.stl` (ou `-1.25`, `-1.35`) + `octavio-capuchons-texte.stl` | Les 14 capuchons avec leur nom : ENGINE, VOICE, + (la page 2), FILTER, ENV, MOD, SEQ, FX, MIXER, KEYS (un petit clavier dessiné, 13 × 6,5 mm) et 1 à 4 | En noir, avec le texte en blanc, comme le capot |
 
 ### Inscriptions blanches
 Elles sont incrustées sur 0,6 mm dans la façade, soit les 3 premières couches de 0,2 mm, puisque le capot s'imprime façade sur le plateau.

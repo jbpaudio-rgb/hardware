@@ -83,8 +83,8 @@ when the terminal closes (as a service). Fonts: DejaVu Sans Condensed (`third_pa
 
 ## The hidden games
 
-An easter egg: hold the **egg** (the PAGE 2 key, an egg drawn on its cap) and press a part button **1-4** (or type
-`games`) and a menu of little games takes the screen, playing that part; the egg + a part button again leaves (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
+An easter egg: hold **+** (the PAGE 2 key) and press a part button **1-4** (or type
+`games`) and a menu of little games takes the screen, playing that part; + and a part button again leaves (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
 PATCH and SINE QUEST (3D); PIXEL JUMP, MONKEY JAM, BRICKS, SIMON, EAR TRAINER, SNAKE and FILTER RIDER (2D); ORBITS,
 RAIN POND, CELLS and BEAT BUGS (generative, they play by themselves). They have no sound of their own: they play the selected part like a
 sequencer, notes on a synth engine and drum hits on DR8, DFAM or SAMPLER, in the part's key (the QUANTIZER's key and

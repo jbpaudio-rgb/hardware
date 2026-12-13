@@ -32,7 +32,7 @@ struct Screen {
     static constexpr Px PLAY = rgb(40, 210, 90), WARN = rgb(255, 70, 60);
     static Px partCol(int t) { const auto* c = box::Panel::COL[t]; return rgb(c[0] * 2, c[1] * 2, c[2] * 2); }   // the panel's LED colours, x2
 
-    std::unique_ptr<games::Games> games;   // the hidden games (Games.h): the egg key held + a part button, or the "games" command
+    std::unique_ptr<games::Games> games;   // the hidden games (Games.h): + (PAGE 2) held + a part button, or the "games" command
     Screen(box::Box& b, box::Panel& p, box::PanelHost& h) : box(b), panel(p), host(h), mx(p.mx) {
         games = std::make_unique<games::Games>(b, p, h);
         games->knobInfo = [this](std::string* n, float* v) { const View V = view(); for (int k = 0; k < 4; ++k) { n[k] = V.cell[k].mode == EMPTY ? "" : V.cell[k].name; v[k] = V.cell[k].norm; } };

@@ -41,7 +41,8 @@ template <typename T, unsigned N> struct Ring {
 enum Kind : uint8_t { MIDI, PARAM, FXPARAM, ENGINE, VOL, PAN, MUTE, NOTE, BPM, PLAY, PANIC, FXMOVE, LEARN, CCMAP, PADHIT, ARP, NOTESEQ, BOXMOD, TUNE, VINTAGE, LFOSYNC, GAME };
 // GAME: the hidden games' step player (ui/Games.h). i < G_STEPS * G_LANES: the cell (step i / G_LANES, lane i % G_LANES)
 // plays note ms at velocity v (v 0: empty); i 1000: on (v 1) / off, 1001: length in steps, 1002: swing (0-0.4),
-// 1003: note length ms, 1004: the part it plays
+// 1003: note length ms, 1004: the part it plays, 1005: the drone (its own voice, not the part's): note ms (-1: off) at
+// level v (0-1)
 // LFOSYNC: LFO i (0-3 the engine's, 4-7 the box's) follows the tempo (v 1) or runs free (v 0)
 // TUNE: the part's tuning, v semitones (-12..12). VINTAGE: its analog drift, v 0-1
 // BOXMOD: the box's own LFOs 5-8 and sequencers 5-8, setting i (Track::bm) = v
@@ -207,6 +208,24 @@ struct Box {
         else if (m.i == 1002) gSwing = std::clamp(m.v, 0.f, .4f);
         else if (m.i == 1003) gGate = std::clamp((int) m.v, 10, 4000);
         else if (m.i == 1004) gPart = std::clamp((int) m.v, 0, NT - 1);
+        else if (m.i == 1005) { dnNote = m.ms; dnLevel = std::clamp(m.v, 0.f, 1.f); }
+    }
+    // the games' drone: a voice of its own, so its level is its own (knob 5), whatever the part's engine: two saws a
+    // little apart and a sine an octave under, through a soft low-pass; it glides to a new tonic and fades in / out
+    int dnNote = -1; float dnLevel = 0, dnGain = 0, dnHz = 0, dnPh[3] {}, dnLp[4] {};
+    void droneRun(float* L, float* R, int n) {
+        const float target = dnNote >= 0 ? dnLevel * .22f : 0.f;
+        if (target <= 0 && dnGain < 1e-5f) { dnGain = 0; return; }
+        if (dnNote >= 0) { const float hz = 440.f * std::pow(2.f, (dnNote - 69) / 12.f); if (dnHz <= 0) dnHz = hz; else dnHz += (hz - dnHz) * std::min(1.f, n / (float) (fs * .08)); }
+        const float ga = 1.f - std::exp(-1.f / (float) (fs * .25)), ca = 1.f - std::exp(-6.2832f * 900.f / (float) fs), inv = 1.f / (float) fs;
+        for (int i = 0; i < n; ++i) {
+            dnGain += (target - dnGain) * ga;
+            const float f[3] = { dnHz * 1.003f, dnHz * .997f, dnHz * .5f };
+            for (int k = 0; k < 3; ++k) { dnPh[k] += f[k] * inv; if (dnPh[k] >= 1) dnPh[k] -= 1; }
+            const float sl = dnPh[0] * 2 - 1, sr = dnPh[1] * 2 - 1, sub = std::sin(6.2832f * dnPh[2]);
+            dnLp[0] += (sl - dnLp[0]) * ca; dnLp[1] += (dnLp[0] - dnLp[1]) * ca; dnLp[2] += (sr - dnLp[2]) * ca; dnLp[3] += (dnLp[2] - dnLp[3]) * ca;
+            L[i] += (dnLp[1] * .6f + sub * .5f) * dnGain; R[i] += (dnLp[3] * .6f + sub * .5f) * dnGain;
+        }
     }
     void gameRun(int n) {   // at the start of a block: the steps that fall in it
         if (!gOn) return;
@@ -485,6 +504,7 @@ struct Box {
             T.gL = tl; T.gR = trg; T.meter.store(std::max(pk, T.meter.load(std::memory_order_relaxed) * .9f), std::memory_order_relaxed);
             for (int i = 0; i < E.np; ++i) T.shown[(size_t) e][(size_t) i].store(E.p[(size_t) i], std::memory_order_relaxed);
         }
+        droneRun(outL, outR, n);   // the hidden games' drone (silent otherwise)
         beat += n / fs * bpm.load(std::memory_order_relaxed) / 60;
         float pk = 0; const float mg = master.load(std::memory_order_relaxed);
         for (int i = 0; i < n; ++i) {   // master volume, then a soft limit above 0.8 so the box never clips hard

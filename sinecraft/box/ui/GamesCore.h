@@ -174,22 +174,18 @@ struct Host {
     int step() const { return box.gStep.load(); }   // the step just played, -1 when off
     float bpm() const { return box.bpm.load(); }
 
-    // ---- the drone: a note held on the part, its tonic (silent on drum engines) ----
-    bool dWant = false; int dBase = 45, dCur = -1, dPart = -1; float dVol = .5f, dVolHold = 0; bool dVolDirty = false;
+    // ---- the drone: the box's own drone voice (Box::droneRun) on the tonic, its level knob 5 (dVol) ----
+    bool dWant = false; int dBase = 45, dCur = -2; float dVol = .5f, dSent = -1;
     void drone(bool on, int base = 45) { dWant = on; dBase = base; }
-    void droneOff() { if (dCur < 0) return; box::Msg x; x.k = box::MIDI; x.m[0] = 0x80; x.m[1] = (uint8_t) dCur; x.m[2] = 0; ph.send(dPart, x); dCur = -1; }
+    void droneOff() { if (dCur != -1) { dCur = -1; gset(1005, 0, -1); } }
     void tick(float dt) {
+        (void) dt;
         for (size_t i = 0; i < later.size();) { if (later[i].at <= T) { note(later[i].m, later[i].vel, later[i].ms); later.erase(later.begin() + (long) i); } else ++i; }
         if (box.inNoteN.load() != seenN) { if (seenN >= 0) { const int n = box.inNote.load(); if (n >= 0) { played = n % 12; static const char* NN[12] = { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }; toast(std::string("KEY ") + NN[played]); } } seenN = box.inNoteN.load(); }
         if (part() != sPart && sPart >= 0) { sPart = part(); gset(1004, (float) sPart); }
-        dVolHold -= dt;
-        const bool want = dWant && !drums() && !silent() && dVol > .01f; const int n = std::clamp(keyRoot(dBase), 0, 127);
-        if (!want) { droneOff(); return; }
-        if (dCur != n || dPart != part() || (dVolDirty && dVolHold <= 0)) {
-            droneOff(); dVolDirty = false;
-            box::Msg x; x.k = box::MIDI; x.m[0] = 0x90; x.m[1] = (uint8_t) n; x.m[2] = (uint8_t) std::clamp((int) std::lround(dVol * 127), 1, 127);
-            dPart = part(); ph.send(dPart, x); dCur = n;
-        }
+        if (!dWant || silent()) { droneOff(); return; }
+        const int n = std::clamp(keyRoot(dBase), 0, 127);
+        if (n != dCur || std::fabs(dVol - dSent) > .004f) { dCur = n; dSent = dVol; gset(1005, dVol, n); }
     }
     void reset() { droneOff(); dWant = false; seq(false); clearCells(); later.clear(); }
     // an arpeggio on the step player: 8 notes of the key on the 8ths of lane l (16 steps)

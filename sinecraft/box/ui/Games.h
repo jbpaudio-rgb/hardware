@@ -1,11 +1,11 @@
-// The hidden games: an easter egg of the Sinecraft (and the Polycraft). Hold the egg (the PAGE 2 key, an egg drawn on its
-// cap) and press a part button 1-4 (or type "games" in the terminal): a menu of little games takes the screen and plays
-// that part. The egg + a part button again: back to the synth.
+// The hidden games: an easter egg of the Sinecraft (and the Polycraft). Hold + (the PAGE 2 key) and
+// press a part button 1-4 (or type "games" in the terminal): a menu of little games takes the screen and plays
+// that part. + and a part button again: back to the synth.
 // They make no sound of their own: they play the selected part like a sequencer would, in its key (the QUANTIZER's
 // key and scale, else A minor pentatonic; a note played on a keyboard sets the key) at the box's tempo (GamesCore.h).
 // The panel while they run:
 //   joystick       move (in the menu: up / down picks a game); its push = A
-//   VOICE = A, PAGE 2 (the egg) = B, ENGINE = back (a game -> the menu -> the synth); the egg held + a part: leave
+//   VOICE = A, PAGE 2 (+) = B, ENGINE = back (a game -> the menu -> the synth); + held + a part: leave
 //   the volume knob   the volume, as usual (held 2 s: off)
 //   knobs 1-4      the part's FILTER page, as usual (the bars at the bottom show them)
 //   knob 5         the drone's level        knob 6   steer (the games that turn)
@@ -77,7 +77,7 @@ struct Games {
         if (st == 0xB0) {
             const int cc = b[1], d = b[2] < 64 ? b[2] : b[2] - 128;
             if (cc >= 16 && cc <= 19) return false;   // knobs 1-4: the part's FILTER page
-            if (cc == 20) { h.dVol = clampf(h.dVol + d * .03f, 0, 1); h.dVolDirty = true; h.dVolHold = .15f; return true; }
+            if (cc == 20) { h.dVol = clampf(h.dVol + d * .02f, 0, 1); return true; }   // the drone's level (its own voice)
             if (cc == 21) { h.steer += d * .08f; return true; }
             if (cc == 22) { box::Msg m; m.k = box::BPM; m.v = std::clamp(std::round(box.bpm.load() + d), 40.f, 240.f); h.ph.send(h.part(), m); return true; }
             if (cc == 23) { if (state == 1) { const float s = clampf((swing < 0 ? h.sSwing : swing) + d * .01f, 0, .4f); swing = s; h.swing(s); } return true; }
@@ -152,11 +152,12 @@ struct Games {
     static constexpr int MV = 10;
     int menuOff() const { return std::clamp(sel - 4, 0, std::max(0, (int) list.size() - MV)); }
     void nav() { while (navAcc >= 1) { navAcc -= 1; sel = (sel + 1) % (int) list.size(); } while (navAcc <= -1) { navAcc += 1; sel = (sel + (int) list.size() - 1) % (int) list.size(); } }
-    void bars() {   // the 4 first controls of the part's FILTER page, like knobs 1-4
-        std::string nm[4]; float v[4] {}; if (knobInfo) knobInfo(nm, v);
+    void bars() {   // the 4 first controls of the part's FILTER page (knobs 1-4), then the drone's level (knob 5)
+        std::string nm[5]; float v[5] {}; if (knobInfo) knobInfo(nm, v);
+        nm[4] = h.dWant ? "DRONE" : "DRONE -"; v[4] = h.dVol;
         pix.rect(0, H - 17, W, 17, 0); pix.rect(0, H - 18, W, 1, rgb(38, 38, 38));
-        for (int i = 0; i < 4; ++i) { const float x = 8.f + i * 98, y = H - 14.f; std::string s = nm[i]; if (s.size() > 15) s = s.substr(0, 15);
-            pix.txt(s, x, y, 1, DIM); pix.rect(x, y + 7, 46, 3, rgb(38, 38, 38)); if (!nm[i].empty()) pix.rect(x, y + 7, std::max(1.f, 46 * clampf(v[i], 0, 1)), 3, i == 0 ? ACC : WHITE); }
+        for (int i = 0; i < 5; ++i) { const float x = 8.f + i * 78, y = H - 14.f; std::string s = nm[i]; if (s.size() > 12) s = s.substr(0, 12);
+            pix.txt(s, x, y, 1, DIM); pix.rect(x, y + 7, 46, 3, rgb(38, 38, 38)); if (!nm[i].empty()) pix.rect(x, y + 7, std::max(1.f, 46 * clampf(v[i], 0, 1)), 3, i == 0 ? ACC : i == 4 ? rgb(120, 200, 255) : WHITE); }
     }
     void overlay(const Game& g) {
         pix.rect(0, 0, W, H, 0, .72f);
