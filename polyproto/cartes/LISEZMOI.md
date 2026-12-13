@@ -4,14 +4,14 @@ Deux cartes en sandwich, comme le Little Moon :
 
 | Dossier | Carte |
 |---|---|
-| `facade/` | PCB de façade 204 × 147,6 mm, 2 couches, sans composant : trous, fenêtre de l'écran, inscriptions. Noir, sérigraphie blanche, éléments dorés en cuivre nu ENIG. |
+| `facade/` | PCB de façade 204 × 147,6 mm, 2 couches, sans composant : trous, fenêtre de l'écran, inscriptions. Noir, tout en sérigraphie blanche (aucun cuivre visible). |
 | `principale/` | Carte principale 198 × 141,6 mm, 2 couches, juste sous la façade : 19 potentiomètres, 6 boutons, écran, Daisy Seed (dessous), mux, MIDI, sortie audio. |
 
 **Ce sont les potentiomètres qui tiennent la façade** : les 19 Alps RK09L ont une bague filetée M9, et leur écrou serre la façade contre le haut de leur corps. Plus d'entretoises ni de trous en plein milieu de la façade. La façade se visse au boîtier par ses 4 coins ; la carte principale a une encoche à chaque coin pour laisser passer ces vis.
 
 ## Commande chez JLCPCB
 
-**Façade** : `polyproto-facade-gerbers-jlcpcb.zip`, 2 couches, 1,6 mm, **vernis noir, sérigraphie blanche, finition ENIG** (c'est l'ENIG qui donne l'or). Pas d'assemblage.
+**Façade** : `polyproto-facade-gerbers-jlcpcb.zip`, 2 couches, 1,6 mm, **vernis noir, sérigraphie blanche**. Aucun cuivre n'est visible, donc la finition ne change rien au look : prendre la moins chère (HASL sans plomb conseillé, rien n'est soudé dessus). Pas d'assemblage.
 
 **Carte principale** : `polyproto-main-gerbers-jlcpcb.zip` + `jlcpcb-bom-main.csv` + `jlcpcb-cpl-main.csv`, 2 couches, 1,6 mm, assemblage standard. **Tout arrive soudé**, pièces traversantes comprises :
 
@@ -48,7 +48,7 @@ La Seed elle-même s'achète chez Electrosmith et s'enfiche dans J4 / J5, USB-C 
 
 - Carte principale : **0 erreur, 0 pastille non connectée**, 531 segments de piste et 20 vias tracés par Freerouting 1.9, plan de masse sur les deux faces.
 - Le contrôle (DRC) signale aussi les bibliothèques d'empreintes absentes de ma configuration : dans ton KiCad, les bibliothèques standard sont déjà là ; toutes les empreintes viennent des bibliothèques standard de KiCad.
-- Façade : les seuls avertissements viennent du cuivre doré décoratif (pas de réseau, collé aux trous des vis, quelques bouts de sérigraphie coupés), voulu.
+- Façade : 0 erreur au contrôle (DRC).
 
 ## À vérifier
 

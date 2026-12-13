@@ -144,8 +144,8 @@ def facade():
     b = pcbnew.NewBoard(os.path.join(OUT, "polyproto-facade.kicad_pcb"))
     setup(b)
     outline(b, [(0, 0), (D.PW, 0), (D.PW, D.PD), (0, D.PD)])
-    gold = [pcbnew.F_Cu, pcbnew.F_Mask]          # cuivre nu doré (ENIG)
     white = [pcbnew.F_SilkS]
+    gold = white                                  # v1 : tout en sérigraphie blanche (plus de cuivre nu, finition au choix)
     for px, py, label, net, r in D.KNOBS:
         c = (D.mx(px), D.mz(py))
         circle(b, c, D.POT_HOLE / 2, pcbnew.Edge_Cuts, .1)
@@ -171,16 +171,13 @@ def facade():
     rrect_cut(b, D.OLED_C, D.OLED_WIN[0], D.OLED_WIN[1], 1.0, pcbnew.Edge_Cuts)
     pixel_word(b, "POLYPROTO", D.NAME_C, .75, gold)
     cut = next(k for k in D.KNOBS if k[2] == "CUTOFF")
-    circle(b, (D.mx(cut[0]), D.mz(cut[1])), D.CUTOFF_RING, pcbnew.F_Cu, .6)
-    circle(b, (D.mx(cut[0]), D.mz(cut[1])), D.CUTOFF_RING, pcbnew.F_Mask, .6)
-    seg(b, *D.DIVIDER, pcbnew.F_Cu, .3)
-    seg(b, *D.DIVIDER, pcbnew.F_Mask, .3)
+    circle(b, (D.mx(cut[0]), D.mz(cut[1])), D.CUTOFF_RING, pcbnew.F_SilkS, .6)
+    seg(b, *D.DIVIDER, pcbnew.F_SilkS, .3)
     for c in D.STANDOFFS:
         circle(b, c, 1.6, pcbnew.Edge_Cuts, .1)
     for c in D.MOUNT:
         circle(b, c, 1.6, pcbnew.Edge_Cuts, .1)
-        circle(b, c, 2.2, pcbnew.F_Cu, .8)
-        circle(b, c, 2.2, pcbnew.F_Mask, .8)
+        circle(b, c, 2.2, pcbnew.F_SilkS, .8)
     t = pcbnew.PCB_TEXT(b)
     t.SetText("PolyProto - facade v1"); t.SetLayer(pcbnew.B_SilkS); t.SetPosition(P(D.PW / 2, D.PD - 6))
     t.SetTextSize(pcbnew.VECTOR2I(mm(1.5), mm(1.5))); t.SetMirrored(True)
