@@ -11,6 +11,7 @@ et sert à ajouter des fonctions sans la limite de 128 Ko.
 |---|---|---|
 | Où vit le programme | flash interne, 128 Ko | flash QSPI de 8 Mo, exécuté en SRAM, 480 Ko |
 | Place utilisée | ~130,9 Ko sur 128 Ko (plein) | ~140 Ko sur 480 Ko |
+| Voix | 4 | **6** (unison : 6 voix désaccordées) |
 | Optimisation | `-Os` (taille) + moteur en `-O2` | tout en `-O2` |
 | Presets | début de la flash QSPI | fin de la flash QSPI (`0x7F0000`) |
 | Menu UPDATE | redémarre dans le DFU de la puce | redémarre dans le bootloader de la Daisy, qui attend le flash |

@@ -1,4 +1,4 @@
-// main.cpp — PolyProto v2, synthé poly 4 voix sur Daisy Seed (avec le bootloader de la Daisy)
+// main.cpp — PolyProto v2, synthé poly 6 voix sur Daisy Seed (avec le bootloader de la Daisy)
 // Matériel : 19 potentiomètres (16 via CD74HC4067 + 3 directs), OLED SSD1306 I2C 128 x 64,
 // MIDI TRS 3,5 mm type A (H11L1) + USB MIDI, 4 flèches + OK + BACK.
 #include "daisy_seed.h"
@@ -595,7 +595,7 @@ static void Draw(uint32_t now)
     snprintf(trimmed, sizeof(trimmed), "%s", name);
     for(int i = kNameLen - 1; i >= 0 && trimmed[i] == ' '; i--) trimmed[i] = 0;
     TxtC(64, 18, trimmed, 2);
-    for(int v = 0; v < Engine::kVoices; v++) // 4 voix : barres qui suivent l'enveloppe
+    for(int v = 0; v < Engine::kVoices; v++) // une barre par voix, qui suit l'enveloppe
     {
         int h = (int)(eng.VoiceEnv(v) * 20), x = 2 + v * 8;
         Frame(x, 42, x + 5, 63);

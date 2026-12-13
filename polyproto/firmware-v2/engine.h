@@ -1,4 +1,4 @@
-// engine.h — moteur DSP du PolyProto (4 voix)
+// engine.h — moteur DSP du PolyProto v2 (6 voix)
 // 2 oscillateurs, chacun en mode HARD (SuperSaw 5 dents -> Saw -> Pulse/PWM) ou SOFT (Square -> Triangle -> Sine),
 // bruit, filtre ladder 24 dB/oct façon Moog (4 étages saturés, suréchantillonné x2), passe-haut global,
 // enveloppe A/D/S à courbes RC (release = decay) avec VCA adouci, glide, dérive analogique par voix,
@@ -40,9 +40,9 @@ enum FilterType { FT_LADDER = 0, FT_SEM, FT_MS20, FT_DIODE, FT_COUNT };
 enum LfoWave { LW_TRI = 0, LW_SINE, LW_SAWDN, LW_SAWUP, LW_SQUARE, LW_SH, LW_COUNT };
 
 static constexpr float kBT[11] = {-24, -17, -12, -5, 0, 0.08f, 0.2f, 7, 12, 19, 24};
-static constexpr float kUD[4]  = {-.12f, .12f, -.05f, .05f};
-static constexpr float kVO[4]  = {.02f, -.015f, .01f, -.025f}; // petits écarts d'accord fixes entre voix (demi-tons)
-static constexpr float kVC[4]  = {0, .4f, -.3f, .2f};          // écarts de cutoff entre voix (demi-tons)
+static constexpr float kUD[6]  = {-.12f, .12f, -.05f, .05f, -.2f, .2f}; // désaccord de l'unison (demi-tons)
+static constexpr float kVO[6]  = {.02f, -.015f, .01f, -.025f, .015f, -.01f}; // petits écarts d'accord fixes entre voix (demi-tons)
+static constexpr float kVC[6]  = {0, .4f, -.3f, .2f, -.15f, .3f}; // écarts de cutoff entre voix (demi-tons)
 static constexpr float kSS[5]  = {0, .12f, -.12f, .42f, -.42f}; // SuperSaw : désaccord des 5 dents à fond (demi-tons)
 
 static inline float Clamp01(float x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -50,7 +50,7 @@ static inline float Clamp01(float x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 class Engine
 {
   public:
-    static constexpr int kVoices = 4;
+    static constexpr int kVoices = 6;
 
     struct Voice
     {
@@ -122,7 +122,7 @@ class Engine
         }
         else
         {
-            int c = m == MODE_UNISON ? 4 : 1;
+            int c = m == MODE_UNISON ? kVoices : 1;
             for(int i = 0; i < kVoices; i++)
             {
                 Voice &v   = v_[i];
@@ -143,7 +143,7 @@ class Engine
             for(auto &v : v_) if(v.n == n && v.gate) v.gate = false;
             return;
         }
-        int c = m == MODE_UNISON ? 4 : 1;
+        int c = m == MODE_UNISON ? kVoices : 1;
         if(heldN_ > 0)
         {
             int last = held_[heldN_ - 1];
@@ -238,7 +238,7 @@ class Engine
             float ssA[5], ssB[5];
             SsRatios(ssA, wfA);
             SsRatios(ssB, wfB);
-            const float gain = .6f * sm_[P_VOL] * sm_[P_VOL] * (m == MODE_UNISON ? .55f : 1.f);
+            const float gain = .6f * sm_[P_VOL] * sm_[P_VOL] * (m == MODE_UNISON ? .6f : 1.f);
             if(hpCnt_-- <= 0)
             {
                 hpCnt_ = 15;

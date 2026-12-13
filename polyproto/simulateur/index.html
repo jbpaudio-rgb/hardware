@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PolyProto, simulateur</title>
-<meta name="claude:search" content="Simulateur jouable du PolyProto, un synthé virtual analog polyphonique 4 voix sur Daisy Seed. On tourne les 19 potentiomètres de la vraie façade, on navigue dans l'écran OLED avec les flèches, OK et BACK, on joue au clavier tactile, au clavier d'ordinateur ou en MIDI, et on enregistre des presets nommés. Façade noire à inscriptions blanches, écran pixel 128 × 64, même moteur sonore que le firmware.">
+<meta name="claude:search" content="Simulateur jouable du PolyProto, un synthé virtual analog polyphonique 6 voix sur Daisy Seed. On tourne les 19 potentiomètres de la vraie façade, on navigue dans l'écran OLED avec les flèches, OK et BACK, on joue au clavier tactile, au clavier d'ordinateur ou en MIDI, et on enregistre des presets nommés. Façade noire à inscriptions blanches, écran pixel 128 × 64, même moteur sonore que le firmware.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1b1a19;--ink:#ecebe7;--mut:#9b9893;--pan:#0f0f10;--acc:#e8e8e2}
@@ -85,14 +85,14 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 <script type="text/plain" id="engsrc">
 const P_L1WAV=24,P_L2WAV=25,P_FTYPE=26,P_DRIVE=27,P_ECURVE=28,P_VEL=29,P_AGE=30,P_OUT=31,P_GLMODE=32,P_WFA=0,P_WFB=1,P_OCTA=2,P_TUNEB=3,P_MIX=4,P_NOISE=5,P_CUT=6,P_RES=7,P_FENV=8,P_HP=9,P_ATT=10,P_DEC=11,P_SUS=12,P_GLIDE=13,P_L1RATE=14,P_L1AMT=15,P_L2RATE=16,P_L2AMT=17,P_VOL=18,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23;
 const DST_PITCH=0,DST_PITCHB=1,DST_WAVEA=2,DST_WAVEB=3,DST_MIX=4,DST_NOISE=5,DST_CUTOFF=6,DST_RESO=7,DST_HPF=8,DST_AMP=9;
-const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24],kUD=[-.12,.12,-.05,.05],kVO=[.02,-.015,.01,-.025],kVC=[0,.4,-.3,.2],kSS=[0,.12,-.12,.42,-.42];
+const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24],kUD=[-.12,.12,-.05,.05,-.2,.2],kVO=[.02,-.015,.01,-.025,.015,-.01],kVC=[0,.4,-.3,.2,-.15,.3],kSS=[0,.12,-.12,.42,-.42];
 const C01=x=>x<0?0:x>1?1:x;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ftanh=x=>{if(x>3)return 1;if(x<-3)return -1;const x2=x*x;return x*(27+x2)/(27+9*x2)};
 const blep=(t,dt)=>{if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0};
 const softMix=(wf,sq,t)=>{const tri=t<.5?4*t-1:3-4*t;if(wf<.5){const x=wf*2;return sq*.8*(1-x)+tri*x}const x=(wf-.5)*2;return tri*(1-x)-Math.cos(6.2831853*t)*x};
 class Engine{
- constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<4;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
+ constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
  static shape(mode,wf,t){if(mode===1)return softMix(wf,t<.5?1:-1,t);const saw=2*t-1;if(wf<.44)return saw;const pw=wf<.5?.5:.5-(wf-.5)*.9,pu=t<pw?.8:-.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  static lfoShape(w,t,sh){switch(w){case 1:return Math.sin(6.2831853*t);case 2:return 1-2*t;case 3:return 2*t-1;case 4:return t<.5?1:-1;case 5:return sh;default:return t<.5?4*t-1:3-4*t}}
  static ssr(r,wf){r[0]=1;if(wf>=.34){r[1]=r[2]=r[3]=r[4]=1;return}const d=(.34-wf)/.34,dd=d*(.35+.65*d),a=Math.pow(2,kSS[1]*dd/12),b=Math.pow(2,kSS[3]*dd/12);r[1]=a;r[2]=1/a;r[3]=b;r[4]=1/b}
@@ -107,10 +107,10 @@ class Engine{
   v.n=n;v.tg=n+det;v.gate=true;v.st=1;v.cnt=0;v.ts=++this.ts}
  noteOn(n,vel=1){this.vel=vel;this.held=this.held.filter(x=>x!==n);if(this.held.length<16)this.held.push(n);const m=this.mode();
   if(m===0){let b=this.v.find(v=>v.n===n&&v.st!==0)||this.oldest(v=>v.st===0)||this.oldest(v=>!v.gate)||this.oldest(()=>true);this.start(b,n,0)}
-  else{const c=m===1?4:1;this.v.forEach((v,i)=>{const det=m===1?kUD[i]:0;if(i>=c){v.gate=false;return}if(v.gate){v.n=n;v.tg=n+det}else this.start(v,n,det)})}}
+  else{const c=m===1?6:1;this.v.forEach((v,i)=>{const det=m===1?kUD[i]:0;if(i>=c){v.gate=false;return}if(v.gate){v.n=n;v.tg=n+det}else this.start(v,n,det)})}}
  noteOff(n){this.held=this.held.filter(x=>x!==n);const m=this.mode();
   if(m===0){for(const v of this.v)if(v.n===n&&v.gate)v.gate=false;return}
-  const c=m===1?4:1;if(this.held.length){const last=this.held[this.held.length-1];for(let i=0;i<c;i++){this.v[i].n=last;this.v[i].tg=last+(m===1?kUD[i]:0)}}else for(let i=0;i<c;i++)this.v[i].gate=false}
+  const c=m===1?6:1;if(this.held.length){const last=this.held[this.held.length-1];for(let i=0;i<c;i++){this.v[i].n=last;this.v[i].tg=last+(m===1?kUD[i]:0)}}else for(let i=0;i<c;i++)this.v[i].gate=false}
  osc(ph,f,wf,mode,ssr){const sr=this.sr;let dt=f/sr;if(dt>.45)dt=.45;
   if(mode===1){const t=ph[0],q=t+dt;ph[0]=q>=1?q-1:q;let sq=0;if(wf<.5){let u=t+.5;if(u>=1)u-=1;sq=(t<.5?1:-1)+blep(t,dt)-blep(u,dt)}return softMix(wf,sq,t)}
   if(wf<.34){const d=(.34-wf)/.34,gc=1-.3*d,gs=.9*d;let s=0;for(let k=0;k<5;k++){let dk=dt*ssr[k];if(dk>.45)dk=.45;const t=ph[k],q=t+dk;s+=(k?gs:gc)*(2*t-1-blep(t,dk));ph[k]=q>=1?q-1:q}return s/Math.sqrt(gc*gc+4*gs*gs)*.8}
@@ -135,11 +135,11 @@ class Engine{
    const gA=Math.cos(mix*1.5707963),gB=Math.sin(mix*1.5707963),nzk=C01(sm[P_NOISE]+mod[DST_NOISE]*.5),nz=nzk*nzk;
    const mC=mod[DST_CUTOFF]*48,res=C01(sm[P_RES]+mod[DST_RESO]*.5),cut=20+sm[P_CUT]*115+mC,fenv=sm[P_FENV]*84;
    Engine.ssr(this.ssA,wfA);Engine.ssr(this.ssB,wfB);
-   const gain=.6*sm[P_VOL]*sm[P_VOL]*(m===1?.55:1);
+   const gain=.6*sm[P_VOL]*sm[P_VOL]*(m===1?.6:1);
    if(this.hpCnt--<=0){this.hpCnt=15;this.ha=1-Math.exp(-6.2831853*(20*Math.pow(100,C01(sm[P_HP]+mod[DST_HPF]*.5)))/sr)}
    let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;const noise=this.seed*4.6566129e-10-1;
    let sum=0;
-   for(let vi=0;vi<4;vi++){const v=this.v[vi];if(v.st===0)continue;if(!v.gate&&v.st<4)v.st=4;
+   for(let vi=0;vi<6;vi++){const v=this.v[vi];if(v.st===0)continue;if(!v.gate&&v.st<4)v.st=4;
     if(v.st===1){v.env+=(at-v.env)*ac;if(v.env>=1){v.env=1;v.st=2}}else if(v.st===2)v.env=sus+(v.env-sus)*dc;else v.env*=dc;
     v.ea+=(v.env-v.ea)*vs;if(v.st===4&&v.env<1e-4&&v.ea<1e-4){v.env=v.ea=0;v.st=0;continue}
     if(--v.cnt<=0){v.cnt=2048;v.dt=(this.rnd()*2-1)*.05*ag}v.dr+=(v.dt-v.dr)*.0004;
@@ -195,7 +195,7 @@ if(!bank||!Array.isArray(bank.slot)||bank.slot.length!==16)bank={midiCh:0,bendRa
 const saveBank=()=>{try{localStorage.setItem(KEY,JSON.stringify(bank))}catch(e){}};
 
 const cur=new Array(33).fill(0);let slot=0,dirty=false;
-let node=null,ctx=null,envs=[0,0,0,0],lfo=[0,0],lcyc=[0,0];
+let node=null,ctx=null,envs=[0,0,0,0,0,0],lfo=[0,0],lcyc=[0,0];
 const send=m=>{if(node)node.port.postMessage(m)};
 function setParam(i,v){cur[i]=v;send({t:'p',i,v});if(knobs[i])drawKnob(i)}
 function loadSlot(s){slot=(s+16)%16;send({t:'panic'});for(let i=0;i<33;i++)setParam(i,bank.slot[slot].v[i]??DEF[i]);dirty=false;bank.last=slot;saveBank()}
@@ -321,7 +321,7 @@ function draw(now){buf.fill(0);
  else if(screen==='menu'){Header('MENU','');const first=menuSel>4?menuSel-4:0;
   for(let r=0;r<5&&first+r<MN;r++){const it=first+r,y=13+r*10,sel=it===menuSel;if(sel)Fill(0,y-2,127,y+8);Txt(3,y,MENU[it],1,!sel);const s=menuVal(it);Txt(124-TxtW(s,1)+1,y,s,1,!sel)}}
  else{Header('P'+String(slot+1).padStart(2,'0')+(dirty?'*':''),MODEN[cur[P_MODE]]);TxtC(64,18,bank.slot[slot].name.trimEnd(),2);
-  for(let v=0;v<4;v++){const h=envs[v]*20|0,x=2+v*8;Frame(x,42,x+5,63);if(h>0)Fill(x+1,63-h,x+4,62)}
+  for(let v=0;v<6;v++){const h=(envs[v]||0)*20|0,x=2+v*8;Frame(x,42,x+5,63);if(h>0)Fill(x+1,63-h,x+4,62)}
   TxtR(127,56,now<msgUntil?msg:(bank.midiCh?'CH '+bank.midiCh:'CH OMNI'));TxtR(127,45,'A '+OSCN[cur[P_OSCA]]+' B '+OSCN[cur[P_OSCB]])}
  const img=cx2.createImageData(128,64);for(let i=0;i<buf.length;i++){const o=i*4;if(buf[i]){img.data[o]=236;img.data[o+1]=246;img.data[o+2]=255}img.data[o+3]=255}cx2.putImageData(img,0,0);bx.putImageData(img,0,0)}
 (function loop(){draw(performance.now());requestAnimationFrame(loop)})();
