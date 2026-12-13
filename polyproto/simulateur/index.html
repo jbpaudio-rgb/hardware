@@ -151,7 +151,7 @@ class Engine{
      else{const g=Math.tan(1.5707963*f),R=ft===1?1-.97*res:1.05-1.7*res;v.tu=g;v.rq=R;v.fh=1/(1+2*R*g+g*g)}}
     const y=ft===1?this.svf(v,x*dg,false):ft===2?this.svf(v,x*dg,true):ft===3?this.diode(v,x*.9*dg):this.ladder(v,x*.8*dg);
     sum+=y*dco*v.va*v.ea*mAmp}
-   sum*=gain;this.hlp+=this.ha*(sum-this.hlp);let o=sum-this.hlp;if(age===2)o+=noise*.0015;
+   sum*=gain;this.hlp+=this.ha*(sum-this.hlp);let o=sum-this.hlp;
    if(os===1){o=ftanh(o*2.4+.08)-.0798;this.olp+=olp*(o-this.olp);o=this.olp*.7}else if(os===2){o*=7;o=o/(1+Math.abs(o));this.olp+=olp*(o-this.olp);o=this.olp*.55}else o=ftanh(o*1.3)*.85;out[i]=o}}
 }
 </script>

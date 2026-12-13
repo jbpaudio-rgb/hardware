@@ -299,7 +299,6 @@ class Engine
             sum *= gain;
             hlp_ += ha_ * (sum - hlp_);
             float o = sum - hlp_;
-            if(age == AG_OLD) o += noise * .0015f; // un vieux synthé souffle un peu
             if(os == OS_TAPE) // bande : saturation douce, un peu asymétrique, aigus arrondis
             {
                 o = FastTanh(o * 2.4f + .08f) - .0798f;
