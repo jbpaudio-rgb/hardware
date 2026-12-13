@@ -34,7 +34,7 @@ enum Drive { DR_CLEAN = 0, DR_WARM, DR_HOT, DR_COUNT };
 enum EnvCurve { EC_VINTAGE = 0, EC_PUNCH, EC_SLOW, EC_COUNT };
 enum Velocity { VL_OFF = 0, VL_SOFT, VL_FULL, VL_COUNT };
 enum Age { AG_NEW = 0, AG_USED, AG_OLD, AG_COUNT };
-enum OutStage { OS_CLEAN = 0, OS_TAPE, OS_FUZZ, OS_COUNT };
+enum OutStage { OS_CLEAN = 0, OS_TAPE, OS_FUZZ, OS_LOFI, OS_COUNT };
 enum GlideMode { GM_ALWAYS = 0, GM_LEGATO, GM_COUNT };
 enum FilterType { FT_LADDER = 0, FT_SEM, FT_MS20, FT_DIODE, FT_COUNT };
 enum LfoWave { LW_TRI = 0, LW_SINE, LW_SAWDN, LW_SAWUP, LW_SQUARE, LW_SH, LW_COUNT };
@@ -56,6 +56,7 @@ class Engine
     {
         int      n = 60;
         float    va = 1, vf = 1;          // vélocité : volume, ouverture du filtre
+        float    nd = 0;                  // OLD : chaque note tombe un peu à côté
         float    pit = 60, tg = 60;
         bool     gate = false;
         float    env  = 0;
@@ -180,11 +181,12 @@ class Engine
         const float ac  = 1.f - expf(-logf(at / (at - 1)) / (att * sr));
         const float dc  = expf(-4.6f / (dec * (ec == EC_PUNCH ? .55f : ec == EC_SLOW ? 1.6f : 1.f) * sr));
         const int   age = (int)lrintf(p[P_AGE]);
-        const float ag  = age == AG_NEW ? .3f : age == AG_OLD ? 3.f : 1.f; // dérive et écarts entre voix
+        const float ag  = age == AG_NEW ? .1f : age == AG_OLD ? 4.f : 1.f; // dérive et écarts entre voix
         const int   drv = (int)lrintf(p[P_DRIVE]);
         const float dg  = drv == DR_CLEAN ? .5f : drv == DR_HOT ? 2.2f : 1.f, dco = drv == DR_CLEAN ? 1.6f : drv == DR_HOT ? .62f : 1.f;
         const int   os  = (int)lrintf(p[P_OUT]);
-        const float olp = 1.f - expf(-6.2831853f * (os == OS_FUZZ ? 5000.f : 9000.f) / sr);
+        const float olp = 1.f - expf(-6.2831853f * (os == OS_FUZZ ? 4000.f : 7000.f) / sr);
+        const float hbk = 1.f - expf(-6.2831853f * 150.f / sr); // TAPE : bosse de grave de la tête de lecture
         const float vs = 1.f - expf(-1.f / (.0007f * sr)); // VCA adouci : pas de clic, même sur les enveloppes les plus courtes
         const float ks = 1.f - expf(-1.f / (.005f * sr));  // lissage des réglages (5 ms)
         if(!smInit_) { for(int i = 0; i < P_KNOB_COUNT; i++) sm_[i] = p[i]; smInit_ = true; }
@@ -227,6 +229,8 @@ class Engine
             static constexpr int kSm[9] = {P_WFA, P_WFB, P_MIX, P_NOISE, P_CUT, P_RES, P_FENV, P_HP, P_VOL};
             for(int j : kSm) sm_[j] += (p[j] - sm_[j]) * ks;
             const float mPB = mod[DST_PITCHB] * 12.f;
+            float wow = 0; // OLD : le pleurage d'une vieille machine, lent et commun à toutes les voix
+            if(age == AG_OLD) { wow_ += .55f / sr; if(wow_ >= 1) wow_ -= 1; wow = .07f * sinf(6.2831853f * wow_) + .025f * sinf(6.2831853f * wow_ * 3.7f); }
             const float wfA = Clamp01(sm_[P_WFA] + mod[DST_WAVEA] * .5f);
             const float wfB = Clamp01(sm_[P_WFB] + mod[DST_WAVEB] * .5f);
             const float mix = Clamp01(sm_[P_MIX] + mod[DST_MIX] * .5f);
@@ -263,7 +267,7 @@ class Engine
                 if(--v.cnt <= 0) { v.cnt = 2048; v.dt = (Rand() * 2 - 1) * .05f * ag; } // dérive lente, ±5 cents (x AGE)
                 v.dr += (v.dt - v.dr) * .0004f;
                 v.pit += (v.tg - v.pit) * gc;
-                float base = v.pit + mP + kVO[vi] * ag + v.dr;
+                float base = v.pit + mP + kVO[vi] * ag + v.dr + v.nd + wow;
                 float sa = Osc(v.a, Mtof(base + octA * 12), wfA, modeA, ssA);
                 float sb = Osc(v.b, Mtof(base + tB + mPB - v.dr * .7f), wfB, modeB, ssB);
                 float x  = (sa * mA + sb * mB + nz * noise) * .75f;
@@ -299,18 +303,28 @@ class Engine
             sum *= gain;
             hlp_ += ha_ * (sum - hlp_);
             float o = sum - hlp_;
-            if(os == OS_TAPE) // bande : saturation douce, un peu asymétrique, aigus arrondis
+            if(os == OS_TAPE) // bande : saturation poussée et asymétrique, grave gonflé, aigus arrondis
             {
-                o = FastTanh(o * 2.4f + .08f) - .0798f;
+                o = FastTanh(o * 3.5f + .12f) - .1194f;
+                hb_ += hbk * (o - hb_);
+                o += hb_ * .7f;
                 olp_ += olp * (o - olp_);
-                o = olp_ * .7f;
+                o = olp_ * .45f;
             }
-            else if(os == OS_FUZZ) // fuzz : écrêtage franc puis filtre doux
+            else if(os == OS_FUZZ) // fuzz : écrêtage très dur et asymétrique, avec une octave au-dessus (redressement)
             {
-                o *= 7.f;
-                o = o / (1 + fabsf(o));
+                o *= 14.f;
+                o = o > 0 ? o / (1 + o) : o / (1 - .6f * o);
+                float a = fabsf(o);
+                oct_ += .002f * (a - oct_);
+                o += .45f * (a - oct_);
                 olp_ += olp * (o - olp_);
-                o = olp_ * .55f;
+                o = olp_ * .45f;
+            }
+            else if(os == OS_LOFI) // lo-fi : 12 kHz et 6 bits, façon vieil échantillonneur
+            {
+                if(++crc_ >= 4) { crc_ = 0; crh_ = floorf(FastTanh(o * 1.6f) * 32.f + .5f) * (1.f / 32.f); }
+                o = crh_ * .75f;
             }
             else o = FastTanh(o * 1.3f) * .85f; // sortie propre, juste un peu saturée tout en haut
             out[i] = o;
@@ -327,7 +341,8 @@ class Engine
     float    sh_[2] = {}, lo_[2] = {};
     uint32_t cyc_[2] = {};
     int      ft_ = -1;
-    float    vel_ = 1, olp_ = 0;
+    float    vel_ = 1, olp_ = 0, hb_ = 0, oct_ = 0, crh_ = 0, wow_ = 0;
+    int      crc_ = 0;
     bool     smInit_ = false;
 
     int Mode() const { return (int)lrintf(p[P_MODE]); }
@@ -360,6 +375,7 @@ class Engine
             if(p[P_GLIDE] < .01f) v.pit = n + det;
         }
         if((int)lrintf(p[P_GLMODE]) == GM_LEGATO && heldN_ <= 1) v.pit = n + det; // LEGATO : glisse seulement si une autre touche est tenue
+        v.nd = (int)lrintf(p[P_AGE]) == AG_OLD ? (Rand() * 2 - 1) * .09f : 0;
         int vm = (int)lrintf(p[P_VEL]);
         v.va = vm == VL_FULL ? .15f + .85f * vel_ : vm == VL_SOFT ? .6f + .4f * vel_ : 1;
         v.vf = vm == VL_FULL ? .3f + .7f * vel_ : vm == VL_SOFT ? .7f + .3f * vel_ : 1;

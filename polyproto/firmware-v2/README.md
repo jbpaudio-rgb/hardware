@@ -47,10 +47,17 @@ Les flèches ne changent jamais de preset quand une page est ouverte. Tout est e
 | ENVELOPE | **VELOCITY** : OFF (défaut), SOFT, FULL (volume et ouverture du filtre) | **CURVE** : VINTAGE (défaut), PUNCH, SLOW |
 | GLIDE | — | **GLIDE MODE** : ALWAYS (défaut), LEGATO (glisse seulement si une autre touche est tenue) |
 | LFO | destination | courbe |
-| VOLUME | **OUTPUT** : CLEAN (défaut), TAPE, FUZZ | **AGE** : NEW, USED (défaut), OLD (dérive x3, voix plus écartées) |
+| VOLUME | **OUTPUT** : CLEAN (défaut), TAPE (saturation poussée, grave gonflé, aigus arrondis), FUZZ (écrêtage dur avec octave au-dessus), LO-FI (12 kHz, 6 bits) | **AGE** : NEW (presque parfait), USED (défaut), OLD (dérive x4, voix très écartées, chaque note tombe un peu à côté, pleurage lent) |
 
 MIDI : CC 47 DRIVE, 48 CURVE, 49 VELOCITY, 50 AGE, 51 OUTPUT, 52 GLIDE MODE (0-127 réparti sur les choix).
 Les réglages par défaut donnent exactement le son de la v1.
+
+## Presets d'usine (v2)
+
+1 MONO BASS, 2 ACID BASS, 3 SUB BASS, 4 PUNCH BASS, 5 UNI LEAD, 6 SAW LEAD, 7 BRASS, 8 FUZZ LEAD,
+9 PAD, 10 STRINGS, 11 SOFT SWEEP, 12 OLD STRINGS, 13 SOFT KEYS, 14 PLUCK, 15 RANDOMIZER, 16 INIT.
+La plupart utilisent les réglages de caractère : ACID BASS (DIODE, HOT, PUNCH, LEGATO), PAD et OLD STRINGS
+(AGE OLD, TAPE, SLOW), SOFT KEYS (LO-FI, vélocité FULL), FUZZ LEAD et RANDOMIZER (FUZZ), etc.
 
 ## Idées pour cette version
 

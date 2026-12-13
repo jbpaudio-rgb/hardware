@@ -75,7 +75,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
 <p><b>Page OSC</b> (quand tu tournes WAVE, OCT, TUNE, MIX ou NOISE) : l'oscillateur sélectionné a le contour épais ; gauche / droite choisissent A ou B, haut / bas le passent de HARD à SOFT.</p>
 <p><b>Page du filtre</b> (quand tu tournes CUTOFF, RESO, ENV ou HPF) : gauche / droite règlent le DRIVE (CLEAN, WARM, HOT), haut / bas changent le type, LADDER (Moog, 24 dB, gras), SEM (Oberheim, 12 dB, doux et ouvert), MS-20 (Korg, 12 dB, saturé, hurle en résonance), DIODE (303, 18 dB, squelchy, le grave se creuse).</p>
-<p><b>Page ENVELOPE</b> : haut / bas changent la courbe (VINTAGE, PUNCH, SLOW), gauche / droite la vélocité (OFF, SOFT, FULL ; sur le clavier à l'écran, plus tu touches bas sur la touche, plus c'est fort). <b>Page GLIDE</b> : haut / bas, ALWAYS ou LEGATO. <b>Page VOLUME</b> : haut / bas l'âge de la machine (NEW, USED, OLD), gauche / droite la sortie (CLEAN, TAPE, FUZZ).</p>
+<p><b>Page ENVELOPE</b> : haut / bas changent la courbe (VINTAGE, PUNCH, SLOW), gauche / droite la vélocité (OFF, SOFT, FULL ; sur le clavier à l'écran, plus tu touches bas sur la touche, plus c'est fort). <b>Page GLIDE</b> : haut / bas, ALWAYS ou LEGATO. <b>Page VOLUME</b> : haut / bas l'âge de la machine (NEW, USED, OLD), gauche / droite la sortie (CLEAN, TAPE, FUZZ, LO-FI).</p>
 <p><b>Page d'un LFO</b> (quand tu tournes RATE ou AMOUNT) : gauche / droite changent sa destination parmi 10, haut / bas changent sa courbe (TRI, SINE, SAW DN, SAW UP, SQUARE, S&amp;H).</p>
 <p><b>SAVE</b> : haut / bas changent la lettre ou le numéro du preset, gauche / droite déplacent le curseur, OK enregistre (dans ce navigateur).</p>
 <p><b>MIDI</b> : clavier MIDI branché à l'ordinateur (Chrome), avec les mêmes CC que le firmware : 20 à 38 pour les boutons, 39 à 52 pour le menu et les réglages des flèches, 1 pour la modulation.</p>
@@ -92,7 +92,7 @@ const ftanh=x=>{if(x>3)return 1;if(x<-3)return -1;const x2=x*x;return x*(27+x2)/
 const blep=(t,dt)=>{if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0};
 const softMix=(wf,sq,t)=>{const tri=t<.5?4*t-1:3-4*t;if(wf<.5){const x=wf*2;return sq*.8*(1-x)+tri*x}const x=(wf-.5)*2;return tri*(1-x)-Math.cos(6.2831853*t)*x};
 class Engine{
- constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
+ constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.hb=0;this.oct=0;this.crh=0;this.crc=0;this.wow=0;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,nd:0,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
  static shape(mode,wf,t){if(mode===1)return softMix(wf,t<.5?1:-1,t);const saw=2*t-1;if(wf<.44)return saw;const pw=wf<.5?.5:.5-(wf-.5)*.9,pu=t<pw?.8:-.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  static lfoShape(w,t,sh){switch(w){case 1:return Math.sin(6.2831853*t);case 2:return 1-2*t;case 3:return 2*t-1;case 4:return t<.5?1:-1;case 5:return sh;default:return t<.5?4*t-1:3-4*t}}
  static ssr(r,wf){r[0]=1;if(wf>=.34){r[1]=r[2]=r[3]=r[4]=1;return}const d=(.34-wf)/.34,dd=d*(.35+.65*d),a=Math.pow(2,kSS[1]*dd/12),b=Math.pow(2,kSS[3]*dd/12);r[1]=a;r[2]=1/a;r[3]=b;r[4]=1/b}
@@ -103,7 +103,7 @@ class Engine{
  rnd(){let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;return(this.seed>>>8)/16777216}
  panic(){this.held=[];for(const v of this.v){v.gate=false;v.st=0;v.env=0;v.ea=0}}
  oldest(ok){let b=null;for(const v of this.v)if(ok(v)&&(!b||v.ts<b.ts))b=v;return b}
- start(v,n,det){if(v.st===0){for(let k=0;k<5;k++){v.a[k]=this.rnd();v.b[k]=this.rnd()}v.s.fill(0);v.t.fill(0);v.d4=v.d5=0;if(this.p[P_GLIDE]<.01)v.pit=n+det}if(Math.round(this.p[P_GLMODE])===1&&this.held.length<=1)v.pit=n+det;const vm=Math.round(this.p[P_VEL]),ve=this.vel;v.va=vm===2?.15+.85*ve:vm===1?.6+.4*ve:1;v.vf=vm===2?.3+.7*ve:vm===1?.7+.3*ve:1;
+ start(v,n,det){if(v.st===0){for(let k=0;k<5;k++){v.a[k]=this.rnd();v.b[k]=this.rnd()}v.s.fill(0);v.t.fill(0);v.d4=v.d5=0;if(this.p[P_GLIDE]<.01)v.pit=n+det}if(Math.round(this.p[P_GLMODE])===1&&this.held.length<=1)v.pit=n+det;v.nd=Math.round(this.p[P_AGE])===2?(this.rnd()*2-1)*.09:0;const vm=Math.round(this.p[P_VEL]),ve=this.vel;v.va=vm===2?.15+.85*ve:vm===1?.6+.4*ve:1;v.vf=vm===2?.3+.7*ve:vm===1?.7+.3*ve:1;
   v.n=n;v.tg=n+det;v.gate=true;v.st=1;v.cnt=0;v.ts=++this.ts}
  noteOn(n,vel=1){this.vel=vel;this.held=this.held.filter(x=>x!==n);if(this.held.length<16)this.held.push(n);const m=this.mode();
   if(m===0){let b=this.v.find(v=>v.n===n&&v.st!==0)||this.oldest(v=>v.st===0)||this.oldest(v=>!v.gate)||this.oldest(()=>true);this.start(b,n,0)}
@@ -118,7 +118,7 @@ class Engine{
   const pw=wf<.5?.5:.5-(wf-.5)*.9;let pu=t<pw?1:-1;pu+=blep(t,dt);let u=t-pw;if(u<0)u+=1;pu-=blep(u,dt);pu*=.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  render(out){const p=this.p,sr=this.sr,N=out.length;
   const att=.002+p[P_ATT]*p[P_ATT]*4,dec=.01+p[P_DEC]*p[P_DEC]*6,sus=p[P_SUS],ec=Math.round(p[P_ECURVE]),at=ec===1?2:ec===2?1.05:1.25,ac=1-Math.exp(-Math.log(at/(at-1))/(att*sr)),dc=Math.exp(-4.6/(dec*(ec===1?.55:ec===2?1.6:1)*sr));
-  const age=Math.round(p[P_AGE]),ag=age===0?.3:age===2?3:1,drv=Math.round(p[P_DRIVE]),dg=drv===0?.5:drv===2?2.2:1,dco=drv===0?1.6:drv===2?.62:1,os=Math.round(p[P_OUT]),olp=1-Math.exp(-6.2831853*(os===2?5000:9000)/sr);
+  const age=Math.round(p[P_AGE]),ag=age===0?.1:age===2?4:1,drv=Math.round(p[P_DRIVE]),dg=drv===0?.5:drv===2?2.2:1,dco=drv===0?1.6:drv===2?.62:1,os=Math.round(p[P_OUT]),olp=1-Math.exp(-6.2831853*(os===2?4000:7000)/sr),hbk=1-Math.exp(-6.2831853*150/sr);
   const vs=1-Math.exp(-1/(.0007*sr)),ks=1-Math.exp(-1/(.005*sr));if(!this.sm)this.sm=Float32Array.from(p.slice(0,19));const sm=this.sm,SM=[0,1,4,5,6,7,8,9,18];
   const gl=p[P_GLIDE],gc=gl<.01?1:1-Math.exp(-1/(gl*gl*1.2*sr));
   const octA=Math.round(p[P_OCTA]*4)-2,tB=kBT[Math.round(p[P_TUNEB]*10)],m=this.mode();
@@ -130,6 +130,7 @@ class Engine{
    for(let j=0;j<2;j++){let t=this.l[j]+lr[j]/sr;if(t>=1){t-=1;this.sh[j]=this.rnd()*2-1;this.cyc[j]++}this.l[j]=t;this.lo[j]+=(Engine.lfoShape(lw[j],t,this.sh[j])-this.lo[j])*lk;const w=this.lo[j];if(ld[j]===DST_AMP)mAmp*=1-la[j]*(.5+.5*w);else mod[ld[j]]+=la[j]*w}
    this.vib+=5.5/sr;if(this.vib>=1)this.vib-=1;
    for(const j of SM)sm[j]+=(p[j]-sm[j])*ks;
+   let wow=0;if(age===2){this.wow+=.55/sr;if(this.wow>=1)this.wow-=1;wow=.07*Math.sin(6.2831853*this.wow)+.025*Math.sin(6.2831853*this.wow*3.7)}
    const mP=bnd+mod[DST_PITCH]*12+this.modWheel*.6*Math.sin(6.2831853*this.vib),mPB=mod[DST_PITCHB]*12;
    const wfA=C01(sm[P_WFA]+mod[DST_WAVEA]*.5),wfB=C01(sm[P_WFB]+mod[DST_WAVEB]*.5),mix=C01(sm[P_MIX]+mod[DST_MIX]*.5);
    const gA=Math.cos(mix*1.5707963),gB=Math.sin(mix*1.5707963),nzk=C01(sm[P_NOISE]+mod[DST_NOISE]*.5),nz=nzk*nzk;
@@ -143,7 +144,7 @@ class Engine{
     if(v.st===1){v.env+=(at-v.env)*ac;if(v.env>=1){v.env=1;v.st=2}}else if(v.st===2)v.env=sus+(v.env-sus)*dc;else v.env*=dc;
     v.ea+=(v.env-v.ea)*vs;if(v.st===4&&v.env<1e-4&&v.ea<1e-4){v.env=v.ea=0;v.st=0;continue}
     if(--v.cnt<=0){v.cnt=2048;v.dt=(this.rnd()*2-1)*.05*ag}v.dr+=(v.dt-v.dr)*.0004;
-    v.pit+=(v.tg-v.pit)*gc;const base=v.pit+mP+kVO[vi]*ag+v.dr;
+    v.pit+=(v.tg-v.pit)*gc;const base=v.pit+mP+kVO[vi]*ag+v.dr+v.nd+wow;
     const sa=this.osc(v.a,mtof(base+octA*12),wfA,mA_,this.ssA),sb=this.osc(v.b,mtof(base+tB+mPB-v.dr*.7),wfB,mB_,this.ssB);
     const x=(sa*gA+sb*gB+nz*noise)*.75;
     if(!(i&1)){let fc=mtof(cut+fenv*v.vf*v.env+(v.n-60)*.5+kVC[vi]*ag);if(fc>sr*.45)fc=sr*.45;if(fc<15)fc=15;const f=fc/sr,f2=f*f;
@@ -152,7 +153,9 @@ class Engine{
     const y=ft===1?this.svf(v,x*dg,false):ft===2?this.svf(v,x*dg,true):ft===3?this.diode(v,x*.9*dg):this.ladder(v,x*.8*dg);
     sum+=y*dco*v.va*v.ea*mAmp}
    sum*=gain;this.hlp+=this.ha*(sum-this.hlp);let o=sum-this.hlp;
-   if(os===1){o=ftanh(o*2.4+.08)-.0798;this.olp+=olp*(o-this.olp);o=this.olp*.7}else if(os===2){o*=7;o=o/(1+Math.abs(o));this.olp+=olp*(o-this.olp);o=this.olp*.55}else o=ftanh(o*1.3)*.85;out[i]=o}}
+   if(os===1){o=ftanh(o*3.5+.12)-.1194;this.hb+=hbk*(o-this.hb);o+=this.hb*.7;this.olp+=olp*(o-this.olp);o=this.olp*.45}
+   else if(os===2){o*=14;o=o>0?o/(1+o):o/(1-.6*o);const a=Math.abs(o);this.oct+=.002*(a-this.oct);o+=.45*(a-this.oct);this.olp+=olp*(o-this.olp);o=this.olp*.45}
+   else if(os===3){if(++this.crc>=4){this.crc=0;this.crh=Math.floor(ftanh(o*1.6)*32+.5)/32}o=this.crh*.75}else o=ftanh(o*1.3)*.85;out[i]=o}}
 }
 </script>
 
@@ -167,29 +170,29 @@ const mx=p=>(p-20)*.6,mz=p=>(p-10)*.6;
 // ------------------------------------------------ paramètres (même ordre que engine.h)
 const P_KNOB=19,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23,P_L1WAV=24,P_L2WAV=25,P_FTYPE=26,P_DRIVE=27,P_ECURVE=28,P_VEL=29,P_AGE=30,P_OUT=31,P_GLMODE=32,DSTN=10,LWN=6,FTN=4;
 const PNAME=["WAVE A","WAVE B","OCT A","TUNE B","MIX","NOISE","CUTOFF","RESO","ENV AMT","HPF","ATTACK","DECAY","SUSTAIN","GLIDE","LFO1 RATE","LFO1 AMT","LFO2 RATE","LFO2 AMT","VOLUME","LFO1 DEST","LFO2 DEST","MODE","OSC A","OSC B","LFO1 WAVE","LFO2 WAVE","FILTER","DRIVE","CURVE","VELOCITY","AGE","OUTPUT","GLIDE MODE"];
-const DRN=["CLEAN","WARM","HOT"],ECN=["VINTAGE","PUNCH","SLOW"],VLN=["VEL OFF","VEL SOFT","VEL FULL"],AGN=["AGE NEW","AGE USED","AGE OLD"],OSN=["CLEAN","TAPE","FUZZ"],GMN=["ALWAYS","LEGATO"];
+const DRN=["CLEAN","WARM","HOT"],ECN=["VINTAGE","PUNCH","SLOW"],VLN=["VEL OFF","VEL SOFT","VEL FULL"],AGN=["AGE NEW","AGE USED","AGE OLD"],OSN=["CLEAN","TAPE","FUZZ","LO-FI"],GMN=["ALWAYS","LEGATO"];
 const FTNAME=["LADDER","SEM","MS-20","DIODE"],LWNAME=["TRI","SINE","SAW DN","SAW UP","SQUARE","S&H"],MODEN=["POLY","UNISON","MONO"],OSCN=["HARD","SOFT"],DSTNAME=["PITCH","PITCH B","WAVE A","WAVE B","MIX","NOISE","CUTOFF","RESO","HPF","AMP"];
 const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24];
 const DEF=[.4,.4,.5,.4,.5,0,.6,.3,.4,0,.05,.4,.7,0,.4,0,.3,0,.7,0,6,0,0,0,0,0,0,1,0,0,1,0,0];
 const mk=(name,t)=>{const v=DEF.slice();for(const k in t)v[k]=t[k];return{name:name.padEnd(10).slice(0,10),v}};
 const FACTORY=()=>[
- mk("MONO BASS",{21:2,0:.45,1:.9,2:.25,4:.45,6:.25,7:.55,8:.6,10:0,11:.35,12:.3,13:.25}),
- mk("ACID BASS",{21:2,26:3,0:.45,2:.25,4:0,6:.2,7:.75,8:.55,10:0,11:.3,12:0,13:.15}),
- mk("SUB BASS",{21:2,22:1,23:1,0:1,1:.5,2:.25,3:.2,4:.3,6:.45,7:.1,8:.1,10:0,11:.5,12:.9,13:.1}),
- mk("USER 04",{}),
- mk("UNI LEAD",{26:2,21:1,0:.2,1:.45,3:.7,6:.55,7:.4,8:.35,10:.02,11:.4,12:.8,13:.2}),
- mk("SAW LEAD",{21:2,26:2,0:.4,1:.4,3:.5,4:.5,6:.5,7:.55,8:.4,10:0,11:.45,12:.7,13:.15,15:.08,14:.45}),
- mk("BRASS",{0:.45,1:.45,3:.55,6:.38,7:.2,8:.55,10:.22,11:.45,12:.65,15:.12,14:.42}),
- mk("USER 08",{}),
- mk("PAD",{0:.1,1:.75,3:.6,5:.15,6:.45,7:.35,8:.2,10:.6,11:.7,12:.8,15:.35,14:.2,19:3,24:1,17:.3,16:.15,25:1}),
- mk("STRINGS",{26:1,0:0,1:.05,3:.5,6:.62,7:.1,8:.1,10:.45,11:.6,12:.85,9:.25,17:.25,16:.2}),
- mk("SOFT SWEEP",{22:1,23:1,0:.2,1:.6,3:.55,6:.5,7:.5,10:.4,11:.6,12:.8,19:2,24:1,15:.6,14:.15,17:.35,16:.1}),
- mk("USER 12",{}),
- mk("SOFT KEYS",{22:1,23:1,0:.5,1:1,3:.8,4:.35,6:.7,7:.1,8:.15,10:0,11:.5,12:.35}),
- mk("PLUCK",{26:1,0:.7,1:.45,3:.8,4:.35,6:.3,7:.45,8:.7,10:0,11:.3,12:0}),
- mk("RANDOMIZER",{26:3,0:.2,1:.6,3:.7,6:.35,7:.65,8:.25,10:0,11:.35,12:.5,24:5,19:6,15:.55,14:.45}),
+ mk("MONO BASS",{21:2,0:0.45,1:0.9,2:0.25,4:0.45,6:0.25,7:0.55,8:0.6,10:0,11:0.35,12:0.3,13:0.25,28:1,31:1}),
+ mk("ACID BASS",{21:2,26:3,0:0.45,2:0.25,4:0,6:0.2,7:0.75,8:0.55,10:0,11:0.3,12:0,13:0.15,27:2,28:1,32:1,29:1}),
+ mk("SUB BASS",{21:2,22:1,23:1,0:1,1:0.5,2:0.25,3:0.2,4:0.3,6:0.45,7:0.1,8:0.1,10:0,11:0.5,12:0.9,13:0.1}),
+ mk("PUNCH BASS",{21:2,0:0.55,1:0.45,2:0.25,3:0.4,4:0.4,6:0.18,7:0.3,8:0.65,10:0,11:0.28,12:0.2,27:2,28:1,29:2}),
+ mk("UNI LEAD",{26:2,21:1,0:0.2,1:0.45,3:0.7,6:0.55,7:0.4,8:0.35,10:0.02,11:0.4,12:0.8,13:0.2,30:2}),
+ mk("SAW LEAD",{21:2,26:2,0:0.4,1:0.4,3:0.5,4:0.5,6:0.5,7:0.55,8:0.4,10:0,11:0.45,12:0.7,13:0.15,15:0.08,14:0.45,27:2,32:1}),
+ mk("BRASS",{0:0.45,1:0.45,3:0.55,6:0.38,7:0.2,8:0.55,10:0.22,11:0.45,12:0.65,15:0.12,14:0.42,29:1,31:1,30:2}),
+ mk("FUZZ LEAD",{21:2,26:2,0:0.2,1:0.45,3:0.7,4:0.4,6:0.55,7:0.45,8:0.3,10:0,11:0.5,12:0.8,13:0.15,15:0.1,14:0.5,31:2,32:1}),
+ mk("PAD",{0:0.1,1:0.75,3:0.6,5:0.15,6:0.45,7:0.35,8:0.2,10:0.6,11:0.7,12:0.8,15:0.35,14:0.2,19:3,24:1,17:0.3,16:0.15,25:1,30:2,31:1,28:2}),
+ mk("STRINGS",{26:1,0:0,1:0.05,3:0.5,6:0.62,7:0.1,8:0.1,10:0.45,11:0.6,12:0.85,9:0.25,17:0.25,16:0.2,30:2,27:0}),
+ mk("SOFT SWEEP",{22:1,23:1,0:0.2,1:0.6,3:0.55,6:0.5,7:0.5,10:0.4,11:0.6,12:0.8,19:2,24:1,15:0.6,14:0.15,17:0.35,16:0.1}),
+ mk("OLD STRINGS",{26:1,0:0,1:0,3:0.55,6:0.5,7:0.15,8:0.15,10:0.55,11:0.65,12:0.85,9:0.3,17:0.35,16:0.15,30:2,31:1,28:2}),
+ mk("SOFT KEYS",{22:1,23:1,0:0.5,1:1,3:0.8,4:0.35,6:0.7,7:0.1,8:0.15,10:0,11:0.5,12:0.35,29:2,31:3}),
+ mk("PLUCK",{26:1,0:0.7,1:0.45,3:0.8,4:0.35,6:0.3,7:0.45,8:0.7,10:0,11:0.3,12:0,29:2,28:1}),
+ mk("RANDOMIZER",{26:3,0:0.2,1:0.6,3:0.7,6:0.35,7:0.65,8:0.25,10:0,11:0.35,12:0.5,24:5,19:6,15:0.55,14:0.45,31:2,27:2}),
  mk("INIT",{})];
-const KEY='polyproto-sim-bank-v5';
+const KEY='polyproto-sim-bank-v6';
 let bank;try{bank=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!bank||!Array.isArray(bank.slot)||bank.slot.length!==16)bank={midiCh:0,bendRange:2,last:0,slot:FACTORY()};
 const saveBank=()=>{try{localStorage.setItem(KEY,JSON.stringify(bank))}catch(e){}};
@@ -333,7 +336,7 @@ function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='le
  if(now<popUntil&&popParam<=5&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+3000;return}
  if(bk&&now<popUntil){popUntil=0;return}
  if(now<popUntil&&(up||dn||lf||rt)){const d=(up||rt)?1:-1,v=up||dn;let pp=-1,n=0;
-  if(popParam>=6&&popParam<=9){pp=v?P_FTYPE:P_DRIVE;n=v?FTN:3}else if(popParam>=10&&popParam<=12){pp=v?P_ECURVE:P_VEL;n=3}else if(popParam===13&&v){pp=P_GLMODE;n=2}else if(popParam===18){pp=v?P_AGE:P_OUT;n=3}
+  if(popParam>=6&&popParam<=9){pp=v?P_FTYPE:P_DRIVE;n=v?FTN:3}else if(popParam>=10&&popParam<=12){pp=v?P_ECURVE:P_VEL;n=3}else if(popParam===13&&v){pp=P_GLMODE;n=2}else if(popParam===18){pp=v?P_AGE:P_OUT;n=v?3:4}
   if(pp>=0)cyc(pp,n,d);popUntil=now+3000;return}
  popUntil=0;
  if(screen==='home'){if(lf)loadSlot(slot-1);if(rt)loadSlot(slot+1);if(up||dn){send({t:'panic'});cyc(P_MODE,3,up?1:-1);flash(MODEN[cur[P_MODE]],now)}if(ok){screen='menu';menuSel=0}if(bk){send({t:'panic'});held.clear();markKeys();flash('ALL OFF',now)}}
@@ -403,7 +406,7 @@ function msgIn(e){const[s,a,b]=e.data,t=s&0xf0,ch=s&15;if(bank.midiCh&&ch!==bank
  else if(t===0xe0)send({t:'bend',v:((b<<7|a)-8192)/8192});
  else if(t===0xc0)loadSlot(a%16);
  else if(t===0xb0){if(a===1){send({t:'mw',v:b/127});$('mod').value=b/127}else if(a===123){send({t:'panic'});held.clear();markKeys()}
-  else if(a>=39&&a<=52){const prm=[P_MODE,P_OSCA,P_OSCB,P_L1DST,P_L2DST,P_L1WAV,P_L2WAV,P_FTYPE,P_DRIVE,P_ECURVE,P_VEL,P_AGE,P_OUT,P_GLMODE][a-39],cnt=[3,2,2,10,10,6,6,4,3,3,3,3,3,2][a-39],v=Math.floor(b*cnt/128);if(a===39&&v!==cur[P_MODE])send({t:'panic'});setParam(prm,v);dirty=true}
+  else if(a>=39&&a<=52){const prm=[P_MODE,P_OSCA,P_OSCB,P_L1DST,P_L2DST,P_L1WAV,P_L2WAV,P_FTYPE,P_DRIVE,P_ECURVE,P_VEL,P_AGE,P_OUT,P_GLMODE][a-39],cnt=[3,2,2,10,10,6,6,4,3,3,3,3,4,2][a-39],v=Math.floor(b*cnt/128);if(a===39&&v!==cur[P_MODE])send({t:'panic'});setParam(prm,v);dirty=true}
   else if(a>=20&&a<20+P_KNOB){setParam(a-20,b/127);dirty=true;showParam(a-20,performance.now())}}}
 
 buildKb();loadSlot(bank.last||0);
