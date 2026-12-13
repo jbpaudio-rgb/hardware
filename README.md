@@ -5,6 +5,7 @@
 | [`sinecraft/`](sinecraft/README.md) | **Sinecraft** (Octavio Synth) : synthé de table à 4 parties, Raspberry Pi 5, carte HAT audio, façade RP2040, écran tactile, boîtier imprimé en 3D |
 | [`sinecraft/polycraft/`](sinecraft/polycraft/LISEZMOI.md) | **Polycraft** : le grand frère du Sinecraft (même Pi, même HAT, même façade) avec un clavier 37 mini touches et 16 boutons rétroéclairés |
 | [`polymoon/`](polymoon/README.md) | **Polymoon** : voie de synthé analogique minimale (VCO AS3340 · ADSR AS3310 · VCA LM13700) sur une mini carte |
+| [`polyproto/`](polyproto/README.md) | **PolyProto** : synthé virtual analog 4 voix sur Daisy Seed 3, 19 potentiomètres, écran OLED, façade PCB noire et dorée, boîtier imprimé |
 | [`polymoon/synth-6-voix/`](polymoon/synth-6-voix/LISEZMOI.md) | **Polymoon 6 voix** (anciennement Polycraft v1) : synthé polyphonique analogique 6 voix, clavier 37 touches, boîtier bois |
 
 Installer le Sinecraft sur un Raspberry Pi :
