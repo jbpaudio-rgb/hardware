@@ -244,7 +244,7 @@ def fp_offset(lib, name, rot, anchor):
 
 
 LC = {"100nF": "C14663", "10k": "C25804", "470R": "C23179", "220R": "C22962", "47k": "C25819", "10uF": "C15850",
-      "1N4148W": "C81598", "CD74HC4067SM96": "C98457", "H11L1SR2M": "C20082", "RK09L1140A2U": "C470448",
+      "1N4148W": "C81598", "CD74HC4067SM96": "C98457", "H11L1SR2M": "C20082", "RK09L1140A5L": "C7419101",
       "KH-6X6X13H-TJ": "C2837523", "B3B-PH-K-S": "C131339", "B2B-PH-K-S": "C131337", "PM2.54-1*20": "C5224030",
       "2.54-1*4": "C5116483"}
 
@@ -262,8 +262,8 @@ def main_place():
     for k, (px, py, label, net, r) in enumerate(D.KNOBS):
         cx, cy = D.mx(px), D.mz(py)
         place(b, nets, f"RV{k + 1}", lib("Potentiometer_THT"), "Potentiometer_Alps_RK09L_Single_Vertical",
-              "RK09L1140A2U", cx - 7.5, cy - 2.5, 0, {"1": "GND", "2": net, "3": "+3V3A", "MP": "GND"},
-              lcsc=LC["RK09L1140A2U"])
+              "RK09L1140A5L", cx - 7.5, cy - 2.5, 0, {"1": "GND", "2": net, "3": "+3V3A", "MP": "GND"},
+              lcsc=LC["RK09L1140A5L"])
     # boutons 6 x 6 mm, tige de 13 mm : centre en (3.25, 2.25)
     for k, (px, py, net, label) in enumerate(D.BUTTONS):
         cx, cy = D.mx(px), D.mz(py)
