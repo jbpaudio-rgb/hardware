@@ -14,7 +14,7 @@ target_link_libraries(octavio_facade PRIVATE pico_stdlib pico_unique_id hardware
 target_compile_options(octavio_facade PRIVATE -Wall -Wextra)
 pico_add_extra_outputs(octavio_facade)
 
-# the Polycraft's panel (sinecraft/polycraft/cartes/facade): the same program, built with POLYCRAFT
+# the Polycraft's panel (polycraft/cartes/facade): the same program, built with POLYCRAFT
 add_executable(polycraft_facade main.c usb_descriptors.c)
 pico_generate_pio_header(polycraft_facade ${CMAKE_CURRENT_LIST_DIR}/ws2812.pio)
 target_include_directories(polycraft_facade PRIVATE ${CMAKE_CURRENT_LIST_DIR})

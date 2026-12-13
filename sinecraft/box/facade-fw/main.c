@@ -14,7 +14,7 @@
 // encoder 9. (The Polycraft: a volume pot on GPIO 26, ADC0.)
 //
 // Built with POLYCRAFT defined (target polycraft_facade), the same program drives the Polycraft's panel
-// (sinecraft/polycraft/cartes/facade): encoder 1 on GPIO 23/24 and encoders 2-8 on GPIO 2..15, 5 x 74HC165 (40 inputs:
+// (polycraft/cartes/facade): encoder 1 on GPIO 23/24 and encoders 2-8 on GPIO 2..15, 5 x 74HC165 (40 inputs:
 // 9 pages, 4 parts, 8 encoder pushes, the joystick push, 16 steps -> notes 40..55, OCT - / + -> notes 56 / 57) and
 // 125 LEDs, whose chain order differs from the LED numbers of the protocol (steps = LEDs 110..125, see led_map).
 #include <string.h>

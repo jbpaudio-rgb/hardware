@@ -57,7 +57,7 @@ SCREEN_DEPTH, PIPOST_FROM_END, SCREEN_GAP = 14.92, 33.91, 0.6
 OPEN_HX = RH_L / 2 + abs(GL - RH_L - 2 * RH_END) / 2 + 1
 OPEN_HY = RH_W / 2 + 1
 
-# front board (sinecraft/polycraft/cartes/facade/generateur/design.py)
+# front board (polycraft/cartes/facade/generateur/design.py)
 COLS, ROWS = [74.0, 104.0, 331.0, 361.0], [34.7, 72.7]
 ENC_C = [(x, y) for y in ROWS for x in COLS]
 VOL_C, JOY_C = (395.0, 34.7), (395.0, 72.7)

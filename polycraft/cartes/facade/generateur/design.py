@@ -13,10 +13,11 @@ Coordinates are panel millimetres (origin = top-left corner of the 435 x 240 mm 
 as the Polycraft panel design. The KiCad board adds OFFSET.
 """
 import math
+import os
 
 OFFSET = (20.0, 20.0)
 LIB = "/home/claude/lib"
-OWN = "/home/claude/hardware/sinecraft/polycraft/cartes/footprints"
+OWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "footprints")
 PLANES = ("GND", "+5V_LED")
 POWER_NETS = ("+5V", "VBUS_C", "VBUS_J")
 MID_NETS = ()

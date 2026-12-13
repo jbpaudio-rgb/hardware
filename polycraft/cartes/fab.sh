@@ -7,7 +7,7 @@ S=$2
 cp generateur/build/$S.kicad_pcb generateur/build/$S.kicad_sch .
 cp generateur/build/jlcpcb-bom.csv generateur/build/jlcpcb-cpl.csv generateur/build/$S-preview.png .
 [ -f generateur/build/pieces-a-souder.csv ] && cp generateur/build/pieces-a-souder.csv .
-[ -f $S.kicad_pro ] || sed "s/octavio-facade/$S/g" ../../../box/cartes/facade/octavio-facade.kicad_pro > $S.kicad_pro
+[ -f $S.kicad_pro ] || sed "s/octavio-facade/$S/g" ../../../sinecraft/box/cartes/facade/octavio-facade.kicad_pro > $S.kicad_pro
 T=$(mktemp -d)
 python3 - "$S" "$T" <<'EOF'
 import sys, pcbnew

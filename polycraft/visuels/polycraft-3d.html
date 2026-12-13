@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polycraft en 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#202124;overflow:hidden;font-family:'Barlow Condensed',system-ui,sans-serif}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+  .bar button{font:600 15px 'Barlow Condensed',sans-serif;letter-spacing:.5px;color:#eee;background:#2c2d30;border:1px solid #444;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
+  .bar button:hover{background:#3a3b3f}
+  .hint{position:fixed;left:16px;top:14px;color:#b9b9b9;font-size:14px;line-height:1.35;max-width:300px}
+  .hint b{color:#fff;font-family:'Silkscreen',monospace;font-weight:400;font-size:16px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hint"><b>POLYCRAFT</b><br>Glisse pour tourner, pince ou molette pour zoomer.<br>Touche le clavier pour jouer, les boutons 1-4 et les 16 pas pour les allumer.</div>
+<div class="bar">
+  <button data-v="trois">3/4</button>
+  <button data-v="dessus">Dessus</button>
+  <button data-v="joueur">Joueur</button>
+  <button data-v="arriere">Arrière</button>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const W = 435, D = 220, H = 40;                 // body, mm
+const P = (x, z) => [x - W / 2, z - D / 2];     // façade mm -> scene
+const COLORS = ['#ff8a2a', '#3fa9f5', '#7ed957', '#c77dff'];
+let part = 0;
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#202124');
+const camera = new THREE.PerspectiveCamera(35, 1, 5, 5000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.target.set(0, 20, 0);
+controls.minDistance = 180; controls.maxDistance = 1400;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#2a2a2a', 1.1));
+const sun = new THREE.DirectionalLight('#ffffff', 2.2);
+sun.position.set(-260, 520, 380);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -320, right: 320, top: 220, bottom: -220, near: 50, far: 1500 });
+scene.add(sun);
+const fill = new THREE.DirectionalLight('#9fb4ff', 0.5); fill.position.set(400, 200, -300); scene.add(fill);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshStandardMaterial({ color: '#2a2b2e', roughness: 1 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- helpers ----------
+function roundRect(s, x0, y0, x1, y1, r) {
+  s.moveTo(x0 + r, y0); s.lineTo(x1 - r, y0); s.quadraticCurveTo(x1, y0, x1, y0 + r);
+  s.lineTo(x1, y1 - r); s.quadraticCurveTo(x1, y1, x1 - r, y1);
+  s.lineTo(x0 + r, y1); s.quadraticCurveTo(x0, y1, x0, y1 - r);
+  s.lineTo(x0, y0 + r); s.quadraticCurveTo(x0, y0, x0 + r, y0);
+}
+// a rectangle in façade mm as a shape in the scene's plan (shape y = -scene z)
+function rectShape(x0, z0, x1, z1, r, path) {
+  const s = path || new THREE.Shape();
+  const [a, b] = P(x0, z0), [c, d] = P(x1, z1);
+  roundRect(s, a, -d, c, -b, r);
+  return s;
+}
+function slab(shape, y0, h, mat, bevel = 0) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3, curveSegments: 10 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
+  const m = new THREE.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+}
+function label(text, x, z, size, opts = {}) {
+  const font = opts.font || `700 ${size * 10}px 'Barlow Condensed'`;
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  g.font = font; const w = Math.ceil(g.measureText(text).width) + 8, h = Math.ceil(size * 13);
+  c.width = w; c.height = h; g.font = font; g.fillStyle = opts.color || '#f2f2f2';
+  g.textBaseline = 'middle'; g.textAlign = 'center'; if (opts.spacing) g.letterSpacing = opts.spacing;
+  g.fillText(text, w / 2, h / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w / 10, h / 10), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+  m.rotation.x = -Math.PI / 2;
+  const [sx, sz] = P(x, z);
+  m.position.set(opts.left ? sx + w / 20 : sx, (opts.y ?? H) + 0.06, sz);
+  scene.add(m); return m;
+}
+
+await document.fonts.load("700 40px 'Barlow Condensed'");
+await document.fonts.load("40px 'Silkscreen'");
+
+// ---------- body: black 3D print, keyboard well cut out ----------
+const bodyMat = new THREE.MeshStandardMaterial({ color: '#1b1b1c', roughness: 0.82, metalness: 0.05 });
+// the keyboard section is open at the front: no frame in front of the keys, only the two side walls
+slab(rectShape(0, 0, W, 122, 12), 0, H, bodyMat);
+slab(rectShape(0, 100, W, 122, 1), 0, H, bodyMat);
+slab(rectShape(0, 108, 6.5, D, 3), 0, H, bodyMat);
+// left of the keys (wheels, OCT): the case comes forward to the front, flush with the top of the white keys
+slab(rectShape(0, 122, 60.5, D, 3), 0, 36, bodyMat);
+slab(rectShape(428.5, 108, W, D, 3), 0, H, bodyMat);
+slab(rectShape(5, 122, 430, D, 1), 0, 18, new THREE.MeshStandardMaterial({ color: '#0d0d0e', roughness: 0.9 }));
+// print layer lines on the sides
+const lines = document.createElement('canvas'); lines.width = 4; lines.height = 64;
+{ const g = lines.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 4, 64); g.fillStyle = '#6a6a6a'; for (let y = 0; y < 64; y += 4) g.fillRect(0, y, 4, 1); }
+
+// ---------- screen ----------
+const GW = 143.4, GH = 91.5, GX = W / 2 - GW / 2, GY = 8;
+slab(rectShape(GX - 2, GY - 2, GX + GW + 2, GY + GH + 2, 3), H, 0.6, new THREE.MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.3 }));
+const sc = document.createElement('canvas'); sc.width = 1434; sc.height = 915;
+const screenTex = new THREE.CanvasTexture(sc); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(GW, GH), new THREE.MeshBasicMaterial({ map: screenTex }));
+screen.rotation.x = -Math.PI / 2;
+{ const [sx, sz] = P(GX + GW / 2, GY + GH / 2); screen.position.set(sx, H + 0.65, sz); }
+scene.add(screen);
+const VALS = [0.6, 0.35, 0.7, 0.2, 0.15, 0.45, 0.7, 0.5];
+const NAMES = ['CUTOFF', 'RESO', 'ENV AMT', 'KEY TRK', 'ATTACK', 'DECAY', 'DRIVE', 'TYPE'];
+function drawScreen() {
+  const g = sc.getContext('2d'), col = COLORS[part];
+  g.fillStyle = '#060606'; g.fillRect(0, 0, 1434, 915); g.save(); g.translate(160, 140);
+  g.font = "600 46px 'Barlow Condensed'"; g.fillStyle = '#d0d0d0'; g.textBaseline = 'top';
+  g.fillText(`PART ${part + 1} · MINI`, 40, 34); g.textAlign = 'right'; g.fillStyle = col; g.fillText('FILTER', 1073, 34); g.textAlign = 'left';
+  g.fillStyle = '#222'; g.fillRect(40, 100, 1033, 3);
+  for (let i = 0; i < 8; i++) {
+    const cx = 160 + (i % 4) * 264, cy = 230 + Math.floor(i / 4) * 230, r = 62;
+    g.lineWidth = 14; g.lineCap = 'round';
+    g.strokeStyle = '#262626'; g.beginPath(); g.arc(cx, cy, r, 0.75 * Math.PI, 2.25 * Math.PI); g.stroke();
+    g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, 0.75 * Math.PI, (0.75 + 1.5 * VALS[i]) * Math.PI); g.stroke();
+    g.fillStyle = '#e8e8e8'; g.font = "600 34px 'Barlow Condensed'"; g.textAlign = 'center';
+    g.fillText(String(Math.round(VALS[i] * 127)), cx, cy - 18);
+    g.fillStyle = '#a8a8a8'; g.font = "600 32px 'Barlow Condensed'"; g.fillText(NAMES[i], cx, cy + 78); g.textAlign = 'left';
+  }
+  g.restore(); screenTex.needsUpdate = true;
+}
+
+// ---------- encoders with LED rings ----------
+const knobMat = new THREE.MeshStandardMaterial({ color: '#2a2a2b', roughness: 0.55, metalness: 0.1 });
+const lineMat = new THREE.MeshStandardMaterial({ color: '#f0f0f0', roughness: 0.4 });
+const ledOff = new THREE.MeshStandardMaterial({ color: '#2a2a2a', roughness: 0.6 });
+const ledMats = COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6 }));
+const ringLeds = [];   // {mesh, on}
+function knob(x, z, d, h, v) {
+  const grp = new THREE.Group();
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(d / 2 * 0.94, d / 2, h, 40), knobMat);
+  cap.position.y = h / 2; cap.castShadow = true; grp.add(cap);
+  const skirt = new THREE.Mesh(new THREE.CylinderGeometry(d / 2 + 1.2, d / 2 + 1.2, 1.6, 40), knobMat);
+  skirt.position.y = 0.8; grp.add(skirt);
+  const ln = new THREE.Mesh(new THREE.BoxGeometry(1, 0.4, d * 0.36), lineMat);
+  ln.position.set(0, h + 0.2, -d * 0.26); grp.add(ln);
+  grp.rotation.y = -(-135 + 270 * v) * Math.PI / 180;
+  const [sx, sz] = P(x, z); grp.position.set(sx, H, sz); scene.add(grp); return grp;
+}
+const ledGeo = new THREE.CylinderGeometry(0.9, 0.9, 0.5, 12);
+function ring(x, z, v) {
+  for (let k = 0; k < 12; k++) {
+    const a = (15 + 30 * k) * Math.PI / 180, order = (k + 3) % 12;
+    const m = new THREE.Mesh(ledGeo, ledOff);
+    const [sx, sz] = P(x + 11 * Math.cos(a), z + 11 * Math.sin(a)); m.position.set(sx, H + 0.25, sz);
+    scene.add(m); ringLeds.push({ m, on: order < Math.round(v * 12) });
+  }
+}
+const cols = [74, 104, 331, 361];
+cols.forEach((x, i) => [34.7, 72.7].forEach((z, j) => { const v = VALS[(i % 2) + 2 * j + (i > 1 ? 4 : 0)]; ring(x, z, v); knob(x, z, 13, 15, v); }));
+knob(395, 34.7, 11, 13, 0.65);
+label('VOLUME', 395, 46.5, 3.2);
+{ // joystick (Alps RKJXV, as on the Sinecraft), under the volume
+  const [jx, jz] = P(395, 72.7);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(14, 1.2, 14), new THREE.MeshStandardMaterial({ color: '#151515', roughness: 0.8 }));
+  base.position.set(jx, H + 0.6, jz); scene.add(base);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.2, 8, 20), new THREE.MeshStandardMaterial({ color: '#3a3a3a', metalness: 0.4, roughness: 0.4 }));
+  stick.position.set(jx, H + 4, jz); stick.castShadow = true; scene.add(stick);
+  const capJ = new THREE.Mesh(new THREE.CylinderGeometry(5, 5.5, 4, 32), knobMat);
+  capJ.position.set(jx, H + 9, jz); capJ.castShadow = true; scene.add(capJ);
+  const dish = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.5, 8, 32), new THREE.MeshStandardMaterial({ color: '#202020', roughness: 0.6 }));
+  dish.rotation.x = Math.PI / 2; dish.position.set(jx, H + 11.05, jz); scene.add(dish);
+}
+
+// ---------- buttons ----------
+const capMat = new THREE.MeshStandardMaterial({ color: '#262628', roughness: 0.6 });
+const stripMat = new THREE.MeshStandardMaterial({ color: '#0f0f10', roughness: 0.9 });
+const clickables = [];
+const capLeds = [];    // {m, isOn()}
+function capLabel(text, x, z, size, y) { return label(text, x, z, size, { y }); }
+function cap(x, z, w, d, h, text, size, isOn, onClick, ledAt) {
+  const m = slab(rectShape(x - w / 2, z - d / 2, x + w / 2, z + d / 2, 2), H, h, capMat, 0.6);
+  if (text) capLabel(text, x, z, size, H + h + 0.6);
+  const led = new THREE.Mesh(ledGeo, ledOff); const [lx, lz] = ledAt ? P(x + ledAt[0], z + ledAt[1]) : P(x, z - d / 2 - 3.2); led.position.set(lx, H + 0.25, lz); scene.add(led);
+  capLeds.push({ m: led, isOn });
+  if (onClick) { m.userData.click = onClick; clickables.push(m); }
+  return m;
+}
+slab(rectShape(11, 27, 49, 78, 5), H, 0.3, stripMat);
+[0, 1, 2, 3].forEach((k) => cap(20.5 + 19 * (k % 2), 40 + 26 * Math.floor(k / 2), 16.3, 15.3, 4, String(k + 1), 6, () => part === k, () => { part = k; refresh(); }));
+const PAGES = ['ENGINE', 'VOICE', '+', 'FILTER', 'ENV', 'MOD', 'SEQ', 'FX', 'MIXER'];
+const P0 = W / 2 - 19 * 4;
+slab(rectShape(117, 7, 142.5, 100.4, 5), H, 0.3, stripMat);
+slab(rectShape(W - 142.5, 16.5, W - 117, 90.9, 5), H, 0.3, stripMat);
+let page = 3;
+PAGES.forEach((n, k) => { const left = k < 5; cap(left ? 133.3 : W - 133.3, left ? 15.7 + 19 * k : 25.2 + 19 * (k - 5), 16.3, 15.3, 4, n, n === '+' ? 5 : 2.9, () => page === k, () => { page = k; refresh(); }, [left ? -11.5 : 11.5, 0]); });
+label('POLYCRAFT', 10, 9, 4.2, { left: true, font: "52px 'Silkscreen'", spacing: '6px' });
+label('ocTavio', 10, 16.5, 3.0, { left: true, color: '#9a9a9a' });
+
+// 16 backlit step buttons
+const steps = [1,0,0,0, 1,0,1,0, 1,0,0,1, 1,0,1,0];
+const stepMeshes = [];
+const stepOff = new THREE.MeshStandardMaterial({ color: '#2b2b2d', roughness: 0.5 });
+const stepOn = COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.3, roughness: 0.35 }));
+for (let i = 0; i < 16; i++) {
+  const cx = 72 + 22 * i + 6 * Math.floor(i / 4), cz = 111.5;
+  const m = slab(rectShape(cx - 5, cz - 5, cx + 5, cz + 5, 1.5), H, 3, stepOff, 0.4);
+  m.userData.click = () => { steps[i] ^= 1; refresh(); };
+  clickables.push(m); stepMeshes.push(m);
+  label(String(i + 1), cx, cz - 9.2, 2.6, { color: '#8a8a8a' });
+}
+
+// ---------- keyboard section ----------
+const white = new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.45 });
+const black = new THREE.MeshStandardMaterial({ color: '#141414', roughness: 0.4 });
+const keyW = 16.5, kx = 62, kz = 126, kl = 94;
+const keys = [];
+const WHITE_SEMI = [0, 2, 4, 5, 7, 9, 11];
+for (let i = 0; i < 22; i++) {
+  const m = slab(rectShape(kx + i * keyW + 0.4, kz, kx + (i + 1) * keyW - 0.4, kz + kl, 1.2), 24, 12, white);
+  m.userData.note = 48 + Math.floor(i / 7) * 12 + WHITE_SEMI[i % 7]; m.userData.y0 = 24; keys.push(m);
+}
+for (let i = 0; i < 21; i++) if ([0, 1, 3, 4, 5].includes(i % 7)) {
+  const x = kx + (i + 1) * keyW;
+  const m = slab(rectShape(x - 4.75, kz, x + 4.75, kz + 56, 1), 36, 7, black);
+  m.userData.note = 48 + Math.floor(i / 7) * 12 + WHITE_SEMI[i % 7] + 1; m.userData.y0 = 32; keys.push(m);
+}
+keys.forEach((k) => { k.userData.click = () => play(k); clickables.push(k); });
+// wheels
+const wheelMat = new THREE.MeshStandardMaterial({ color: '#2c2c2e', roughness: 0.7 });
+[[21, 'PITCH'], [43, 'MOD']].forEach(([x, n]) => {
+  slab(rectShape(x - 7, 130, x + 7, 184, 2.5), 36, 0.4, new THREE.MeshStandardMaterial({ color: '#070707', roughness: 0.9 }));
+  const w = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 10, 48), wheelMat);
+  w.rotation.z = Math.PI / 2; const [sx, sz] = P(x, 157); w.position.set(sx, 20, sz); w.castShadow = true; scene.add(w);
+  label(n, x, 189, 2.8, { y: 36.4 });
+});
+cap(21, 204, 14, 10, 3, 'OCT -', 2.4, () => false, null).position.y -= 4;
+cap(43, 204, 14, 10, 3, 'OCT +', 2.4, () => false, null).position.y -= 4;
+// those two sit on the lower part beside the keys: move their labels and LEDs down too
+scene.children.filter((o) => o.isMesh && o.position.y > H - 0.1 && (() => { const z = o.position.z + D / 2; const x = o.position.x + W / 2; return z > 193 && x < 55; })()).forEach((o) => { o.position.y -= 4; });
+
+// ---------- rear panel (as on the Sinecraft) ----------
+const holeMat = new THREE.MeshStandardMaterial({ color: '#050505', roughness: 1 });
+const metal = new THREE.MeshStandardMaterial({ color: '#9a9a9a', metalness: 0.8, roughness: 0.35 });
+const REAR = [['POWER', 70, 5], ['USB-C', 110, 0], ['OUT L', 150, 6.5], ['OUT R', 175, 6.5], ['PHONES', 205, 4], ['LINE IN', 228, 3], ['MIDI OUT', 250, 3], ['MIDI IN', 272, 3]];
+REAR.forEach(([n, xr, r]) => {
+  const x = W - xr;   // seen from behind, left is the synth's right
+  const [sx] = P(x, 0);
+  if (r === 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(10, 4, 1), holeMat); m.position.set(sx, 20, -D / 2 - 0.3); scene.add(m); }
+  else {
+    const ringM = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.5, r + 1.5, 1.2, 32), metal); ringM.rotation.x = Math.PI / 2; ringM.position.set(sx, 20, -D / 2 - 0.4); scene.add(ringM);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1.4, 32), holeMat); h.rotation.x = Math.PI / 2; h.position.set(sx, 20, -D / 2 - 0.5); scene.add(h);
+  }
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 160; c.height = 34;
+  g.font = "700 26px 'Barlow Condensed'"; g.fillStyle = '#e6e6e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 80, 17);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const l = new THREE.Mesh(new THREE.PlaneGeometry(16, 3.4), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+  l.rotation.y = Math.PI; l.position.set(sx, 31, -D / 2 - 0.2); scene.add(l);
+});
+{ // ocTavio on the back, like the Sinecraft
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 600; c.height = 120;
+  g.font = "700 96px 'Barlow Condensed'"; g.fillStyle = '#efefef'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ocTavio', 300, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const l = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+  l.rotation.y = Math.PI; const [sx] = P(W - 360, 0); l.position.set(sx, 21, -D / 2 - 0.2); scene.add(l);
+}
+
+// ---------- state ----------
+function refresh() {
+  ringLeds.forEach((r) => { r.m.material = r.on ? ledMats[part] : ledOff; });
+  capLeds.forEach((c) => { c.m.material = c.isOn() ? ledMats[part] : ledOff; });
+  stepMeshes.forEach((m, i) => { m.material = steps[i] ? stepOn[part] : stepOff; });
+  drawScreen();
+}
+refresh();
+
+// ---------- sound ----------
+let ac;
+function play(k) {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  const f = 440 * Math.pow(2, (k.userData.note - 69) / 12), t = ac.currentTime;
+  const o = ac.createOscillator(), o2 = ac.createOscillator(), flt = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = 'sawtooth'; o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f * 1.004;
+  flt.type = 'lowpass'; flt.Q.value = 4; flt.frequency.setValueAtTime(f * 8, t); flt.frequency.exponentialRampToValueAtTime(f * 1.5, t + 0.5);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+  o.connect(flt); o2.connect(flt); flt.connect(g); g.connect(ac.destination);
+  o.start(t); o2.start(t); o.stop(t + 1); o2.stop(t + 1);
+  k.position.y = -1.5; k.rotation.x = 0; setTimeout(() => { k.position.y = 0; }, 160);
+}
+
+// ---------- picking ----------
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const r = canvas.getBoundingClientRect();
+  ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(clickables)[0];
+  if (hit && hit.object.userData.click) hit.object.userData.click();
+});
+
+// ---------- views ----------
+const VIEWS = {
+  trois: [[-330, 420, 520], [0, 15, 10]],
+  dessus: [[0, 760, 1], [0, 0, 0]],
+  joueur: [[0, 250, 520], [0, 20, -10]],
+  arriere: [[160, 190, -560], [0, 20, 0]]
+};
+let anim = null;
+function go(v) {
+  const [p, t] = VIEWS[v];
+  anim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(...p), t1: new THREE.Vector3(...t), s: performance.now() };
+}
+document.querySelectorAll('.bar button').forEach((b) => b.addEventListener('click', () => go(b.dataset.v)));
+camera.position.set(...VIEWS.trois[0]); controls.target.set(...VIEWS.trois[1]);
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w < h ? 55 : 35; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+renderer.setAnimationLoop(() => {
+  if (anim) {
+    const k = Math.min(1, (performance.now() - anim.s) / 700), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.t0, anim.t1, e);
+    if (k >= 1) anim = null;
+  }
+  controls.update(); renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

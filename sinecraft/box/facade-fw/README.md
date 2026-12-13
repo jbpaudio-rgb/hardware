@@ -3,7 +3,7 @@
 The firmware of the front-panel board: a USB-MIDI device that reads the 9 encoders, the 14 buttons and the volume pot,
 and drives the 110 WS2812B LEDs. The protocol is in [PROTOCOLE.md](PROTOCOLE.md).
 
-The same source also drives the Polycraft's panel (`sinecraft/polycraft/cartes/facade`: 40 buttons, 125 LEDs, encoder 1
+The same source also drives the Polycraft's panel (`polycraft/cartes/facade`: 40 buttons, 125 LEDs, encoder 1
 on GPIO 23/24): that is `polycraft_facade.uf2`, built with `POLYCRAFT` defined (see PROTOCOLE.md, Polycraft).
 
 ## Flash it

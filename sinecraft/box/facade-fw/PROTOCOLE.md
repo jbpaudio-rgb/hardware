@@ -50,7 +50,7 @@ La façade limite elle-même le courant total des LED à environ 1,2 A.
 - Modulation : octavio-box lit CC 25 et 26. Page MOD > JOY XY : destination et quantité pour X et pour Y. Dès que l'une est réglée, le joystick module la partie et ne navigue plus sur les pages (les boutons de page et les onglets le font). Dans les menus qui en ont besoin (sons, nom, liste CUSTOM, octave du clavier, choix d'un effet, presets, tempo), il navigue et sa modulation se met en pause.
 
 ## Polycraft (v1.3)
-Le même programme, compilé avec `POLYCRAFT` (cible `polycraft_facade`, fichier `polycraft_facade.uf2`), pilote la carte de façade du Polycraft (`sinecraft/polycraft/cartes/facade`). Le périphérique USB s'appelle **Octavio Facade Polycraft** ; octavio-box le trouve comme l'autre, par « Octavio Facade ».
+Le même programme, compilé avec `POLYCRAFT` (cible `polycraft_facade`, fichier `polycraft_facade.uf2`), pilote la carte de façade du Polycraft (`polycraft/cartes/facade`). Le périphérique USB s'appelle **Octavio Facade Polycraft** ; octavio-box le trouve comme l'autre, par « Octavio Facade ».
 
 Tout ce qui précède reste vrai, avec ces différences :
 
