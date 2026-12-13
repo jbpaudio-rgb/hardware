@@ -16,6 +16,7 @@ Synthé virtual analog polyphonique 4 voix, volontairement simple, sur **Daisy S
 | [`firmware/`](firmware/README.md) | Code C++ (libDaisy), `PolyProto.bin` prêt à flasher, captures de l'écran |
 | [`cartes/`](cartes/LISEZMOI.md) | Façade PCB et carte principale (KiCad 7), Gerbers + BOM + CPL pour JLCPCB, schéma, générateur Python |
 | [`boitier/`](boitier/LISEZMOI.md) | Boîtier imprimé d'une pièce : STL et source OpenSCAD |
+| [`simulateur/`](simulateur/index.html) | Simulateur web jouable : même moteur et mêmes écrans que le firmware, façade aux vraies cotes |
 | [`COMMANDE.md`](COMMANDE.md) | Ce qui a été commandé pour le premier prototype (JLCPCB, JLC3DP, DigiKey avec liens), ce qui reste à acheter, câblage des JST |
 
 Statut : **prototype v1 commandé le 13 décembre 2026** (2 appareils), pas encore monté. Les connexions, le contrôle de KiCad et le firmware sont vérifiés ; le son, le MIDI et la mécanique restent à confirmer sur la première carte.
