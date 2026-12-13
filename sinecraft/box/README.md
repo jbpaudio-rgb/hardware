@@ -84,9 +84,10 @@ when the terminal closes (as a service). Fonts: DejaVu Sans Condensed (`third_pa
 ## The hidden games
 
 An easter egg: hold **+** (the PAGE 2 key) and press a part button **1-4** (or type
-`games`) and a menu of little games takes the screen, playing that part; + and a part button again leaves (`ui/Games.h`, `ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`): WAVE TUNNEL, SKY
-PATCH and SINE QUEST (3D); PIXEL JUMP, MONKEY JAM, BRICKS, SIMON, EAR TRAINER, SNAKE and FILTER RIDER (2D); ORBITS,
-RAIN POND, CELLS and BEAT BUGS (generative, they play by themselves). They have no sound of their own: they play the selected part like a
+`games`) and a menu of little games takes the screen, playing that part; + and a part button again leaves (`ui/Games.h`,
+`ui/GamesCore.h`, `ui/GamesList.h`, `ui/GamesMore.h`, `ui/GamesCraft.h`): WAVE TUNNEL, SKY PATCH, SINE QUEST and NOTE
+CRAFT (3D); PIXEL JUMP, MONKEY JAM, BRICKS, SIMON, EAR TRAINER, SNAKE and FILTER RIDER (2D); ORBITS, RAIN POND, CELLS,
+WILD LANDS and BEAT BUGS (generative, they play by themselves). They have no sound of their own: they play the selected part like a
 sequencer, notes on a synth engine and drum hits on DR8, DFAM or SAMPLER, in the part's key (the QUANTIZER's key and
 scale, else A minor pentatonic; a note played on a keyboard sets the key, and the drone follows it) and at the box's
 tempo. Their rhythms go through the box's own step player (`Box::gameRun`, 32 steps x 12 lanes on the audio thread), so

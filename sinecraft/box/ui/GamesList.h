@@ -599,16 +599,17 @@ struct MonkeyJam : Game {
 } // namespace ui
 
 #include "GamesMore.h"
+#include "GamesCraft.h"
 
 namespace ui {
 namespace games {
 
 inline std::vector<std::unique_ptr<Game>> makeGames() {   // 3D, then 2D, then the generative ones
     std::vector<std::unique_ptr<Game>> v;
-    v.push_back(std::make_unique<WaveTunnel>()); v.push_back(std::make_unique<SkyPatch>()); v.push_back(std::make_unique<SineQuest>());
+    v.push_back(std::make_unique<WaveTunnel>()); v.push_back(std::make_unique<SkyPatch>()); v.push_back(std::make_unique<SineQuest>()); v.push_back(std::make_unique<NoteCraft>());
     v.push_back(std::make_unique<PixelJump>()); v.push_back(std::make_unique<MonkeyJam>()); v.push_back(std::make_unique<Bricks>()); v.push_back(std::make_unique<Simon>());
     v.push_back(std::make_unique<EarTrainer>()); v.push_back(std::make_unique<Snake>()); v.push_back(std::make_unique<FilterRider>());
-    v.push_back(std::make_unique<Orbits>()); v.push_back(std::make_unique<RainPond>()); v.push_back(std::make_unique<Cells>()); v.push_back(std::make_unique<BeatBugs>());
+    v.push_back(std::make_unique<Orbits>()); v.push_back(std::make_unique<RainPond>()); v.push_back(std::make_unique<Cells>()); v.push_back(std::make_unique<WildLands>()); v.push_back(std::make_unique<BeatBugs>());
     return v;
 }
 
