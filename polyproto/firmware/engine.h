@@ -17,7 +17,7 @@ enum Param
     P_L1RATE, P_L1AMT, P_L2RATE, P_L2AMT,
     P_VOL,
     P_KNOB_COUNT, // 19 boutons rotatifs
-    P_L1DST = P_KNOB_COUNT, P_L2DST, P_MODE, P_OSCA, P_OSCB, P_L1WAV, P_L2WAV,
+    P_L1DST = P_KNOB_COUNT, P_L2DST, P_MODE, P_OSCA, P_OSCB, P_L1WAV, P_L2WAV, P_FTYPE,
     P_COUNT
 };
 
@@ -29,6 +29,7 @@ enum LfoDest
     DST_NOISE, DST_CUTOFF, DST_RESO, DST_HPF, DST_AMP,
     DST_COUNT
 };
+enum FilterType { FT_LADDER = 0, FT_SEM, FT_MS20, FT_DIODE, FT_COUNT };
 enum LfoWave { LW_TRI = 0, LW_SINE, LW_SAWDN, LW_SAWUP, LW_SQUARE, LW_SH, LW_COUNT };
 
 static constexpr float kBT[11] = {-24, -17, -12, -5, 0, 0.08f, 0.2f, 7, 12, 19, 24};
@@ -56,7 +57,7 @@ class Engine
         float    a[5] = {0, .3f, .6f, .1f, .8f}, b[5] = {0, .3f, .6f, .1f, .8f};
         float    s[4] = {}, t[3] = {}, d4 = 0, d5 = 0; // ladder
         float    dr = 0, dt = 0;          // dérive d'accord
-        float    tu = 0, rq = 0;          // coefficients du ladder
+        float    tu = 0, rq = 0, fh = 0;  // coefficients du filtre
         int      cnt = 0;
     };
 
@@ -179,6 +180,12 @@ class Engine
         const int   lw[2] = {(int)lrintf(p[P_L1WAV]), (int)lrintf(p[P_L2WAV])};
         const float lk    = 1.f - expf(-1.f / (.002f * sr)); // 2 ms : carré et S&H sans clic
         const int   modeA = (int)lrintf(p[P_OSCA]), modeB = (int)lrintf(p[P_OSCB]);
+        const int   ft    = (int)lrintf(p[P_FTYPE]);
+        if(ft != ft_) // nouveau type de filtre : on repart d'un état propre
+        {
+            ft_ = ft;
+            for(auto &v : v_) { for(auto &x : v.s) x = 0; for(auto &x : v.t) x = 0; v.d4 = v.d5 = 0; }
+        }
         const float bnd   = bend * bendRange;
 
         for(size_t i = 0; i < N; i++)
@@ -242,17 +249,33 @@ class Engine
                 float sb = Osc(v.b, Mtof(base + tB + mPB - v.dr * .7f), wfB, modeB, ssB);
                 float x  = (sa * mA + sb * mB + nz * noise) * .75f;
 
-                if(!(i & 1)) // coefficients du ladder un échantillon sur deux
+                if(!(i & 1)) // coefficients du filtre un échantillon sur deux
                 {
                     float fc = Mtof(cut + fenv * v.env + (v.n - 60) * .5f + kVC[vi]);
                     if(fc > sr * .45f) fc = sr * .45f;
                     if(fc < 15) fc = 15;
                     float f = fc / sr, f2 = f * f;
-                    float fcr = 1.873f * f2 * f + .4955f * f2 - .649f * f + .9988f;
-                    v.tu = 1 - expf(-3.14159265f * f * fcr); // 2 pi (f/2) : suréchantillonné
-                    v.rq = 4.f * res * 1.02f * (-3.9364f * f2 + 1.8409f * f + .9968f);
+                    if(ft == FT_LADDER || ft == FT_DIODE)
+                    {
+                        float fcr = 1.873f * f2 * f + .4955f * f2 - .649f * f + .9988f;
+                        v.tu = 1 - expf(-3.14159265f * f * fcr); // 2 pi (f/2) : suréchantillonné
+                        v.rq = ft == FT_LADDER ? 4.f * res * 1.02f * (-3.9364f * f2 + 1.8409f * f + .9968f) : 12.5f * res;
+                    }
+                    else
+                    {
+                        float g = tanf(1.5707963f * f), R = ft == FT_SEM ? 1 - .97f * res : 1.05f - 1.7f * res;
+                        v.tu = g; v.rq = R; v.fh = 1 / (1 + 2 * R * g + g * g);
+                    }
                 }
-                sum += Ladder(v, x * .6f) * v.ea * mAmp; // niveau d'entrée : un peu de saturation sur les sons forts, pas plus
+                float y;
+                switch(ft)
+                {
+                    case FT_SEM: y = Svf(v, x, false); break;
+                    case FT_MS20: y = Svf(v, x, true); break;
+                    case FT_DIODE: y = Diode(v, x * .9f); break;
+                    default: y = Ladder(v, x * .8f); // gras : les étages saturent dès que ça joue fort
+                }
+                sum += y * v.ea * mAmp;
             }
             sum *= gain;
             hlp_ += ha_ * (sum - hlp_);
@@ -269,6 +292,7 @@ class Engine
     float    sm_[P_KNOB_COUNT] = {};
     float    sh_[2] = {}, lo_[2] = {};
     uint32_t cyc_[2] = {};
+    int      ft_ = -1;
     bool     smInit_ = false;
 
     int Mode() const { return (int)lrintf(p[P_MODE]); }
@@ -391,7 +415,7 @@ class Engine
     }
 
     // Ladder 4 pôles façon Moog (modèle de Huovilainen), chaque étage sature, suréchantillonné x2
-    static inline float Ladder(Voice &v, float in)
+    __attribute__((noinline)) static float Ladder(Voice &v, float in)
     {
         const float tune = v.tu, rq = v.rq;
         for(int j = 0; j < 2; j++)
@@ -406,7 +430,45 @@ class Engine
             v.d5 = (v.s[3] + v.d4) * .5f;
             v.d4 = v.s[3];
         }
-        return v.d5 * (1 + .7f * rq) * 1.6f; // compense en partie la perte de grave quand la résonance monte (comme sur un vrai ladder, il en reste un peu)
+        return v.d5 * (1 + .5f * rq) * 1.5f; // le grave baisse quand la résonance monte, comme sur un vrai Moog
+    }
+
+    // Diode ladder 3 pôles (18 dB/oct) façon TB-303 : rétroaction asymétrique, grave qui se creuse avec la résonance
+    __attribute__((noinline)) static float Diode(Voice &v, float in)
+    {
+        const float tune = v.tu, rq = v.rq;
+        for(int j = 0; j < 2; j++)
+        {
+            float fb = FastTanh(v.d5 * 1.3f + .45f) - .4219f; // diodes : très asymétrique, harmoniques paires, son « squelchy »
+            v.s[0] += tune * (FastTanh(in - rq * fb) - v.t[0]);
+            v.t[0] = FastTanh(v.s[0]);
+            v.s[1] += tune * (v.t[0] - v.t[1]);
+            v.t[1] = FastTanh(v.s[1]);
+            v.s[2] += tune * (v.t[1] - FastTanh(v.s[2]));
+            v.d5 = (v.s[2] + v.d4) * .5f;
+            v.d4 = v.s[2];
+        }
+        return v.d5 * (1 + .3f * rq) * 1.15f; // le grave se creuse franchement avec la résonance, comme une 303
+    }
+
+    // SVF 12 dB/oct à 2 fois la fréquence (TPT) avec un étage saturé dans la boucle :
+    // SEM (OTA, rond et doux) ou MS-20 (entrée poussée, écrêtage à diodes asymétrique, peut hurler)
+    __attribute__((noinline)) static float Svf(Voice &v, float in, bool ms)
+    {
+        const float g = v.tu, R = v.rq, h = v.fh;
+        float lp = 0;
+        if(ms) in = FastTanh(in * 3.f); // MS-20 : entrée poussée
+        for(int j = 0; j < 2; j++)
+        {
+            float hp = (in - (2 * R + g) * v.s[0] - v.s[1]) * h;
+            float v1 = g * hp, bp = v1 + v.s[0];
+            bp = ms ? (bp > 0 ? bp / (1 + .6f * bp) : bp / (1 - .45f * bp)) : FastTanh(bp * .35f) * 2.857f; // diodes dures et asymétriques / OTA très propre
+            v.s[0] = bp + v1;
+            float v2 = g * bp;
+            lp = v2 + v.s[1];
+            v.s[1] = lp + v2;
+        }
+        return ms ? lp * .75f : lp * 1.05f;
     }
 };
 #pragma GCC pop_options

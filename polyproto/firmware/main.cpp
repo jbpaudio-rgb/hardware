@@ -26,17 +26,18 @@ static const char *kParamName[P_COUNT] = {"WAVE A", "WAVE B", "OCT A", "TUNE B",
                                           "CUTOFF", "RESO", "ENV AMT", "HPF",
                                           "ATTACK", "DECAY", "SUSTAIN", "GLIDE",
                                           "LFO1 RATE", "LFO1 AMT", "LFO2 RATE", "LFO2 AMT",
-                                          "VOLUME", "LFO1 DEST", "LFO2 DEST", "MODE", "OSC A", "OSC B", "LFO1 WAVE", "LFO2 WAVE"};
+                                          "VOLUME", "LFO1 DEST", "LFO2 DEST", "MODE", "OSC A", "OSC B", "LFO1 WAVE", "LFO2 WAVE", "FILTER"};
 static const char *kModeName[3]        = {"POLY", "UNISON", "MONO"};
 static const char *kOscName[2]         = {"HARD", "SOFT"};
 static const char *kDstName[DST_COUNT] = {"PITCH", "PITCH B", "WAVE A", "WAVE B", "MIX",
                                           "NOISE", "CUTOFF", "RESO", "HPF", "AMP"};
+static const char *kFtName[FT_COUNT]   = {"LADDER", "SEM", "MS-20", "DIODE"};
 static const char *kLfoName[LW_COUNT]  = {"TRI", "SINE", "SAW DN", "SAW UP", "SQUARE", "S&H"};
 
 // ---------------------------------------------------------------- presets
 static constexpr int      kNameLen = 10;
 static constexpr int      kSlots   = 16;
-static constexpr uint32_t kMagic   = 0x504F4C33; // change quand le format des presets change
+static constexpr uint32_t kMagic   = 0x504F4C34; // change quand le format des presets change
 
 struct Preset
 {
@@ -56,16 +57,29 @@ struct Bank
 
 static const float kDefault[P_COUNT] = {.4f, .4f, .5f, .4f, .5f, 0, .6f, .3f, .4f, 0,
                                         .05f, .4f, .7f, 0, .4f, 0, .3f, 0, .7f,
-                                        DST_PITCH, DST_CUTOFF, MODE_POLY, OSC_HARD, OSC_HARD, LW_TRI, LW_TRI};
+                                        DST_PITCH, DST_CUTOFF, MODE_POLY, OSC_HARD, OSC_HARD, LW_TRI, LW_TRI, FT_LADDER};
 
-struct Tweak { int p; float v; };
-static void MakePreset(Preset &pr, const char *name, std::initializer_list<Tweak> t)
+// Presets d'usine en table compacte : nombre de réglages, puis paires (paramètre, valeur).
+// Valeur : réglage x 200 pour les boutons (0..200), choix direct pour les menus (mode, oscillateur, LFO, filtre).
+static const char *kFacName[] = {"INIT", "BRASS", "STRINGS", "PLUCK", "PAD", "MONO BASS", "UNI LEAD", "SOFT KEYS", "SOFT SWEEP", "RANDOMIZER"};
+static const uint8_t kFac[] = {
+    0, // INIT
+    11, P_WFA, 90, P_WFB, 90, P_TUNEB, 110, P_CUT, 76, P_RES, 40, P_FENV, 110, P_ATT, 44, P_DEC, 90, P_SUS, 130, P_L1AMT, 24, P_L1RATE, 84, // BRASS
+    13, P_FTYPE, FT_SEM, P_WFA, 0, P_WFB, 10, P_TUNEB, 100, P_CUT, 124, P_RES, 20, P_FENV, 20, P_ATT, 90, P_DEC, 120, P_SUS, 170, P_HP, 50, P_L2AMT, 50, P_L2RATE, 40, // STRINGS
+    11, P_FTYPE, FT_SEM, P_WFA, 140, P_WFB, 90, P_TUNEB, 160, P_MIX, 70, P_CUT, 60, P_RES, 90, P_FENV, 140, P_ATT, 0, P_DEC, 60, P_SUS, 0, // PLUCK
+    17, P_WFA, 20, P_WFB, 150, P_TUNEB, 120, P_NOISE, 30, P_CUT, 90, P_RES, 70, P_FENV, 40, P_ATT, 120, P_DEC, 140, P_SUS, 160, P_L1AMT, 70, P_L1RATE, 40, P_L1DST, DST_WAVEB, P_L1WAV, LW_SINE, P_L2AMT, 60, P_L2RATE, 30, P_L2WAV, LW_SINE, // PAD
+    12, P_MODE, MODE_MONO, P_WFA, 90, P_WFB, 180, P_OCTA, 50, P_MIX, 90, P_CUT, 50, P_RES, 110, P_FENV, 120, P_ATT, 0, P_DEC, 70, P_SUS, 60, P_GLIDE, 50, // MONO BASS
+    12, P_FTYPE, FT_MS20, P_MODE, MODE_UNISON, P_WFA, 40, P_WFB, 90, P_TUNEB, 140, P_CUT, 110, P_RES, 80, P_FENV, 70, P_ATT, 4, P_DEC, 80, P_SUS, 160, P_GLIDE, 40, // UNI LEAD
+    12, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 100, P_WFB, 200, P_TUNEB, 160, P_MIX, 70, P_CUT, 140, P_RES, 20, P_FENV, 30, P_ATT, 0, P_DEC, 100, P_SUS, 70, // SOFT KEYS
+    16, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 40, P_WFB, 120, P_TUNEB, 110, P_CUT, 100, P_RES, 100, P_ATT, 80, P_DEC, 120, P_SUS, 160, P_L1DST, DST_WAVEA, P_L1WAV, LW_SINE, P_L1AMT, 120, P_L1RATE, 30, P_L2AMT, 70, P_L2RATE, 20, // SOFT SWEEP
+    14, P_FTYPE, FT_DIODE, P_WFA, 40, P_WFB, 120, P_TUNEB, 140, P_CUT, 70, P_RES, 130, P_FENV, 50, P_ATT, 0, P_DEC, 70, P_SUS, 100, P_L1WAV, LW_SH, P_L1DST, DST_CUTOFF, P_L1AMT, 110, P_L1RATE, 90, // RANDOMIZER
+};
+
+static void SetName(Preset &pr, const char *name)
 {
     memset(pr.name, ' ', kNameLen);
     pr.name[kNameLen] = 0;
     for(int i = 0; i < kNameLen && name[i]; i++) pr.name[i] = name[i];
-    memcpy(pr.v, kDefault, sizeof(pr.v));
-    for(auto &x : t) pr.v[x.p] = x.v;
 }
 
 static Bank FactoryBank()
@@ -73,21 +87,22 @@ static Bank FactoryBank()
     Bank b;
     memset(&b, 0, sizeof(b));
     b.magic = kMagic; b.midiCh = 0; b.bendRange = 2; b.lastSlot = 0;
-    MakePreset(b.slot[0], "INIT", {});
-    MakePreset(b.slot[1], "BRASS", {{P_WFA, .45f}, {P_WFB, .45f}, {P_TUNEB, .55f}, {P_CUT, .38f}, {P_RES, .2f}, {P_FENV, .55f}, {P_ATT, .22f}, {P_DEC, .45f}, {P_SUS, .65f}, {P_L1AMT, .12f}, {P_L1RATE, .42f}});
-    MakePreset(b.slot[2], "STRINGS", {{P_WFA, 0}, {P_WFB, .05f}, {P_TUNEB, .5f}, {P_CUT, .62f}, {P_RES, .1f}, {P_FENV, .1f}, {P_ATT, .45f}, {P_DEC, .6f}, {P_SUS, .85f}, {P_HP, .25f}, {P_L2AMT, .25f}, {P_L2RATE, .2f}});
-    MakePreset(b.slot[3], "PLUCK", {{P_WFA, .7f}, {P_WFB, .45f}, {P_TUNEB, .8f}, {P_MIX, .35f}, {P_CUT, .3f}, {P_RES, .45f}, {P_FENV, .7f}, {P_ATT, 0}, {P_DEC, .3f}, {P_SUS, 0}});
-    MakePreset(b.slot[4], "PAD", {{P_WFA, .1f}, {P_WFB, .75f}, {P_TUNEB, .6f}, {P_NOISE, .15f}, {P_CUT, .45f}, {P_RES, .35f}, {P_FENV, .2f}, {P_ATT, .6f}, {P_DEC, .7f}, {P_SUS, .8f}, {P_L1AMT, .35f}, {P_L1RATE, .2f}, {P_L1DST, DST_WAVEB}, {P_L1WAV, LW_SINE}, {P_L2AMT, .3f}, {P_L2RATE, .15f}, {P_L2WAV, LW_SINE}});
-    MakePreset(b.slot[5], "MONO BASS", {{P_MODE, MODE_MONO}, {P_WFA, .45f}, {P_WFB, .9f}, {P_OCTA, .25f}, {P_MIX, .45f}, {P_CUT, .25f}, {P_RES, .55f}, {P_FENV, .6f}, {P_ATT, 0}, {P_DEC, .35f}, {P_SUS, .3f}, {P_GLIDE, .25f}});
-    MakePreset(b.slot[6], "UNI LEAD", {{P_MODE, MODE_UNISON}, {P_WFA, .2f}, {P_WFB, .45f}, {P_TUNEB, .7f}, {P_CUT, .55f}, {P_RES, .4f}, {P_FENV, .35f}, {P_ATT, .02f}, {P_DEC, .4f}, {P_SUS, .8f}, {P_GLIDE, .2f}});
-    MakePreset(b.slot[7], "SOFT KEYS", {{P_OSCA, OSC_SOFT}, {P_OSCB, OSC_SOFT}, {P_WFA, .5f}, {P_WFB, 1}, {P_TUNEB, .8f}, {P_MIX, .35f}, {P_CUT, .7f}, {P_RES, .1f}, {P_FENV, .15f}, {P_ATT, 0}, {P_DEC, .5f}, {P_SUS, .35f}});
-    MakePreset(b.slot[8], "SOFT SWEEP", {{P_OSCA, OSC_SOFT}, {P_OSCB, OSC_SOFT}, {P_WFA, .2f}, {P_WFB, .6f}, {P_TUNEB, .55f}, {P_CUT, .5f}, {P_RES, .5f}, {P_ATT, .4f}, {P_DEC, .6f}, {P_SUS, .8f}, {P_L1DST, DST_WAVEA}, {P_L1WAV, LW_SINE}, {P_L1AMT, .6f}, {P_L1RATE, .15f}, {P_L2AMT, .35f}, {P_L2RATE, .1f}});
-    MakePreset(b.slot[9], "RANDOMIZER", {{P_WFA, .2f}, {P_WFB, .6f}, {P_TUNEB, .7f}, {P_CUT, .35f}, {P_RES, .65f}, {P_FENV, .25f}, {P_ATT, 0}, {P_DEC, .35f}, {P_SUS, .5f}, {P_L1WAV, LW_SH}, {P_L1DST, DST_CUTOFF}, {P_L1AMT, .55f}, {P_L1RATE, .45f}});
-    for(int i = 10; i < kSlots; i++)
+    const uint8_t *t = kFac;
+    for(int i = 0; i < kSlots; i++)
     {
-        char n[12];
-        snprintf(n, sizeof(n), "USER %02d", i + 1);
-        MakePreset(b.slot[i], n, {});
+        Preset &pr = b.slot[i];
+        memcpy(pr.v, kDefault, sizeof(pr.v));
+        if(i < (int)(sizeof(kFacName) / sizeof(kFacName[0])))
+        {
+            SetName(pr, kFacName[i]);
+            for(int n = *t++; n > 0; n--, t += 2) pr.v[t[0]] = t[0] < P_KNOB_COUNT ? t[1] * (1.f / 200) : t[1];
+        }
+        else
+        {
+            char n[12];
+            snprintf(n, sizeof(n), "USER %02d", i + 1);
+            SetName(pr, n);
+        }
     }
     return b;
 }
@@ -277,9 +292,9 @@ static Screen   screen   = SCR_HOME;
 static int      popParam = -1;
 static uint32_t popStart = 0, popUntil = 0;
 static int      menuSel  = 0;
-static const char *kMenu[] = {"MODE", "OSC A", "OSC B", "LFO1 DEST", "LFO2 DEST", "LFO1 WAVE", "LFO2 WAVE", "MIDI CH", "BEND", "SAVE", "REVERT", "UPDATE"};
-static constexpr int kMenuCount = 12;
-enum { M_MODE, M_OSCA, M_OSCB, M_L1DST, M_L2DST, M_L1WAV, M_L2WAV, M_MIDICH, M_BEND, M_SAVE, M_REVERT, M_UPDATE };
+static const char *kMenu[] = {"MODE", "OSC A", "OSC B", "FILTER", "LFO1 DEST", "LFO2 DEST", "LFO1 WAVE", "LFO2 WAVE", "MIDI CH", "BEND", "SAVE", "REVERT", "UPDATE"};
+static constexpr int kMenuCount = 13;
+enum { M_MODE, M_OSCA, M_OSCB, M_FILTER, M_L1DST, M_L2DST, M_L1WAV, M_L2WAV, M_MIDICH, M_BEND, M_SAVE, M_REVERT, M_UPDATE };
 static int  saveSlot = 0, saveCur = 0;
 static char saveName[kNameLen + 1];
 static const char kChars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.#&+*";
@@ -354,8 +369,14 @@ static void PageOsc()
 // Réponse du filtre (passe-bas résonant + passe-haut) ; en pointillé, le sommet de l'enveloppe
 static void PageFilter()
 {
-    float k  = 2.f - 1.94f * cur[P_RES];
+    int   ft = (int)cur[P_FTYPE];
+    float rs = cur[P_RES];
+    float R  = ft == FT_SEM ? 1 - .985f * rs : 1.05f - 1.5f * rs;
+    if(R < .04f) R = .04f;
+    float K  = ft == FT_DIODE ? 7.2f * rs : 3.8f * rs; // ladder 4 pôles ou diode 3 pôles
     float fh = cur[P_HP] < .01f ? 0 : 20 * powf(100, cur[P_HP]);
+    Txt(0, 12, kFtName[ft]);
+    TxtR(127, 12, "UP/DN");
     for(int pass = 0; pass < 2; pass++)
     {
         float note = 20 + cur[P_CUT] * 115 + (pass ? cur[P_FENV] * 84 : 0);
@@ -364,8 +385,16 @@ static void PageFilter()
         int   prevY = -1;
         for(int x = 0; x < 128; x++)
         {
-            float f = 20.f * powf(1000.f, x / 127.f), r = f / fc;
-            float m = 1.f / sqrtf((1 - r * r) * (1 - r * r) + k * k * r * r);
+            float f = 20.f * powf(1000.f, x / 127.f), r = f / fc, m;
+            if(ft == FT_SEM || ft == FT_MS20) m = 1.f / sqrtf((1 - r * r) * (1 - r * r) + 4 * R * R * r * r);
+            else
+            {
+                float re = 1 - r * r, im = 2 * r; // (1 + jr)^2
+                if(ft == FT_DIODE) { float t = re - im * r; im = im + re * r; re = t; } // ^3
+                else { float t = re * re - im * im; im = 2 * re * im; re = t; }        // ^4
+                re += K;
+                m = (1 + K) / sqrtf(re * re + im * im);
+            }
             if(fh > 0) { float q = f / fh; m *= q / sqrtf(1 + q * q); }
             float db = 20 * log10f(m + 1e-6f);
             int   y  = 30 - (int)lrintf(db * .75f);
@@ -478,11 +507,12 @@ static void MenuValue(int item, char *s, size_t n)
     const Bank &b = storage.GetSettings();
     switch(item)
     {
-        case 0: snprintf(s, n, "%s", kModeName[(int)cur[P_MODE]]); break;
-        case 1: snprintf(s, n, "%s", kOscName[(int)cur[P_OSCA]]); break;
-        case 2: snprintf(s, n, "%s", kOscName[(int)cur[P_OSCB]]); break;
-        case 3: snprintf(s, n, "%s", kDstName[(int)cur[P_L1DST]]); break;
-        case 4: snprintf(s, n, "%s", kDstName[(int)cur[P_L2DST]]); break;
+        case M_MODE: snprintf(s, n, "%s", kModeName[(int)cur[P_MODE]]); break;
+        case M_OSCA: snprintf(s, n, "%s", kOscName[(int)cur[P_OSCA]]); break;
+        case M_OSCB: snprintf(s, n, "%s", kOscName[(int)cur[P_OSCB]]); break;
+        case M_FILTER: snprintf(s, n, "%s", kFtName[(int)cur[P_FTYPE]]); break;
+        case M_L1DST: snprintf(s, n, "%s", kDstName[(int)cur[P_L1DST]]); break;
+        case M_L2DST: snprintf(s, n, "%s", kDstName[(int)cur[P_L2DST]]); break;
         case M_L1WAV: snprintf(s, n, "%s", kLfoName[(int)cur[P_L1WAV]]); break;
         case M_L2WAV: snprintf(s, n, "%s", kLfoName[(int)cur[P_L2WAV]]); break;
         case M_MIDICH: if(b.midiCh == 0) snprintf(s, n, "OMNI"); else snprintf(s, n, "%d", b.midiCh); break;
@@ -585,10 +615,10 @@ static void HandleMidi(MidiEvent e, uint32_t now)
             auto c = e.AsControlChange();
             if(c.control_number == 1) eng.modWheel = c.value / 127.f;
             else if(c.control_number == 123) Push(EV_PANIC, 0);
-            else if(c.control_number >= 39 && c.control_number <= 45) // CC 39..45 : réglages du menu
+            else if(c.control_number >= 39 && c.control_number <= 46) // CC 39..46 : réglages du menu
             {
-                static const int  prm[7] = {P_MODE, P_OSCA, P_OSCB, P_L1DST, P_L2DST, P_L1WAV, P_L2WAV};
-                static const int  cnt[7] = {3, 2, 2, DST_COUNT, DST_COUNT, LW_COUNT, LW_COUNT};
+                static const int  prm[8] = {P_MODE, P_OSCA, P_OSCB, P_L1DST, P_L2DST, P_L1WAV, P_L2WAV, P_FTYPE};
+                static const int  cnt[8] = {3, 2, 2, DST_COUNT, DST_COUNT, LW_COUNT, LW_COUNT, FT_COUNT};
                 int k = c.control_number - 39, v = c.value * cnt[k] / 128; // 0..127 réparti sur les choix
                 if(k == 0 && v != (int)cur[P_MODE]) Push(EV_PANIC, 0);
                 SetParam(prm[k], (float)v);
@@ -671,6 +701,13 @@ static void UiButtons(uint32_t now)
         popUntil = now + 2500;
         return;
     }
+    bool fltPage = now < popUntil && popParam >= P_CUT && popParam <= P_HP;
+    if(fltPage && (up || dn)) // page du filtre : haut / bas changent le type
+    {
+        Cycle(P_FTYPE, FT_COUNT, up ? 1 : -1);
+        popUntil = now + 2500;
+        return;
+    }
     popUntil = 0; // tout autre bouton ferme la page du potentiomètre
 
     Bank &b = storage.GetSettings();
@@ -692,11 +729,12 @@ static void UiButtons(uint32_t now)
             {
                 switch(menuSel)
                 {
-                    case 0: Push(EV_PANIC, 0); Cycle(P_MODE, 3, d); break;
-                    case 1: Cycle(P_OSCA, 2, d); break;
-                    case 2: Cycle(P_OSCB, 2, d); break;
-                    case 3: Cycle(P_L1DST, DST_COUNT, d); break;
-                    case 4: Cycle(P_L2DST, DST_COUNT, d); break;
+                    case M_MODE: Push(EV_PANIC, 0); Cycle(P_MODE, 3, d); break;
+                    case M_OSCA: Cycle(P_OSCA, 2, d); break;
+                    case M_OSCB: Cycle(P_OSCB, 2, d); break;
+                    case M_FILTER: Cycle(P_FTYPE, FT_COUNT, d); break;
+                    case M_L1DST: Cycle(P_L1DST, DST_COUNT, d); break;
+                    case M_L2DST: Cycle(P_L2DST, DST_COUNT, d); break;
                     case M_L1WAV: Cycle(P_L1WAV, LW_COUNT, d); break;
                     case M_L2WAV: Cycle(P_L2WAV, LW_COUNT, d); break;
                     case M_MIDICH: b.midiCh = (uint8_t)((b.midiCh + 17 + d) % 17); break;

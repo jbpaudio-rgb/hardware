@@ -2,7 +2,7 @@
 
 Virtual analog 4 voix, volontairement simple : 2 oscillateurs, chacun en mode HARD
 (SuperSaw 5 dents → Saw → Pulse/PWM) ou SOFT (Square → Triangle → Sine), bruit,
-filtre ladder 24 dB/oct façon Moog (4 étages saturés, suréchantillonné ×2) + passe-haut,
+4 filtres au choix (ladder Moog 24 dB, SEM 12 dB, MS-20 12 dB, diode 303 18 dB, tous saturés et suréchantillonnés ×2) + passe-haut,
 enveloppe A/D/S à courbes RC (release = decay) avec VCA adouci, glide, légère dérive d'accord
 et de cutoff entre les voix, 2 LFO à 10 destinations,
 modes Poly / Unison / Mono, 16 presets nommés, MIDI TRS 3,5 mm + USB.
@@ -75,7 +75,7 @@ L'écran utilise la même police pixel 5 × 7 que la façade.
 la valeur et un dessin qui suit le réglage :
 
 - OSC (Wave, Oct, Tune, Mix, Noise) : les deux formes d'onde côte à côte, à la hauteur du mix, avec le bruit en points.
-- FILTER (Cutoff, Reso, Env, HPF) : la courbe du filtre ; en pointillé, l'ouverture maximale avec l'enveloppe.
+- FILTER (Cutoff, Reso, Env, HPF) : le type de filtre et sa courbe ; en pointillé, l'ouverture maximale avec l'enveloppe. HAUT / BAS changent le type directement sur cette page.
 - ENVELOPE : la forme de l'enveloppe, ou la courbe du glide.
 - LFO : la vague qui défile à la vitesse du LFO, sa courbe et sa destination. Sur cette page, GAUCHE / DROITE changent la destination et HAUT / BAS la courbe.
 - VOLUME : un vumètre en barres.
@@ -87,6 +87,9 @@ Après un changement de preset, les potentiomètres sont en **soft takeover** : 
 
 - MODE : Poly / Unison / Mono.
 - OSC A, OSC B : HARD ou SOFT.
+- FILTER : LADDER (Moog, 24 dB, gras, le grave baisse avec la résonance, siffle tout en haut),
+  SEM (Oberheim, 12 dB, OTA très propre, doux et ouvert, ne siffle pas), MS-20 (Korg, 12 dB, entrée poussée,
+  diodes dures, hurle en résonance), DIODE (TB-303, 18 dB, rétroaction asymétrique, squelchy, le grave se creuse).
 - LFO1 DEST, LFO2 DEST : Pitch, Pitch B, Wave A, Wave B, Mix, Noise, Cutoff, Reso, HPF, Amp.
 - LFO1 WAVE, LFO2 WAVE : Tri, Sine, Saw Down, Saw Up, Square, S&H (valeur au hasard à chaque cycle). Le carré et le S&H sont adoucis sur 2 ms pour ne pas cliquer.
 - MIDI CH : Omni ou 1 à 16.
@@ -120,17 +123,25 @@ du bouton. Amp : trémolo complet.
 - Note On/Off, mod wheel (CC 1 → vibrato), pitch bend, Program Change (presets 1 à 16), CC 123 (all notes off).
 - CC 20 à 38 : les 19 boutons, dans l'ordre Wave A, Wave B, Oct A, Tune B, Mix, Noise, Cutoff, Reso,
   Env Amt, HPF, Attack, Decay, Sustain, Glide, LFO1 Rate, LFO1 Amt, LFO2 Rate, LFO2 Amt, Volume.
-- CC 39 à 45 : les réglages du menu, la plage 0-127 répartie sur les choix :
+- CC 39 à 46 : les réglages du menu, la plage 0-127 répartie sur les choix :
   - CC 39 MODE : 0-42 Poly, 43-85 Unison, 86-127 Mono
   - CC 40 OSC A et CC 41 OSC B : 0-63 HARD, 64-127 SOFT
   - CC 42 LFO1 DEST et CC 43 LFO2 DEST : 10 destinations, environ 13 valeurs chacune, dans l'ordre Pitch, Pitch B, Wave A, Wave B, Mix, Noise, Cutoff, Reso, HPF, Amp
   - CC 44 LFO1 WAVE et CC 45 LFO2 WAVE : 6 courbes, environ 21 valeurs chacune, dans l'ordre Tri, Sine, Saw Down, Saw Up, Square, S&H
+  - CC 46 FILTER : 0-31 Ladder, 32-63 SEM, 64-95 MS-20, 96-127 Diode
 - Le MIDI TRS et l'USB MIDI fonctionnent en même temps. La LED de la Seed clignote à la réception.
 
 ## Presets d'usine
 
 1 INIT, 2 BRASS, 3 STRINGS, 4 PLUCK, 5 PAD, 6 MONO BASS, 7 UNI LEAD, 8 SOFT KEYS, 9 SOFT SWEEP,
 10 RANDOMIZER (S&H sur le cutoff), 11 à 16 USER (vides).
+Filtres : STRINGS et PLUCK en SEM, UNI LEAD en MS-20, RANDOMIZER en DIODE, les autres en LADDER.
 
-Le format des presets a changé avec les modes HARD / SOFT, puis avec les courbes de LFO : au premier démarrage de cette version,
+Le format des presets a changé avec les modes HARD / SOFT, puis avec les courbes de LFO et les types de filtre : au premier démarrage de cette version,
 la mémoire est réinitialisée aux presets d'usine.
+
+## Mémoire
+
+Le firmware occupe environ 130,5 Ko sur les 128 Ko (131 072 octets) de la flash interne de la Seed : il reste
+environ 500 octets. Pour ajouter d'autres fonctions, il faudra passer au bootloader de la Daisy
+(`APP_TYPE = BOOT_SRAM`), qui donne 480 Ko pour le programme ; la façon de flasher change un peu.
