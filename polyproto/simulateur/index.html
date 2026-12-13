@@ -71,8 +71,9 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 </div>
 <div class="help">
 <p><b>Clavier d'ordinateur</b> : A W S E D F T G Y H U J K O L P pour les notes, Z et X pour l'octave. Flèches = flèches de la façade, Entrée = OK, Échap = BACK.</p>
-<p><b>Accueil</b> : gauche / droite changent de preset (rangés par 4 : 1-4 BASS, 5-8 LEAD, 9-12 PAD, 13-16 KEYS FX), haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
+<p><b>Accueil</b> : gauche / droite changent de preset, haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
+<p><b>Page OSC</b> (quand tu tournes WAVE, OCT, TUNE, MIX ou NOISE) : l'oscillateur sélectionné a le contour épais ; gauche / droite choisissent A ou B, haut / bas le passent de HARD à SOFT.</p>
 <p><b>Page du filtre</b> (quand tu tournes CUTOFF, RESO, ENV ou HPF) : haut / bas changent le type, LADDER (Moog, 24 dB, gras), SEM (Oberheim, 12 dB, doux et ouvert), MS-20 (Korg, 12 dB, saturé, hurle en résonance), DIODE (303, 18 dB, squelchy, le grave se creuse).</p>
 <p><b>Page d'un LFO</b> (quand tu tournes RATE ou AMOUNT) : gauche / droite changent sa destination parmi 10, haut / bas changent sa courbe (TRI, SINE, SAW DN, SAW UP, SQUARE, S&amp;H).</p>
 <p><b>SAVE</b> : haut / bas changent la lettre ou le numéro du preset, gauche / droite déplacent le curseur, OK enregistre (dans ce navigateur).</p>
@@ -183,7 +184,6 @@ const FACTORY=()=>[
  mk("PLUCK",{26:1,0:.7,1:.45,3:.8,4:.35,6:.3,7:.45,8:.7,10:0,11:.3,12:0}),
  mk("RANDOMIZER",{26:3,0:.2,1:.6,3:.7,6:.35,7:.65,8:.25,10:0,11:.35,12:.5,24:5,19:6,15:.55,14:.45}),
  mk("INIT",{})];
-const CAT=["BASS","LEAD","PAD","KEYS FX"];
 const KEY='polyproto-sim-bank-v4';
 let bank;try{bank=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!bank||!Array.isArray(bank.slot)||bank.slot.length!==16)bank={midiCh:0,bendRange:2,last:0,slot:FACTORY()};
@@ -282,12 +282,13 @@ function fmt(i){const v=cur[i];const tim=s=>s<1?Math.round(s*1000)+'MS':Math.flo
 let screen='home',popParam=-1,popStart=0,popUntil=0,menuSel=0,saveSlot=0,saveCur=0,saveName='',msg='',msgUntil=0;
 const MENU=["MODE","OSC A","OSC B","FILTER","LFO1 DEST","LFO2 DEST","LFO1 WAVE","LFO2 WAVE","MIDI CH","BEND","SAVE","REVERT","UPDATE"],MN=13;
 const CHARS=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.#&+*";
-function showParam(i,now,hold=1400){if(popParam!==i||now>=popUntil)popStart=now;popParam=i;popUntil=now+hold}
+let oscSel=0;
+function showParam(i,now,hold=1400){if(i===0||i===2)oscSel=0;if(i===1||i===3)oscSel=1;if(popParam!==i||now>=popUntil)popStart=now;popParam=i;popUntil=now+hold}
 const flash=(t,now)=>{msg=t;msgUntil=now+1200};
 function Header(l,r){Txt(0,0,l);TxtR(127,0,r);for(let x=0;x<128;x+=2)Px(x,9)}
 let rnd=1;
 function PageOsc(){const mix=cur[4],g=[Math.cos(mix*1.5707963),Math.sin(mix*1.5707963)];
- [0,66].forEach((ox,o)=>{const mode=cur[o?P_OSCB:P_OSCA];let py=-1;Frame(ox,12,ox+61,52);
+ [0,66].forEach((ox,o)=>{const mode=cur[o?P_OSCB:P_OSCA];let py=-1;Frame(ox,12,ox+61,52);if(o===oscSel){Frame(ox+1,13,ox+60,51);Frame(ox+2,14,ox+59,50)}
   const wf=cur[o];for(let x=0;x<58;x++){const t=(x/38)%1,y=32-Math.round(Engine.shape(mode,wf,t)*g[o]*17);if(py>=0)Line(ox+1+x,py,ox+2+x,y);py=y}
   if(mode===0&&wf<.34){const d=(.34-wf)/.34;for(const sd of [-2,-1,1,2]){const off=sd*d*.11;for(let x=0;x<58;x+=2){const t=(x/38+off+2)%1;Px(ox+2+x,32-Math.round((2*t-1)*.85*d*g[o]*17))}}}
   for(let k=0;k<(cur[5]*40|0);k++){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;Px(ox+2+(rnd>>>8)%58,14+(rnd>>>20)%37)}
@@ -307,13 +308,13 @@ function PageLfo(){const j=popParam<=15?0:1,rate=cur[j?16:14],amt=cur[j?17:15],c
 function PageVol(){const w=cur[18]*120|0;for(let x=0;x<120;x+=6){if(x<w)Fill(4+x,20,7+x,50);else Px(5+x,50)}}
 function menuVal(i){return[MODEN[cur[P_MODE]],OSCN[cur[P_OSCA]],OSCN[cur[P_OSCB]],FTNAME[cur[P_FTYPE]],DSTNAME[cur[P_L1DST]],DSTNAME[cur[P_L2DST]],LWNAME[cur[P_L1WAV]],LWNAME[cur[P_L2WAV]],bank.midiCh?String(bank.midiCh):'OMNI',bank.bendRange+' ST'][i]??'>'}
 function draw(now){buf.fill(0);
- if(screen==='save'){Header('SAVE TO','P'+String(saveSlot+1).padStart(2,'0')+' '+CAT[saveSlot>>2]);if(saveCur===0)Line(110,8,127,8);Txt(4,22,saveName,2);
+ if(screen==='save'){Header('SAVE TO','P'+String(saveSlot+1).padStart(2,'0'));if(saveCur===0)Line(110,8,127,8);Txt(4,22,saveName,2);
   if(saveCur>0&&(now/250|0)%2){const x=4+(saveCur-1)*12;Fill(x,38,x+9,39)}Txt(0,56,'OK SAVE');TxtR(127,56,'BACK EXIT')}
  else if(popParam>=0&&now<popUntil){const el2=now-popStart;gDx=el2<150?Math.round(128*(1-el2/150)**2):0;Header(PNAME[popParam],fmt(popParam));
   if(popParam<=5||popParam===2||popParam===3)PageOsc();else if(popParam<=9)PageFilter();else if(popParam<=13)PageEnv();else if(popParam<=17)PageLfo();else PageVol();gDx=0}
  else if(screen==='menu'){Header('MENU','');const first=menuSel>4?menuSel-4:0;
   for(let r=0;r<5&&first+r<MN;r++){const it=first+r,y=13+r*10,sel=it===menuSel;if(sel)Fill(0,y-2,127,y+8);Txt(3,y,MENU[it],1,!sel);const s=menuVal(it);Txt(124-TxtW(s,1)+1,y,s,1,!sel)}}
- else{Header('P'+String(slot+1).padStart(2,'0')+(dirty?'*':'')+' '+CAT[slot>>2],MODEN[cur[P_MODE]]);TxtC(64,18,bank.slot[slot].name.trimEnd(),2);
+ else{Header('P'+String(slot+1).padStart(2,'0')+(dirty?'*':''),MODEN[cur[P_MODE]]);TxtC(64,18,bank.slot[slot].name.trimEnd(),2);
   for(let v=0;v<4;v++){const h=envs[v]*20|0,x=2+v*8;Frame(x,42,x+5,63);if(h>0)Fill(x+1,63-h,x+4,62)}
   TxtR(127,56,now<msgUntil?msg:(bank.midiCh?'CH '+bank.midiCh:'CH OMNI'));TxtR(127,45,'A '+OSCN[cur[P_OSCA]]+' B '+OSCN[cur[P_OSCB]])}
  const img=cx2.createImageData(128,64);for(let i=0;i<buf.length;i++){const o=i*4;if(buf[i]){img.data[o]=236;img.data[o+1]=246;img.data[o+2]=255}img.data[o+3]=255}cx2.putImageData(img,0,0);bx.putImageData(img,0,0)}
@@ -323,6 +324,7 @@ function draw(now){buf.fill(0);
 const cyc=(p,n,d)=>{setParam(p,((cur[p]+n+d)%n));dirty=true};
 function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='left',rt=b==='right',ok=b==='ok',bk=b==='back';
  if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+2500;return}
+ if(now<popUntil&&popParam<=5&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+2500;return}
  if(now<popUntil&&popParam>=6&&popParam<=9&&(up||dn)){cyc(P_FTYPE,FTN,up?1:-1);popUntil=now+2500;return}
  popUntil=0;
  if(screen==='home'){if(lf)loadSlot(slot-1);if(rt)loadSlot(slot+1);if(up||dn){send({t:'panic'});cyc(P_MODE,3,up?1:-1);flash(MODEN[cur[P_MODE]],now)}if(ok){screen='menu';menuSel=0}if(bk){send({t:'panic'});held.clear();markKeys();flash('ALL OFF',now)}}

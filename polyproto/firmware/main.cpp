@@ -81,9 +81,6 @@ static const uint8_t kFac[] = {
     0, // INIT
 };
 
-// Les 16 presets sont rangés par 4 : une catégorie par rangée, comme les banques des synthés vintage
-static const char *kCatName[4] = {"BASS", "LEAD", "PAD", "KEYS FX"};
-
 static void SetName(Preset &pr, const char *name)
 {
     memset(pr.name, ' ', kNameLen);
@@ -301,8 +298,12 @@ static const char kChars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.#&+*";
 static uint32_t msgUntil = 0;
 static char     msg[20];
 
+static int oscSel = 0; // oscillateur sélectionné sur la page OSC (0 = A, 1 = B)
+
 static void ShowParam(int i, uint32_t now, uint32_t hold = 1400)
 {
+    if(i == P_WFA || i == P_OCTA) oscSel = 0;
+    if(i == P_WFB || i == P_TUNEB) oscSel = 1;
     if(popParam != i || now >= popUntil) popStart = now; // nouvelle page : elle glisse depuis la droite
     popParam = i;
     popUntil = now + hold;
@@ -333,6 +334,7 @@ static void PageOsc()
     {
         int mode = (int)cur[pm[o]], prevY = -1;
         Frame(ox[o], 12, ox[o] + 61, 52);
+        if(o == oscSel) { Frame(ox[o] + 1, 13, ox[o] + 60, 51); Frame(ox[o] + 2, 14, ox[o] + 59, 50); } // contour épais : l'oscillateur sélectionné
         float wf = cur[pw[o]];
         for(int x = 0; x < 58; x++)
         {
@@ -528,7 +530,7 @@ static void Draw(uint32_t now)
 
     if(screen == SCR_SAVE)
     {
-        snprintf(s, sizeof(s), "P%02d %s", saveSlot + 1, kCatName[saveSlot / 4]);
+        snprintf(s, sizeof(s), "P%02d", saveSlot + 1);
         Header("SAVE TO", s);
         if(saveCur == 0) Line(110, 8, 127, 8);
         Txt(4, 22, saveName, 2);
@@ -568,7 +570,7 @@ static void Draw(uint32_t now)
     }
 
     // ACCUEIL
-    snprintf(s, sizeof(s), "P%02d%s %s", slot + 1, dirty ? "*" : "", kCatName[slot / 4]);
+    snprintf(s, sizeof(s), "P%02d%s", slot + 1, dirty ? "*" : "");
     Header(s, kModeName[(int)cur[P_MODE]]);
     const char *name = storage.GetSettings().slot[slot].name;
     char        trimmed[kNameLen + 1];
@@ -698,6 +700,15 @@ static void UiButtons(uint32_t now)
         bool l1 = popParam <= P_L1AMT;
         if(lf || rt) Cycle(l1 ? P_L1DST : P_L2DST, DST_COUNT, rt ? 1 : -1);
         else Cycle(l1 ? P_L1WAV : P_L2WAV, LW_COUNT, up ? 1 : -1);
+        popUntil = now + 2500;
+        return;
+    }
+    bool oscPage = now < popUntil && popParam <= P_NOISE;
+    if(oscPage && (lf || rt || up || dn)) // page OSC : gauche / droite choisissent l'oscillateur, haut / bas HARD <-> SOFT
+    {
+        if(lf || rt) oscSel = rt ? 1 : 0;
+        else Cycle(oscSel ? P_OSCB : P_OSCA, 2, 1);
+        popParam = oscSel ? P_WFB : P_WFA;
         popUntil = now + 2500;
         return;
     }

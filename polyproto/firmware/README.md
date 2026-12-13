@@ -75,7 +75,7 @@ L'écran utilise la même police pixel 5 × 7 que la façade.
 **Pages des boutons :** dès qu'on tourne un bouton, sa page glisse depuis la droite avec le nom,
 la valeur et un dessin qui suit le réglage :
 
-- OSC (Wave, Oct, Tune, Mix, Noise) : les deux formes d'onde côte à côte, à la hauteur du mix, avec le bruit en points.
+- OSC (Wave, Oct, Tune, Mix, Noise) : les deux formes d'onde côte à côte, à la hauteur du mix, avec le bruit en points. L'oscillateur sélectionné a le contour épais ; sur cette page, GAUCHE / DROITE choisissent A ou B et HAUT / BAS le passent de HARD à SOFT.
 - FILTER (Cutoff, Reso, Env, HPF) : le type de filtre et sa courbe ; en pointillé, l'ouverture maximale avec l'enveloppe. HAUT / BAS changent le type directement sur cette page.
 - ENVELOPE : la forme de l'enveloppe, ou la courbe du glide.
 - LFO : la vague qui défile à la vitesse du LFO, sa courbe et sa destination. Sur cette page, GAUCHE / DROITE changent la destination et HAUT / BAS la courbe.
@@ -134,16 +134,9 @@ du bouton. Amp : trémolo complet.
 
 ## Presets d'usine
 
-Rangés par 4, une catégorie par rangée (affichée à côté du numéro sur l'accueil et dans SAVE) :
-
-| | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| BASS (1-4) | MONO BASS (Ladder) | ACID BASS (Diode, glide) | SUB BASS (Soft, sinus) | USER 04 |
-| LEAD (5-8) | UNI LEAD (MS-20, unison) | SAW LEAD (MS-20, mono, vibrato) | BRASS (Ladder) | USER 08 |
-| PAD (9-12) | PAD (Ladder) | STRINGS (SEM) | SOFT SWEEP (Soft) | USER 12 |
-| KEYS FX (13-16) | SOFT KEYS (Soft) | PLUCK (SEM) | RANDOMIZER (Diode, S&H) | INIT |
-
-Un preset enregistré prend la catégorie de son emplacement.
+1 MONO BASS, 2 ACID BASS, 3 SUB BASS, 4 USER 04, 5 UNI LEAD, 6 SAW LEAD, 7 BRASS, 8 USER 08,
+9 PAD, 10 STRINGS, 11 SOFT SWEEP, 12 USER 12, 13 SOFT KEYS, 14 PLUCK, 15 RANDOMIZER, 16 INIT.
+Filtres : ACID BASS et RANDOMIZER en DIODE, UNI LEAD et SAW LEAD en MS-20, STRINGS et PLUCK en SEM, les autres en LADDER.
 
 Le format des presets a changé avec les modes HARD / SOFT, puis avec les courbes de LFO et les types de filtre : au premier démarrage de cette version,
 la mémoire est réinitialisée aux presets d'usine.
