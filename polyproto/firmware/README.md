@@ -67,7 +67,8 @@ L'écran utilise la même police pixel 5 × 7 que la façade.
 **Écran principal :** numéro du preset (`*` s'il est modifié), mode de jeu, nom du preset en grand,
 4 barres qui suivent l'enveloppe de chaque voix, modes des oscillateurs et canal MIDI.
 
-- GAUCHE / DROITE (ou HAUT / BAS) : preset précédent / suivant.
+- GAUCHE / DROITE : preset précédent / suivant.
+- HAUT / BAS : mode Poly → Unison → Mono (le nom s'affiche en bas à droite).
 - OK : ouvre le menu.
 - BACK : coupe toutes les notes.
 

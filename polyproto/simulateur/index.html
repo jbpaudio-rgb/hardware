@@ -71,7 +71,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 </div>
 <div class="help">
 <p><b>Clavier d'ordinateur</b> : A W S E D F T G Y H U J K O L P pour les notes, Z et X pour l'octave. Flèches = flèches de la façade, Entrée = OK, Échap = BACK.</p>
-<p><b>Accueil</b> : gauche / droite (ou haut / bas) changent de preset, OK ouvre le menu, BACK coupe toutes les notes.</p>
+<p><b>Accueil</b> : gauche / droite changent de preset, haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
 <p><b>Page du filtre</b> (quand tu tournes CUTOFF, RESO, ENV ou HPF) : haut / bas changent le type, LADDER (Moog, 24 dB, gras), SEM (Oberheim, 12 dB, doux et ouvert), MS-20 (Korg, 12 dB, saturé, hurle en résonance), DIODE (303, 18 dB, squelchy, le grave se creuse).</p>
 <p><b>Page d'un LFO</b> (quand tu tournes RATE ou AMOUNT) : gauche / droite changent sa destination parmi 10, haut / bas changent sa courbe (TRI, SINE, SAW DN, SAW UP, SQUARE, S&amp;H).</p>
@@ -319,7 +319,7 @@ function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='le
  if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+2500;return}
  if(now<popUntil&&popParam>=6&&popParam<=9&&(up||dn)){cyc(P_FTYPE,FTN,up?1:-1);popUntil=now+2500;return}
  popUntil=0;
- if(screen==='home'){if(lf||dn)loadSlot(slot-1);if(rt||up)loadSlot(slot+1);if(ok){screen='menu';menuSel=0}if(bk){send({t:'panic'});held.clear();markKeys();flash('ALL OFF',now)}}
+ if(screen==='home'){if(lf)loadSlot(slot-1);if(rt)loadSlot(slot+1);if(up||dn){send({t:'panic'});cyc(P_MODE,3,up?1:-1);flash(MODEN[cur[P_MODE]],now)}if(ok){screen='menu';menuSel=0}if(bk){send({t:'panic'});held.clear();markKeys();flash('ALL OFF',now)}}
  else if(screen==='menu'){if(up)menuSel=(menuSel+MN-1)%MN;if(dn)menuSel=(menuSel+1)%MN;const d=rt?1:lf?-1:0;
   if(d){if(menuSel===0){send({t:'panic'});cyc(P_MODE,3,d)}else if(menuSel===1)cyc(P_OSCA,2,d);else if(menuSel===2)cyc(P_OSCB,2,d);else if(menuSel===3)cyc(P_FTYPE,FTN,d);else if(menuSel===4)cyc(P_L1DST,DSTN,d);else if(menuSel===5)cyc(P_L2DST,DSTN,d);
    else if(menuSel===6)cyc(P_L1WAV,LWN,d);else if(menuSel===7)cyc(P_L2WAV,LWN,d);else if(menuSel===8)bank.midiCh=(bank.midiCh+17+d)%17;else if(menuSel===9){bank.bendRange=Math.max(1,Math.min(12,bank.bendRange+d));send({t:'br',v:bank.bendRange})}}

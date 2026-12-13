@@ -714,8 +714,14 @@ static void UiButtons(uint32_t now)
     switch(screen)
     {
         case SCR_HOME:
-            if(lf || dn) LoadSlot(slot - 1);
-            if(rt || up) LoadSlot(slot + 1);
+            if(lf) LoadSlot(slot - 1);
+            if(rt) LoadSlot(slot + 1);
+            if(up || dn) // haut / bas : Poly -> Unison -> Mono
+            {
+                Push(EV_PANIC, 0);
+                Cycle(P_MODE, 3, up ? 1 : -1);
+                Flash(kModeName[(int)cur[P_MODE]], now);
+            }
             if(ok) { screen = SCR_MENU; menuSel = 0; }
             if(bk) { Push(EV_PANIC, 0); Flash("ALL OFF", now); }
             break;
