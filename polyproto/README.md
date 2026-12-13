@@ -21,3 +21,7 @@ Synthé virtual analog polyphonique 4 voix, volontairement simple, sur **Daisy S
 Statut : **prototype v1 commandé le 13 décembre 2026** (2 appareils), pas encore monté. Les connexions, le contrôle de KiCad et le firmware sont vérifiés ; le son, le MIDI et la mécanique restent à confirmer sur la première carte.
 
 Le générateur (`cartes/generateur/`) écrit dans un dossier `out/` voisin ; il suppose KiCad 7 (API pcbnew), Freerouting 1.9 et matplotlib.
+
+## Idées pour la v2
+
+- Rallonge USB-C de panneau vissée dans le mur arrière (câble court vers la Seed), pour protéger la prise de la Seed : c'est aussi la seule entrée d'alimentation.
