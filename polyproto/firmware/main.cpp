@@ -300,7 +300,7 @@ static char     msg[20];
 
 static int oscSel = 0; // oscillateur sélectionné sur la page OSC (0 = A, 1 = B)
 
-static void ShowParam(int i, uint32_t now, uint32_t hold = 4000)
+static void ShowParam(int i, uint32_t now, uint32_t hold = 2000)
 {
     if(i == P_WFA || i == P_OCTA) oscSel = 0;
     if(i == P_WFB || i == P_TUNEB) oscSel = 1;
@@ -700,7 +700,7 @@ static void UiButtons(uint32_t now)
         bool l1 = popParam <= P_L1AMT;
         if(lf || rt) Cycle(l1 ? P_L1DST : P_L2DST, DST_COUNT, rt ? 1 : -1);
         else Cycle(l1 ? P_L1WAV : P_L2WAV, LW_COUNT, up ? 1 : -1);
-        popUntil = now + 5000;
+        popUntil = now + 3000;
         return;
     }
     bool oscPage = now < popUntil && popParam <= P_NOISE;
@@ -709,14 +709,14 @@ static void UiButtons(uint32_t now)
         if(lf || rt) oscSel = rt ? 1 : 0;
         else Cycle(oscSel ? P_OSCB : P_OSCA, 2, 1);
         popParam = oscSel ? P_WFB : P_WFA;
-        popUntil = now + 5000;
+        popUntil = now + 3000;
         return;
     }
     bool fltPage = now < popUntil && popParam >= P_CUT && popParam <= P_HP;
     if(fltPage && (up || dn)) // page du filtre : haut / bas changent le type
     {
         Cycle(P_FTYPE, FT_COUNT, up ? 1 : -1);
-        popUntil = now + 5000;
+        popUntil = now + 3000;
         return;
     }
     if(bk && now < popUntil) { popUntil = 0; return; } // BACK ferme simplement la page ouverte

@@ -283,7 +283,7 @@ let screen='home',popParam=-1,popStart=0,popUntil=0,menuSel=0,saveSlot=0,saveCur
 const MENU=["MODE","OSC A","OSC B","FILTER","LFO1 DEST","LFO2 DEST","LFO1 WAVE","LFO2 WAVE","MIDI CH","BEND","SAVE","REVERT","UPDATE"],MN=13;
 const CHARS=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.#&+*";
 let oscSel=0;
-function showParam(i,now,hold=4000){if(i===0||i===2)oscSel=0;if(i===1||i===3)oscSel=1;if(popParam!==i||now>=popUntil)popStart=now;popParam=i;popUntil=now+hold}
+function showParam(i,now,hold=2000){if(i===0||i===2)oscSel=0;if(i===1||i===3)oscSel=1;if(popParam!==i||now>=popUntil)popStart=now;popParam=i;popUntil=now+hold}
 const flash=(t,now)=>{msg=t;msgUntil=now+1200};
 function Header(l,r){Txt(0,0,l);TxtR(127,0,r);for(let x=0;x<128;x+=2)Px(x,9)}
 let rnd=1;
@@ -323,9 +323,9 @@ function draw(now){buf.fill(0);
 // ------------------------------------------------ boutons (port de UiButtons)
 const cyc=(p,n,d)=>{setParam(p,((cur[p]+n+d)%n));dirty=true};
 function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='left',rt=b==='right',ok=b==='ok',bk=b==='back';
- if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+5000;return}
- if(now<popUntil&&popParam<=5&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+5000;return}
- if(now<popUntil&&popParam>=6&&popParam<=9&&(up||dn)){cyc(P_FTYPE,FTN,up?1:-1);popUntil=now+5000;return}
+ if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+3000;return}
+ if(now<popUntil&&popParam<=5&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+3000;return}
+ if(now<popUntil&&popParam>=6&&popParam<=9&&(up||dn)){cyc(P_FTYPE,FTN,up?1:-1);popUntil=now+3000;return}
  if(bk&&now<popUntil){popUntil=0;return}
  popUntil=0;
  if(screen==='home'){if(lf)loadSlot(slot-1);if(rt)loadSlot(slot+1);if(up||dn){send({t:'panic'});cyc(P_MODE,3,up?1:-1);flash(MODEN[cur[P_MODE]],now)}if(ok){screen='menu';menuSel=0}if(bk){send({t:'panic'});held.clear();markKeys();flash('ALL OFF',now)}}
