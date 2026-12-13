@@ -178,6 +178,14 @@ def facade():
     for c in D.MOUNT:
         circle(b, c, 1.6, pcbnew.Edge_Cuts, .1)
         circle(b, c, 2.2, pcbnew.F_SilkS, .8)
+    # cuivre plein au dos, caché sous le vernis : rigidité, et le contour de la carte est sans ambiguïté pour les visionneuses
+    z = pcbnew.ZONE(b)
+    z.SetLayer(pcbnew.B_Cu); z.SetLocalClearance(mm(.5)); z.SetMinThickness(mm(.25))
+    o = z.Outline(); o.NewOutline()
+    for x, y in [(0, 0), (D.PW, 0), (D.PW, D.PD), (0, D.PD)]:
+        o.Append(mm(x + OX), mm(y + OY))
+    b.Add(z)
+    pcbnew.ZONE_FILLER(b).Fill(b.Zones())
     t = pcbnew.PCB_TEXT(b)
     t.SetText("PolyProto - facade v1"); t.SetLayer(pcbnew.B_SilkS); t.SetPosition(P(D.PW / 2, D.PD - 6))
     t.SetTextSize(pcbnew.VECTOR2I(mm(1.5), mm(1.5))); t.SetMirrored(True)

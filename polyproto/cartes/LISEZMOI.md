@@ -28,6 +28,8 @@ Deux cartes en sandwich, comme le Little Moon :
 
 Si une pièce est en rupture, l'outil de JLCPCB propose un équivalent ; pour les potentiomètres, tout **RK09L1140** vertical 10 kΩ linéaire (B) a le même boîtier, par exemple RK09L1140A2U (C470448), identique mais avec un axe de 20 mm. Attention : chez JLCPCB, choisir la référence **C7419101** (stock LCSC) et non C7545729, qui est à 0.
 
+**Assemblage des deux faces** : J4 et J5 (les barrettes de la Seed) sont **sous** la carte, tout le reste dessus. JLCPCB demande donc « both sides ». Pour payer moins, on peut choisir « Top side only » et souder soi-même J4 et J5 (2 × 20 points, barrettes C5224030 à commander à part).
+
 La Seed elle-même s'achète chez Electrosmith et s'enfiche dans J4 / J5, USB-C vers l'arrière (indiqué au dos de la carte).
 
 ## Empilage

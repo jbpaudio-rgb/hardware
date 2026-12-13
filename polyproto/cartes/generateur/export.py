@@ -7,6 +7,16 @@ for name in ['main','facade']:
     lay='F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts,F.Paste'
     subprocess.run(['kicad-cli','pcb','export','gerbers','-o',d+'/','-l',lay,'--subtract-soldermask',f'polyproto-{name}.kicad_pcb'],check=True,capture_output=True)
     subprocess.run(['kicad-cli','pcb','export','drill','-o',d+'/','--excellon-separate-th','--generate-map','--map-format','gerberx2',f'polyproto-{name}.kicad_pcb'],check=True,capture_output=True)
+    # contour : le rectangle extérieur en premier dans le fichier, avant les trous
+    import re
+    ef=glob.glob(d+'/*Edge_Cuts*')[0]; t=open(ef).read()
+    head,body=t.split('D10*\n',1); body=body.replace('M02*\n','')
+    blocks=re.split(r'(?m)^(?=X-?\d+Y-?\d+D02\*)',body); pre=blocks[0]; blocks=blocks[1:]
+    def outer(k):
+        pts=[(int(x),int(y)) for x,y in re.findall(r'X(-?\d+)Y(-?\d+)',k)]
+        return all(x in (20000000,224000000) for x,y in pts) or all(y in (-20000000,-167600000) for x,y in pts)
+    blocks.sort(key=lambda k: not outer(k))
+    open(ef,'w').write(head+'D10*\n'+pre+''.join(blocks)+'M02*\n')
     z=f'polyproto-{name}-gerbers-jlcpcb.zip'
     with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as Z:
         for f in sorted(glob.glob(d+'/*')):
