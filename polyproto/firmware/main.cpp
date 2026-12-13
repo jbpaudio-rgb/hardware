@@ -720,6 +720,7 @@ static void UiButtons(uint32_t now)
         return;
     }
     if(bk && now < popUntil) { popUntil = 0; return; } // BACK ferme simplement la page ouverte
+    if(now < popUntil && (up || dn || lf || rt)) { popUntil = now + 3000; return; } // flèches sans fonction sur cette page : rien (jamais de changement de preset)
     popUntil = 0; // tout autre bouton ferme la page du potentiomètre
 
     Bank &b = storage.GetSettings();

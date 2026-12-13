@@ -73,7 +73,7 @@ L'écran utilise la même police pixel 5 × 7 que la façade.
 - BACK : coupe toutes les notes.
 
 **Pages des boutons :** dès qu'on tourne un bouton, sa page glisse depuis la droite avec le nom,
-la valeur et un dessin qui suit le réglage. Elle reste 2 s (3 s après un appui sur une flèche) ; BACK la ferme tout de suite :
+la valeur et un dessin qui suit le réglage. Elle reste 2 s (3 s après un appui sur une flèche) ; BACK la ferme tout de suite. Tant qu'une page est ouverte, les flèches ne changent jamais de preset : elles font ce qui est indiqué ci-dessous, ou rien.
 
 - OSC (Wave, Oct, Tune, Mix, Noise) : les deux formes d'onde côte à côte, à la hauteur du mix, avec le bruit en points. L'oscillateur sélectionné a le contour épais ; sur cette page, GAUCHE / DROITE choisissent A ou B et HAUT / BAS le passent de HARD à SOFT.
 - FILTER (Cutoff, Reso, Env, HPF) : le type de filtre et sa courbe ; en pointillé, l'ouverture maximale avec l'enveloppe. HAUT / BAS changent le type directement sur cette page.
