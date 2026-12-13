@@ -13,7 +13,7 @@ Une seule pièce, 212 × 155 × 50 mm, 28 mm de haut à l'avant, pente de 8°. L
 - **Feuillure** sur le dessus : la façade (204 × 147,6 mm, jeu de 0,4 mm) s'y pose, encastrée de 2 mm, sur un rebord de 2 mm.
 - **4 colonnettes** aux coins, perpendiculaires à la façade : avant-trous de 2,5 mm pour vis M3 autotaraudeuses. Pour des inserts à chaud M3, mettre `SCREW = 4.0` dans le .scad.
 - **Panneau arrière**, vu de derrière : logo ocTavio gravé à gauche, puis LINE OUT (trou de 9,7 mm pour jack 6,35 mm à filetage 3/8"), MIDI IN (trou de 6,2 mm pour jack 3,5 mm TRS à filetage M6) et l'USB-C de la Seed (découpe 13 × 9 mm, mur aminci à 2 mm autour). Inscriptions gravées sous chaque prise.
-- Les deux jacks ont le mur aminci à 2,5 mm côté intérieur, pour que leurs écrous prennent bien.
+- Mur aminci côté intérieur autour des jacks : 1 mm pour le MIDI IN (le jack Amphenol ACJS-MV35-3 accepte 1,15 mm de panneau au maximum, dégagement de 20 mm pour son corps carré), 2,5 mm pour le LINE OUT (Switchcraft 11).
 - **Dessous** : 4 logements de 10 mm pour pieds caoutchouc autocollants.
 
 ## Ajuster
