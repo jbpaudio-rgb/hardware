@@ -1,0 +1,4 @@
+Valeur,Reperes,Qte,Empreinte,Piece a acheter
+LINE OUT,J6,1,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,Neutrik NMJ6HCD2 (LCSC C368502)
+LEARN,SW10,1,SW_Tactile_SPST_Angled_PTS645Vx39-2LFS,C&K PTS645VK392LFS (LCSC C285519)
+MAIN,J3,1,IDC-Header_2x08_P2.54mm_Vertical,"embase IDC 2x8 2,54 mm (LCSC C492443)"

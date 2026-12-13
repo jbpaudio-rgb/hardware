@@ -1,0 +1,14 @@
+* behavioural JFET op-amp : Aol 200k, GBW, SR, output 1.5 V from the rails
+.subckt OPBEH p n vp vn out SR=13e6 GBW=3e6
+.param C1=10p gm={6.2832*GBW*C1} imax={SR*C1} rl={2e5/gm}
+B1 0 x I = {imax}*tanh({gm}*(v(p)-v(n))/{imax})
+Cx x 0 {C1}
+Rx x 0 {rl}
+Ehi hi 0 vp 0 1
+Elo lo 0 vn 0 1
+Dhi x hi DCL
+Dlo lo x DCL
+.model DCL D(Is=1e-14 N=0.05)
+B2 o 0 V = min(max(v(x), v(vn)+1.5), v(vp)-1.5)
+Ro o out 50
+.ends

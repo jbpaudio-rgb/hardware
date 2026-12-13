@@ -1,0 +1,10768 @@
+[
+{
+"ref": "C1",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C3",
+"board": "MAIN"
+},
+{
+"ref": "C2",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C4",
+"board": "MAIN"
+},
+{
+"ref": "C3",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C5",
+"board": "MAIN"
+},
+{
+"ref": "C4",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C6",
+"board": "MAIN"
+},
+{
+"ref": "C5",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C7",
+"board": "MAIN"
+},
+{
+"ref": "C6",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C8",
+"board": "MAIN"
+},
+{
+"ref": "C7",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_VD",
+"2": "V1_QRC"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C9",
+"board": "MAIN"
+},
+{
+"ref": "C8",
+"val": "10n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "V1_INTN",
+"2": "V1_HFC"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C10",
+"board": "MAIN"
+},
+{
+"ref": "C9",
+"val": "220p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_RSTQ",
+"2": "V1_GATE"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C11",
+"board": "MAIN"
+},
+{
+"ref": "D1",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V1_GATE",
+"2": "V1_SYD"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D3",
+"board": "MAIN"
+},
+{
+"ref": "D2",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V1_HWA",
+"2": "V1_HWO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D4",
+"board": "MAIN"
+},
+{
+"ref": "D3",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V1_HWN",
+"2": "V1_HWA"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D5",
+"board": "MAIN"
+},
+{
+"ref": "Q1",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "V1_EN",
+"2": "V1_VREFB",
+"3": "V1_INTN",
+"4": "V1_EN",
+"5": "GND",
+"6": "V1_QRC"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q1",
+"board": "MAIN"
+},
+{
+"ref": "Q2",
+"val": "MMBFJ112",
+"kind": "JFET",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "V1_HFC",
+"2": "V1_INTN",
+"3": "V1_GATE"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q2",
+"board": "MAIN"
+},
+{
+"ref": "Q3",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V1_SE",
+"2": "V1_SB1",
+"3": "V1_SC2",
+"4": "V1_SE",
+"5": "V1_SB2",
+"6": "V1_SC1"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q3",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R1",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "echelle RANGE decalee de -4 V : DAC 0 V = ~16 Hz en 8' (rev 0.9)",
+"pins": {
+"1": "+12V",
+"2": "V1_N2"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R1",
+"board": "MAIN"
+},
+{
+"ref": "R2",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_N2",
+"2": "V1_N1"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R2",
+"board": "MAIN"
+},
+{
+"ref": "R3",
+"val": "7k15",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V1_KNT"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R3",
+"board": "MAIN"
+},
+{
+"ref": "R4",
+"val": "7k15",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_KNB",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R4",
+"board": "MAIN"
+},
+{
+"ref": "R5",
+"val": "100k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "PITCH1",
+"2": "V1_SN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R5",
+"board": "MAIN"
+},
+{
+"ref": "R6",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_N1",
+"2": "V1_N0"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R6",
+"board": "MAIN"
+},
+{
+"ref": "R7",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_KN_W",
+"2": "V1_SN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R7",
+"board": "MAIN"
+},
+{
+"ref": "R8",
+"val": "1k TC",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SN",
+"2": "V1_FB1"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R9",
+"board": "MAIN"
+},
+{
+"ref": "R9",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_FB2",
+"2": "V1_VREFB"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R10",
+"board": "MAIN"
+},
+{
+"ref": "R10",
+"val": "910k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V1_QRC"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R11",
+"board": "MAIN"
+},
+{
+"ref": "R11",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_VD",
+"2": "V1_EN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R12",
+"board": "MAIN"
+},
+{
+"ref": "R12",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V1_REF5"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R13",
+"board": "MAIN"
+},
+{
+"ref": "R13",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_REF5",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R14",
+"board": "MAIN"
+},
+{
+"ref": "R14",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_GATE",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R15",
+"board": "MAIN"
+},
+{
+"ref": "R15",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SYD",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R16",
+"board": "MAIN"
+},
+{
+"ref": "R16",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_RAMP",
+"2": "V1_SAWN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R17",
+"board": "MAIN"
+},
+{
+"ref": "R17",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SAWN",
+"2": "V1_SAWO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R18",
+"board": "MAIN"
+},
+{
+"ref": "R18",
+"val": "48k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "-12V",
+"2": "V1_SAWN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R19",
+"board": "MAIN"
+},
+{
+"ref": "R19",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SAWO",
+"2": "V1_HWN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R20",
+"board": "MAIN"
+},
+{
+"ref": "R20",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_HWN",
+"2": "V1_HWO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R21",
+"board": "MAIN"
+},
+{
+"ref": "R21",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SAWO",
+"2": "V1_TRN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R22",
+"board": "MAIN"
+},
+{
+"ref": "R22",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_HWO",
+"2": "V1_TRN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R23",
+"board": "MAIN"
+},
+{
+"ref": "R23",
+"val": "40k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_TRN",
+"2": "V1_TRIO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R24",
+"board": "MAIN"
+},
+{
+"ref": "R24",
+"val": "95k3",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V1_TRN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R25",
+"board": "MAIN"
+},
+{
+"ref": "R25",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V1_TRIO",
+"2": "V1_SB1"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R26",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R26",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V1_SB1",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R27",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R27",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V1_SB2",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R28",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R28",
+"val": "113k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V1_SE",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R29",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R29",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V1_SC1"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R30",
+"board": "MAIN"
+},
+{
+"ref": "R30",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V1_SC2"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R31",
+"board": "MAIN"
+},
+{
+"ref": "R31",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V1_SINT",
+"2": "V1_SB2"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R32",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R32",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SC1",
+"2": "V1_SIN_N"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R33",
+"board": "MAIN"
+},
+{
+"ref": "R33",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SIN_N",
+"2": "V1_SINO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R34",
+"board": "MAIN"
+},
+{
+"ref": "R34",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SC2",
+"2": "V1_SIN_P"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R35",
+"board": "MAIN"
+},
+{
+"ref": "R35",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SIN_P",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R36",
+"board": "MAIN"
+},
+{
+"ref": "R36",
+"val": "560",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "V1_KWA"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R37",
+"board": "MAIN"
+},
+{
+"ref": "R37",
+"val": "16k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_KWB",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R38",
+"board": "MAIN"
+},
+{
+"ref": "R38",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_KW_W",
+"2": "V1_WN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R39",
+"board": "MAIN"
+},
+{
+"ref": "R39",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_WN",
+"2": "V1_WID"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R41",
+"board": "MAIN"
+},
+{
+"ref": "R40",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_PCMP",
+"2": "V1_PON"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R42",
+"board": "MAIN"
+},
+{
+"ref": "R41",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_PON",
+"2": "V1_PULO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R43",
+"board": "MAIN"
+},
+{
+"ref": "R42",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_TRIO",
+"2": "V1_TRIJ"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R45",
+"board": "MAIN"
+},
+{
+"ref": "R43",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_SAWO",
+"2": "V1_SAWJ"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R46",
+"board": "MAIN"
+},
+{
+"ref": "R44",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_PULO",
+"2": "V1_PULJ"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R47",
+"board": "MAIN"
+},
+{
+"ref": "R45",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_N0",
+"2": "V1_NM1"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R48",
+"board": "MAIN"
+},
+{
+"ref": "R46",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_NM1",
+"2": "V1_NM2"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R49",
+"board": "MAIN"
+},
+{
+"ref": "R47",
+"val": "4k99 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_NM2",
+"2": "V1_NM7"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R50",
+"board": "MAIN"
+},
+{
+"ref": "R48",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "echelle RANGE decalee de -4 V (rev 0.9)",
+"pins": {
+"1": "V1_NM7",
+"2": "-12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R51",
+"board": "MAIN"
+},
+{
+"ref": "R49",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_RNGC",
+"2": "V1_N0"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R52",
+"board": "MAIN"
+},
+{
+"ref": "R50",
+"val": "100k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_RNGB",
+"2": "V1_SN"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R53",
+"board": "MAIN"
+},
+{
+"ref": "R51",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_KWA",
+"2": "V1_KW_W"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R96",
+"board": "MAIN"
+},
+{
+"ref": "R52",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_KW_W",
+"2": "V1_KWB"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R97",
+"board": "MAIN"
+},
+{
+"ref": "RV1",
+"val": "10k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "Bourns 3314J-1-103E (TUNE VCO 1, interne)",
+"pins": {
+"1": "V1_KNB",
+"2": "V1_KN_W",
+"3": "V1_KNT",
+"MP": null
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV2",
+"val": "500",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "",
+"pins": {
+"1": "V1_FB1",
+"2": "V1_FB2",
+"3": "V1_FB2"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV7",
+"board": "MAIN"
+},
+{
+"ref": "RV3",
+"val": "1k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "",
+"pins": {
+"1": "V1_HFC",
+"2": "V1_RAMP",
+"3": "V1_RAMP"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV8",
+"board": "MAIN"
+},
+{
+"ref": "RV4",
+"val": "1k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "-12V",
+"2": "V1_SINT",
+"3": "+12V"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV9",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "SW1",
+"val": "RANGE",
+"kind": "RANGE",
+"fp": "octavio_mu:Rotary_SR16_1P8T",
+"mpn": "",
+"pins": {
+"1": "V1_NM7",
+"2": "V1_NM2",
+"3": "V1_NM1",
+"4": "V1_N0",
+"5": "V1_N1",
+"6": "V1_N2",
+"7": null,
+"8": null,
+"C": "V1_RNGC"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": "RANGE 1",
+"orig": "VCO SW2",
+"board": "MAIN"
+},
+{
+"ref": "U1",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V1_VREFB",
+"2": "V1_SN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "V1_QRC",
+"7": "V1_VD",
+"8": "V1_RAMP",
+"9": "V1_INTN",
+"10": "GND",
+"11": "-12V",
+"12": "V1_CMPP",
+"13": "V1_REF5",
+"14": "V1_RSTQ"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U1",
+"board": "MAIN"
+},
+{
+"ref": "U2",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V1_SAWO",
+"2": "V1_SAWN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "V1_HWN",
+"7": "V1_HWA",
+"8": "V1_TRIO",
+"9": "V1_TRN",
+"10": "GND",
+"11": "-12V",
+"12": "V1_RNGC",
+"13": "V1_RNGB",
+"14": "V1_RNGB"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U2",
+"board": "MAIN"
+},
+{
+"ref": "U3",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V1_SINO",
+"2": "V1_SIN_N",
+"3": "V1_SIN_P",
+"4": "+12V",
+"5": "V1_RAMP",
+"6": "V1_WID",
+"7": "V1_PCMP",
+"8": "V1_WID",
+"9": "V1_WN",
+"10": "GND",
+"11": "-12V",
+"12": "GND",
+"13": "V1_PON",
+"14": "V1_PULO"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U3",
+"board": "MAIN"
+},
+{
+"ref": "C10",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C3",
+"board": "MAIN"
+},
+{
+"ref": "C11",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C4",
+"board": "MAIN"
+},
+{
+"ref": "C12",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C5",
+"board": "MAIN"
+},
+{
+"ref": "C13",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C6",
+"board": "MAIN"
+},
+{
+"ref": "C14",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C7",
+"board": "MAIN"
+},
+{
+"ref": "C15",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C8",
+"board": "MAIN"
+},
+{
+"ref": "C16",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_VD",
+"2": "V2_QRC"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C9",
+"board": "MAIN"
+},
+{
+"ref": "C17",
+"val": "10n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "V2_INTN",
+"2": "V2_HFC"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C10",
+"board": "MAIN"
+},
+{
+"ref": "C18",
+"val": "220p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_RSTQ",
+"2": "V2_GATE"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C11",
+"board": "MAIN"
+},
+{
+"ref": "D4",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V2_GATE",
+"2": "V2_SYD"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D3",
+"board": "MAIN"
+},
+{
+"ref": "D5",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V2_HWA",
+"2": "V2_HWO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D4",
+"board": "MAIN"
+},
+{
+"ref": "D6",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V2_HWN",
+"2": "V2_HWA"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D5",
+"board": "MAIN"
+},
+{
+"ref": "Q4",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "V2_EN",
+"2": "V2_VREFB",
+"3": "V2_INTN",
+"4": "V2_EN",
+"5": "GND",
+"6": "V2_QRC"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q1",
+"board": "MAIN"
+},
+{
+"ref": "Q5",
+"val": "MMBFJ112",
+"kind": "JFET",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "V2_HFC",
+"2": "V2_INTN",
+"3": "V2_GATE"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q2",
+"board": "MAIN"
+},
+{
+"ref": "Q6",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V2_SE",
+"2": "V2_SB1",
+"3": "V2_SC2",
+"4": "V2_SE",
+"5": "V2_SB2",
+"6": "V2_SC1"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q3",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R53",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "echelle RANGE decalee de -4 V : DAC 0 V = ~16 Hz en 8' (rev 0.9)",
+"pins": {
+"1": "+12V",
+"2": "V2_N2"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R1",
+"board": "MAIN"
+},
+{
+"ref": "R54",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_N2",
+"2": "V2_N1"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R2",
+"board": "MAIN"
+},
+{
+"ref": "R55",
+"val": "7k15",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V2_KNT"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R3",
+"board": "MAIN"
+},
+{
+"ref": "R56",
+"val": "7k15",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_KNB",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R4",
+"board": "MAIN"
+},
+{
+"ref": "R57",
+"val": "100k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "PITCH2",
+"2": "V2_SN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R5",
+"board": "MAIN"
+},
+{
+"ref": "R58",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_N1",
+"2": "V2_N0"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R6",
+"board": "MAIN"
+},
+{
+"ref": "R59",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_KN_W",
+"2": "V2_SN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R7",
+"board": "MAIN"
+},
+{
+"ref": "R60",
+"val": "1k TC",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SN",
+"2": "V2_FB1"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R9",
+"board": "MAIN"
+},
+{
+"ref": "R61",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_FB2",
+"2": "V2_VREFB"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R10",
+"board": "MAIN"
+},
+{
+"ref": "R62",
+"val": "910k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V2_QRC"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R11",
+"board": "MAIN"
+},
+{
+"ref": "R63",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_VD",
+"2": "V2_EN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R12",
+"board": "MAIN"
+},
+{
+"ref": "R64",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V2_REF5"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R13",
+"board": "MAIN"
+},
+{
+"ref": "R65",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_REF5",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R14",
+"board": "MAIN"
+},
+{
+"ref": "R66",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_GATE",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R15",
+"board": "MAIN"
+},
+{
+"ref": "R67",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SYD",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R16",
+"board": "MAIN"
+},
+{
+"ref": "R68",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_RAMP",
+"2": "V2_SAWN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R17",
+"board": "MAIN"
+},
+{
+"ref": "R69",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SAWN",
+"2": "V2_SAWO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R18",
+"board": "MAIN"
+},
+{
+"ref": "R70",
+"val": "48k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "-12V",
+"2": "V2_SAWN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R19",
+"board": "MAIN"
+},
+{
+"ref": "R71",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SAWO",
+"2": "V2_HWN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R20",
+"board": "MAIN"
+},
+{
+"ref": "R72",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_HWN",
+"2": "V2_HWO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R21",
+"board": "MAIN"
+},
+{
+"ref": "R73",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SAWO",
+"2": "V2_TRN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R22",
+"board": "MAIN"
+},
+{
+"ref": "R74",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_HWO",
+"2": "V2_TRN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R23",
+"board": "MAIN"
+},
+{
+"ref": "R75",
+"val": "40k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_TRN",
+"2": "V2_TRIO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R24",
+"board": "MAIN"
+},
+{
+"ref": "R76",
+"val": "95k3",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V2_TRN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R25",
+"board": "MAIN"
+},
+{
+"ref": "R77",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V2_TRIO",
+"2": "V2_SB1"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R26",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R78",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V2_SB1",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R27",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R79",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V2_SB2",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R28",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R80",
+"val": "113k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V2_SE",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R29",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R81",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V2_SC1"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R30",
+"board": "MAIN"
+},
+{
+"ref": "R82",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V2_SC2"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R31",
+"board": "MAIN"
+},
+{
+"ref": "R83",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V2_SINT",
+"2": "V2_SB2"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R32",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R84",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SC1",
+"2": "V2_SIN_N"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R33",
+"board": "MAIN"
+},
+{
+"ref": "R85",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SIN_N",
+"2": "V2_SINO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R34",
+"board": "MAIN"
+},
+{
+"ref": "R86",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SC2",
+"2": "V2_SIN_P"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R35",
+"board": "MAIN"
+},
+{
+"ref": "R87",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SIN_P",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R36",
+"board": "MAIN"
+},
+{
+"ref": "R88",
+"val": "560",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "V2_KWA"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R37",
+"board": "MAIN"
+},
+{
+"ref": "R89",
+"val": "16k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_KWB",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R38",
+"board": "MAIN"
+},
+{
+"ref": "R90",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_KW_W",
+"2": "V2_WN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R39",
+"board": "MAIN"
+},
+{
+"ref": "R91",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_WN",
+"2": "V2_WID"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R41",
+"board": "MAIN"
+},
+{
+"ref": "R92",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_PCMP",
+"2": "V2_PON"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R42",
+"board": "MAIN"
+},
+{
+"ref": "R93",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_PON",
+"2": "V2_PULO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R43",
+"board": "MAIN"
+},
+{
+"ref": "R94",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_TRIO",
+"2": "V2_TRIJ"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R45",
+"board": "MAIN"
+},
+{
+"ref": "R95",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_SAWO",
+"2": "V2_SAWJ"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R46",
+"board": "MAIN"
+},
+{
+"ref": "R96",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_PULO",
+"2": "V2_PULJ"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R47",
+"board": "MAIN"
+},
+{
+"ref": "R97",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_N0",
+"2": "V2_NM1"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R48",
+"board": "MAIN"
+},
+{
+"ref": "R98",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_NM1",
+"2": "V2_NM2"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R49",
+"board": "MAIN"
+},
+{
+"ref": "R99",
+"val": "4k99 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_NM2",
+"2": "V2_NM7"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R50",
+"board": "MAIN"
+},
+{
+"ref": "R100",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "echelle RANGE decalee de -4 V (rev 0.9)",
+"pins": {
+"1": "V2_NM7",
+"2": "-12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R51",
+"board": "MAIN"
+},
+{
+"ref": "R101",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_RNGC",
+"2": "V2_N0"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R52",
+"board": "MAIN"
+},
+{
+"ref": "R102",
+"val": "100k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_RNGB",
+"2": "V2_SN"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R53",
+"board": "MAIN"
+},
+{
+"ref": "R103",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_KWA",
+"2": "V2_KW_W"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R96",
+"board": "MAIN"
+},
+{
+"ref": "R104",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_KW_W",
+"2": "V2_KWB"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R97",
+"board": "MAIN"
+},
+{
+"ref": "RV5",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "V2_KNB",
+"2": "V2_KN_W",
+"3": "V2_KNT",
+"MP": null
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": "DETUNE 2",
+"orig": "VCO RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV6",
+"val": "500",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "",
+"pins": {
+"1": "V2_FB1",
+"2": "V2_FB2",
+"3": "V2_FB2"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV7",
+"board": "MAIN"
+},
+{
+"ref": "RV7",
+"val": "1k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "",
+"pins": {
+"1": "V2_HFC",
+"2": "V2_RAMP",
+"3": "V2_RAMP"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV8",
+"board": "MAIN"
+},
+{
+"ref": "RV8",
+"val": "1k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "-12V",
+"2": "V2_SINT",
+"3": "+12V"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV9",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "SW2",
+"val": "RANGE",
+"kind": "RANGE",
+"fp": "octavio_mu:Rotary_SR16_1P8T",
+"mpn": "",
+"pins": {
+"1": "V2_NM7",
+"2": "V2_NM2",
+"3": "V2_NM1",
+"4": "V2_N0",
+"5": "V2_N1",
+"6": "V2_N2",
+"7": null,
+"8": null,
+"C": "V2_RNGC"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": "RANGE 2",
+"orig": "VCO SW2",
+"board": "MAIN"
+},
+{
+"ref": "U4",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V2_VREFB",
+"2": "V2_SN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "V2_QRC",
+"7": "V2_VD",
+"8": "V2_RAMP",
+"9": "V2_INTN",
+"10": "GND",
+"11": "-12V",
+"12": "V2_CMPP",
+"13": "V2_REF5",
+"14": "V2_RSTQ"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U1",
+"board": "MAIN"
+},
+{
+"ref": "U5",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V2_SAWO",
+"2": "V2_SAWN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "V2_HWN",
+"7": "V2_HWA",
+"8": "V2_TRIO",
+"9": "V2_TRN",
+"10": "GND",
+"11": "-12V",
+"12": "V2_RNGC",
+"13": "V2_RNGB",
+"14": "V2_RNGB"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U2",
+"board": "MAIN"
+},
+{
+"ref": "U6",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V2_SINO",
+"2": "V2_SIN_N",
+"3": "V2_SIN_P",
+"4": "+12V",
+"5": "V2_RAMP",
+"6": "V2_WID",
+"7": "V2_PCMP",
+"8": "V2_WID",
+"9": "V2_WN",
+"10": "GND",
+"11": "-12V",
+"12": "GND",
+"13": "V2_PON",
+"14": "V2_PULO"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U3",
+"board": "MAIN"
+},
+{
+"ref": "C19",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C3",
+"board": "MAIN"
+},
+{
+"ref": "C20",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C4",
+"board": "MAIN"
+},
+{
+"ref": "C21",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C5",
+"board": "MAIN"
+},
+{
+"ref": "C22",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C6",
+"board": "MAIN"
+},
+{
+"ref": "C23",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C7",
+"board": "MAIN"
+},
+{
+"ref": "C24",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C8",
+"board": "MAIN"
+},
+{
+"ref": "C25",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_VD",
+"2": "V3_QRC"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C9",
+"board": "MAIN"
+},
+{
+"ref": "C26",
+"val": "10n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "V3_INTN",
+"2": "V3_HFC"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C10",
+"board": "MAIN"
+},
+{
+"ref": "C27",
+"val": "220p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_RSTQ",
+"2": "V3_GATE"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO C11",
+"board": "MAIN"
+},
+{
+"ref": "D7",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V3_GATE",
+"2": "V3_SYD"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D3",
+"board": "MAIN"
+},
+{
+"ref": "D8",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V3_HWA",
+"2": "V3_HWO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D4",
+"board": "MAIN"
+},
+{
+"ref": "D9",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "V3_HWN",
+"2": "V3_HWA"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO D5",
+"board": "MAIN"
+},
+{
+"ref": "Q7",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "V3_EN",
+"2": "V3_VREFB",
+"3": "V3_INTN",
+"4": "V3_EN",
+"5": "GND",
+"6": "V3_QRC"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q1",
+"board": "MAIN"
+},
+{
+"ref": "Q8",
+"val": "MMBFJ112",
+"kind": "JFET",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "V3_HFC",
+"2": "V3_INTN",
+"3": "V3_GATE"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q2",
+"board": "MAIN"
+},
+{
+"ref": "Q9",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V3_SE",
+"2": "V3_SB1",
+"3": "V3_SC2",
+"4": "V3_SE",
+"5": "V3_SB2",
+"6": "V3_SC1"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO Q3",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R105",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "echelle RANGE decalee de -4 V : DAC 0 V = ~16 Hz en 8' (rev 0.9)",
+"pins": {
+"1": "+12V",
+"2": "V3_N2"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R1",
+"board": "MAIN"
+},
+{
+"ref": "R106",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_N2",
+"2": "V3_N1"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R2",
+"board": "MAIN"
+},
+{
+"ref": "R107",
+"val": "7k15",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V3_KNT"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R3",
+"board": "MAIN"
+},
+{
+"ref": "R108",
+"val": "7k15",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_KNB",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R4",
+"board": "MAIN"
+},
+{
+"ref": "R109",
+"val": "100k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "PITCH3",
+"2": "V3_SN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R5",
+"board": "MAIN"
+},
+{
+"ref": "R110",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_N1",
+"2": "V3_N0"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R6",
+"board": "MAIN"
+},
+{
+"ref": "R111",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_KN_W",
+"2": "V3_SN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R7",
+"board": "MAIN"
+},
+{
+"ref": "R112",
+"val": "1k TC",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SN",
+"2": "V3_FB1"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R9",
+"board": "MAIN"
+},
+{
+"ref": "R113",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_FB2",
+"2": "V3_VREFB"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R10",
+"board": "MAIN"
+},
+{
+"ref": "R114",
+"val": "910k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V3_QRC"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R11",
+"board": "MAIN"
+},
+{
+"ref": "R115",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_VD",
+"2": "V3_EN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R12",
+"board": "MAIN"
+},
+{
+"ref": "R116",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V3_REF5"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R13",
+"board": "MAIN"
+},
+{
+"ref": "R117",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_REF5",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R14",
+"board": "MAIN"
+},
+{
+"ref": "R118",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_GATE",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R15",
+"board": "MAIN"
+},
+{
+"ref": "R119",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SYD",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R16",
+"board": "MAIN"
+},
+{
+"ref": "R120",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_RAMP",
+"2": "V3_SAWN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R17",
+"board": "MAIN"
+},
+{
+"ref": "R121",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SAWN",
+"2": "V3_SAWO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R18",
+"board": "MAIN"
+},
+{
+"ref": "R122",
+"val": "48k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "-12V",
+"2": "V3_SAWN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R19",
+"board": "MAIN"
+},
+{
+"ref": "R123",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SAWO",
+"2": "V3_HWN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R20",
+"board": "MAIN"
+},
+{
+"ref": "R124",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_HWN",
+"2": "V3_HWO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R21",
+"board": "MAIN"
+},
+{
+"ref": "R125",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SAWO",
+"2": "V3_TRN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R22",
+"board": "MAIN"
+},
+{
+"ref": "R126",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_HWO",
+"2": "V3_TRN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R23",
+"board": "MAIN"
+},
+{
+"ref": "R127",
+"val": "40k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_TRN",
+"2": "V3_TRIO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R24",
+"board": "MAIN"
+},
+{
+"ref": "R128",
+"val": "95k3",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V3_TRN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R25",
+"board": "MAIN"
+},
+{
+"ref": "R129",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V3_TRIO",
+"2": "V3_SB1"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R26",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R130",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V3_SB1",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R27",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R131",
+"val": "680",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V3_SB2",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R28",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R132",
+"val": "113k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V3_SE",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R29",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R133",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V3_SC1"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R30",
+"board": "MAIN"
+},
+{
+"ref": "R134",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "V3_SC2"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R31",
+"board": "MAIN"
+},
+{
+"ref": "R135",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "V3_SINT",
+"2": "V3_SB2"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R32",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "R136",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SC1",
+"2": "V3_SIN_N"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R33",
+"board": "MAIN"
+},
+{
+"ref": "R137",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SIN_N",
+"2": "V3_SINO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R34",
+"board": "MAIN"
+},
+{
+"ref": "R138",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SC2",
+"2": "V3_SIN_P"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R35",
+"board": "MAIN"
+},
+{
+"ref": "R139",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SIN_P",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R36",
+"board": "MAIN"
+},
+{
+"ref": "R140",
+"val": "560",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "V3_KWA"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R37",
+"board": "MAIN"
+},
+{
+"ref": "R141",
+"val": "16k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_KWB",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R38",
+"board": "MAIN"
+},
+{
+"ref": "R142",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_KW_W",
+"2": "V3_WN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R39",
+"board": "MAIN"
+},
+{
+"ref": "R143",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_WN",
+"2": "V3_WID"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R41",
+"board": "MAIN"
+},
+{
+"ref": "R144",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_PCMP",
+"2": "V3_PON"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R42",
+"board": "MAIN"
+},
+{
+"ref": "R145",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_PON",
+"2": "V3_PULO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R43",
+"board": "MAIN"
+},
+{
+"ref": "R146",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_TRIO",
+"2": "V3_TRIJ"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R45",
+"board": "MAIN"
+},
+{
+"ref": "R147",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_SAWO",
+"2": "V3_SAWJ"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R46",
+"board": "MAIN"
+},
+{
+"ref": "R148",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_PULO",
+"2": "V3_PULJ"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R47",
+"board": "MAIN"
+},
+{
+"ref": "R149",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_N0",
+"2": "V3_NM1"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R48",
+"board": "MAIN"
+},
+{
+"ref": "R150",
+"val": "1k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_NM1",
+"2": "V3_NM2"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R49",
+"board": "MAIN"
+},
+{
+"ref": "R151",
+"val": "4k99 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_NM2",
+"2": "V3_NM7"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R50",
+"board": "MAIN"
+},
+{
+"ref": "R152",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "echelle RANGE decalee de -4 V (rev 0.9)",
+"pins": {
+"1": "V3_NM7",
+"2": "-12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R51",
+"board": "MAIN"
+},
+{
+"ref": "R153",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_RNGC",
+"2": "V3_N0"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R52",
+"board": "MAIN"
+},
+{
+"ref": "R154",
+"val": "100k 0.1%",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_RNGB",
+"2": "V3_SN"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R53",
+"board": "MAIN"
+},
+{
+"ref": "R155",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_KWA",
+"2": "V3_KW_W"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R96",
+"board": "MAIN"
+},
+{
+"ref": "R156",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_KW_W",
+"2": "V3_KWB"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R97",
+"board": "MAIN"
+},
+{
+"ref": "R157",
+"val": "0",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "0 ohm (VCO 3 fixe sur 8')",
+"pins": {
+"1": "V3_RNGC",
+"2": "V3_N0"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO R98",
+"board": "MAIN"
+},
+{
+"ref": "RV9",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "V3_KNB",
+"2": "V3_KN_W",
+"3": "V3_KNT",
+"MP": null
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": "DETUNE 3",
+"orig": "VCO RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV10",
+"val": "500",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "",
+"pins": {
+"1": "V3_FB1",
+"2": "V3_FB2",
+"3": "V3_FB2"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV7",
+"board": "MAIN"
+},
+{
+"ref": "RV11",
+"val": "1k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "",
+"pins": {
+"1": "V3_HFC",
+"2": "V3_RAMP",
+"3": "V3_RAMP"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV8",
+"board": "MAIN"
+},
+{
+"ref": "RV12",
+"val": "1k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "NON MONTE (sinus inutilise) ",
+"pins": {
+"1": "-12V",
+"2": "V3_SINT",
+"3": "+12V"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO RV9",
+"board": "MAIN",
+"dnp": true
+},
+{
+"ref": "U7",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V3_VREFB",
+"2": "V3_SN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "V3_QRC",
+"7": "V3_VD",
+"8": "V3_RAMP",
+"9": "V3_INTN",
+"10": "GND",
+"11": "-12V",
+"12": "V3_CMPP",
+"13": "V3_REF5",
+"14": "V3_RSTQ"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U1",
+"board": "MAIN"
+},
+{
+"ref": "U8",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V3_SAWO",
+"2": "V3_SAWN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "V3_HWN",
+"7": "V3_HWA",
+"8": "V3_TRIO",
+"9": "V3_TRN",
+"10": "GND",
+"11": "-12V",
+"12": "V3_RNGC",
+"13": "V3_RNGB",
+"14": "V3_RNGB"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U2",
+"board": "MAIN"
+},
+{
+"ref": "U9",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "V3_SINO",
+"2": "V3_SIN_N",
+"3": "V3_SIN_P",
+"4": "+12V",
+"5": "V3_RAMP",
+"6": "V3_WID",
+"7": "V3_PCMP",
+"8": "V3_WID",
+"9": "V3_WN",
+"10": "GND",
+"11": "-12V",
+"12": "GND",
+"13": "V3_PON",
+"14": "V3_PULO"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "VCO U3",
+"board": "MAIN"
+},
+{
+"ref": "Q10",
+"val": "BC847B",
+"kind": "NPN",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "BC847B (jonction base-emetteur en avalanche)",
+"pins": {
+"1": "GND",
+"2": "NZ",
+"3": null
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R158",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "NZ"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C28",
+"val": "1u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "NZ",
+"2": "NA"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R159",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "NA",
+"2": "GND"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "RV13",
+"val": "200k",
+"kind": "TRIM",
+"fp": "octavio_mu:Trim_SMD_Bourns_3314J",
+"mpn": "Bourns 3314J-1-204E (niveau du bruit)",
+"pins": {
+"1": "WN",
+"2": "NG",
+"3": "NG"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R160",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "NG",
+"2": "NGC"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C29",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "NGC",
+"2": "GND"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C30",
+"val": "22p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "WN",
+"2": "NG"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R161",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "WN",
+"2": "NOISE"
+},
+"sec": "NOISE (ocTavio NOISE TOOLS, bruit blanc)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "SW3",
+"val": "WAVE 1",
+"kind": "TOG3",
+"fp": "octavio_mu:Toggle_DPDT_ONONON",
+"mpn": "Dailywell 2MD6T1B1M2QES mini toggle DPDT ON-ON-ON, cable en SP3T (pont 3-5, verifie)",
+"pins": {
+"C": "V1W",
+"1": "V1_SAWJ",
+"2": "V1_TRIJ",
+"3": "V1_PULJ"
+},
+"sec": "WAVE SWITCHES + OSC 3 / NOISE",
+"panel": "WAVE 1",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "SW4",
+"val": "WAVE 2",
+"kind": "TOG3",
+"fp": "octavio_mu:Toggle_DPDT_ONONON",
+"mpn": "Dailywell 2MD6T1B1M2QES mini toggle DPDT ON-ON-ON, cable en SP3T (pont 3-5, verifie)",
+"pins": {
+"C": "V2W",
+"1": "V2_SAWJ",
+"2": "V2_TRIJ",
+"3": "V2_PULJ"
+},
+"sec": "WAVE SWITCHES + OSC 3 / NOISE",
+"panel": "WAVE 2",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "SW5",
+"val": "WAVE 3",
+"kind": "TOG3",
+"fp": "octavio_mu:Toggle_DPDT_ONONON",
+"mpn": "Dailywell 2MD6T1B1M2QES mini toggle DPDT ON-ON-ON, cable en SP3T (pont 3-5, verifie)",
+"pins": {
+"C": "V3W",
+"1": "V3_SAWJ",
+"2": "V3_TRIJ",
+"3": "V3_PULJ"
+},
+"sec": "WAVE SWITCHES + OSC 3 / NOISE",
+"panel": "WAVE 3",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "SW6",
+"val": "OSC 3",
+"kind": "SPDT",
+"fp": "octavio_mu:Toggle_SPDT_Dailywell_2MS1",
+"mpn": "Dailywell 2MS1T1B1M2QES (SPDT ON-ON)",
+"pins": {
+"2": "O3SEL",
+"1": "V3W",
+"3": "NOISE"
+},
+"sec": "WAVE SWITCHES + OSC 3 / NOISE",
+"panel": "OSC 3",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C31",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C3",
+"board": "MAIN"
+},
+{
+"ref": "C32",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C4",
+"board": "MAIN"
+},
+{
+"ref": "C33",
+"val": "22p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_SUM",
+"2": "M_NSUM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C5",
+"board": "MAIN"
+},
+{
+"ref": "C34",
+"val": "47p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_SATN",
+"2": "M_POUT"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C7",
+"board": "MAIN"
+},
+{
+"ref": "C35",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C8",
+"board": "MAIN"
+},
+{
+"ref": "C36",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C9",
+"board": "MAIN"
+},
+{
+"ref": "C37",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C10",
+"board": "MAIN"
+},
+{
+"ref": "C38",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C11",
+"board": "MAIN"
+},
+{
+"ref": "C39",
+"val": "1u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "X7R 0603 25 V",
+"pins": {
+"1": "M_OCT",
+"2": "M_OCTAC"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C12",
+"board": "MAIN"
+},
+{
+"ref": "C40",
+"val": "10n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603",
+"pins": {
+"1": "M_BPA",
+"2": "M_BPN"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C13",
+"board": "MAIN"
+},
+{
+"ref": "C41",
+"val": "10n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603",
+"pins": {
+"1": "M_BPA",
+"2": "M_BPO"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX C14",
+"board": "MAIN"
+},
+{
+"ref": "D10",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "1N4148W",
+"pins": {
+"1": "GND",
+"2": "M_FZ"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX D3",
+"board": "MAIN"
+},
+{
+"ref": "D11",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "1N4148W",
+"pins": {
+"1": "M_FZX",
+"2": "GND"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX D4",
+"board": "MAIN"
+},
+{
+"ref": "D12",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "1N4148W",
+"pins": {
+"1": "M_FZ",
+"2": "M_FZX"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX D5",
+"board": "MAIN"
+},
+{
+"ref": "D13",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "1N4148W",
+"pins": {
+"1": "M_RN1",
+"2": "M_ROA"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX D6",
+"board": "MAIN"
+},
+{
+"ref": "D14",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "1N4148W",
+"pins": {
+"1": "M_ROA",
+"2": "M_HW"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX D7",
+"board": "MAIN"
+},
+{
+"ref": "R162",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_W1",
+"2": "M_SUM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R1",
+"board": "MAIN"
+},
+{
+"ref": "R163",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_W2",
+"2": "M_SUM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R2",
+"board": "MAIN"
+},
+{
+"ref": "R164",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_W3",
+"2": "M_SUM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R3",
+"board": "MAIN"
+},
+{
+"ref": "R165",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "retour BRASS dans la somme du mixer",
+"pins": {
+"1": "M_BRASS",
+"2": "M_SUM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R4",
+"board": "MAIN"
+},
+{
+"ref": "R166",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_SUM",
+"2": "M_NSUM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R5",
+"board": "MAIN"
+},
+{
+"ref": "R167",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_POUT",
+"2": "MIX_OUT"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R8",
+"board": "MAIN"
+},
+{
+"ref": "R168",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_NSUM",
+"2": "M_SATN"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R10",
+"board": "MAIN"
+},
+{
+"ref": "R169",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_SATN",
+"2": "M_DF"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R11",
+"board": "MAIN"
+},
+{
+"ref": "R170",
+"val": "4k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "M_SATN",
+"2": "M_ZK"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R12",
+"board": "MAIN"
+},
+{
+"ref": "R171",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "MASTER GAIN fixe (saturation douce du mixer)",
+"pins": {
+"1": "M_DF",
+"2": "M_POUT"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R13",
+"board": "MAIN"
+},
+{
+"ref": "R172",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "entree du fuzz",
+"pins": {
+"1": "M_W4",
+"2": "M_FZN"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R14",
+"board": "MAIN"
+},
+{
+"ref": "R173",
+"val": "220k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "gain du fuzz x22",
+"pins": {
+"1": "M_FZN",
+"2": "M_FZO"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R15",
+"board": "MAIN"
+},
+{
+"ref": "R174",
+"val": "2k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_FZO",
+"2": "M_FZ"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R16",
+"board": "MAIN"
+},
+{
+"ref": "R175",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_FZ",
+"2": "M_RN1"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R17",
+"board": "MAIN"
+},
+{
+"ref": "R176",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_HW",
+"2": "M_RN1"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R18",
+"board": "MAIN"
+},
+{
+"ref": "R177",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_FZ",
+"2": "M_RN2"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R19",
+"board": "MAIN"
+},
+{
+"ref": "R178",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_HW",
+"2": "M_RN2"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R20",
+"board": "MAIN"
+},
+{
+"ref": "R179",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_RN2",
+"2": "M_OCT"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R21",
+"board": "MAIN"
+},
+{
+"ref": "R180",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_OCTAC",
+"2": "GND"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R22",
+"board": "MAIN"
+},
+{
+"ref": "R181",
+"val": "18k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "octave -> formant",
+"pins": {
+"1": "M_OCTAC",
+"2": "M_BPA"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R23",
+"board": "MAIN"
+},
+{
+"ref": "R182",
+"val": "51k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "fuzz -> formant (x0,35)",
+"pins": {
+"1": "M_FZ",
+"2": "M_BPA"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R24",
+"board": "MAIN"
+},
+{
+"ref": "R183",
+"val": "820",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_BPA",
+"2": "GND"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R25",
+"board": "MAIN"
+},
+{
+"ref": "R184",
+"val": "75k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_BPO",
+"2": "M_BPN"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R26",
+"board": "MAIN"
+},
+{
+"ref": "R185",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_BPO",
+"2": "M_BSN"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R27",
+"board": "MAIN"
+},
+{
+"ref": "R186",
+"val": "91k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_OCTAC",
+"2": "M_BSN"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R28",
+"board": "MAIN"
+},
+{
+"ref": "R187",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_BSN",
+"2": "M_BRO"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R29",
+"board": "MAIN"
+},
+{
+"ref": "R188",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "M_BRO",
+"2": "M_BRASS"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX R30",
+"board": "MAIN"
+},
+{
+"ref": "RV14",
+"val": "100k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "M_W1",
+"3": "V1W",
+"MP": null
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": "VCO 1",
+"orig": "MIX RV1",
+"board": "MAIN"
+},
+{
+"ref": "RV15",
+"val": "100k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "M_W2",
+"3": "V2W",
+"MP": null
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": "VCO 2",
+"orig": "MIX RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV16",
+"val": "100k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "M_W3",
+"3": "O3SEL",
+"MP": null
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": "VCO 3 / NOISE",
+"orig": "MIX RV3",
+"board": "MAIN"
+},
+{
+"ref": "RV17",
+"val": "100k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "Alpha 9 mm B100k : dose le fuzz ET le retour",
+"pins": {
+"1": "GND",
+"2": "M_W4",
+"3": "VCA_OUT",
+"MP": null
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": "FEEDBACK",
+"orig": "MIX RV4",
+"board": "MAIN"
+},
+{
+"ref": "U10",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "M_NSUM",
+"2": "M_SUM",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "M_U1B",
+"7": "M_U1B",
+"8": "M_POUT",
+"9": "M_SATN",
+"10": "GND",
+"11": "-12V",
+"12": "GND",
+"13": "M_FZN",
+"14": "M_FZO"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX U1",
+"board": "MAIN"
+},
+{
+"ref": "U11",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL074CDR (octave + filtre cuivre + somme)",
+"pins": {
+"3": "GND",
+"2": "M_RN1",
+"1": "M_ROA",
+"5": "GND",
+"6": "M_RN2",
+"7": "M_OCT",
+"10": "GND",
+"9": "M_BPN",
+"8": "M_BPO",
+"12": "GND",
+"13": "M_BSN",
+"14": "M_BRO",
+"4": "+12V",
+"11": "-12V"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX U2",
+"board": "MAIN"
+},
+{
+"ref": "D15",
+"val": "BZT52C5V1",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "M_ZK",
+"2": "M_ZM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX Z1",
+"board": "MAIN"
+},
+{
+"ref": "D16",
+"val": "BZT52C5V1",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "M_POUT",
+"2": "M_ZM"
+},
+"sec": "MIXER (ocTavio MIX CP3 rev 0.3) + FEEDBACK",
+"panel": null,
+"orig": "MIX Z2",
+"board": "MAIN"
+},
+{
+"ref": "C42",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C3",
+"board": "MAIN"
+},
+{
+"ref": "C43",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C4",
+"board": "MAIN"
+},
+{
+"ref": "C44",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C5",
+"board": "MAIN"
+},
+{
+"ref": "C45",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C6",
+"board": "MAIN"
+},
+{
+"ref": "C46",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C7",
+"board": "MAIN"
+},
+{
+"ref": "C47",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C8",
+"board": "MAIN"
+},
+{
+"ref": "C48",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C9",
+"board": "MAIN"
+},
+{
+"ref": "C49",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C10",
+"board": "MAIN"
+},
+{
+"ref": "C50",
+"val": "100n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_L1L",
+"2": "F_L1R"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C11",
+"board": "MAIN"
+},
+{
+"ref": "C51",
+"val": "100n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_L2L",
+"2": "F_L2R"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C12",
+"board": "MAIN"
+},
+{
+"ref": "C52",
+"val": "100n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_L3L",
+"2": "F_L3R"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C13",
+"board": "MAIN"
+},
+{
+"ref": "C53",
+"val": "100n C0G",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_L4L",
+"2": "F_L4R"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C14",
+"board": "MAIN"
+},
+{
+"ref": "C54",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB0",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C15",
+"board": "MAIN"
+},
+{
+"ref": "C55",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB1",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C16",
+"board": "MAIN"
+},
+{
+"ref": "C56",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB2",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C17",
+"board": "MAIN"
+},
+{
+"ref": "C57",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB3",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C18",
+"board": "MAIN"
+},
+{
+"ref": "C58",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB4",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C19",
+"board": "MAIN"
+},
+{
+"ref": "C59",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R 25 V 1206 (coupure 7 Hz avec 1k) (rev 0.9)",
+"pins": {
+"1": "F_OBUF",
+"2": "F_OC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C20",
+"board": "MAIN"
+},
+{
+"ref": "C60",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VD",
+"2": "F_QRC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C21",
+"board": "MAIN"
+},
+{
+"ref": "C61",
+"val": "47p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_SUMN",
+"2": "F_OBUF"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C22",
+"board": "MAIN"
+},
+{
+"ref": "C62",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C23",
+"board": "MAIN"
+},
+{
+"ref": "C63",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C24",
+"board": "MAIN"
+},
+{
+"ref": "C64",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C25",
+"board": "MAIN"
+},
+{
+"ref": "C65",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF C26",
+"board": "MAIN"
+},
+{
+"ref": "D17",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "F_F2N",
+"2": "F_F2O"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF D3",
+"board": "MAIN"
+},
+{
+"ref": "Q11",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "F_E0",
+"2": "F_Q0LB",
+"3": "F_L1R",
+"4": "F_E0",
+"5": "F_Q0RB",
+"6": "F_L1L"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF Q1",
+"board": "MAIN"
+},
+{
+"ref": "Q12",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "F_L1L",
+"2": "F_LB1",
+"3": "F_L2R",
+"4": "F_L1R",
+"5": "F_LB1",
+"6": "F_L2L"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF Q2",
+"board": "MAIN"
+},
+{
+"ref": "Q13",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "F_L2L",
+"2": "F_LB2",
+"3": "F_L3R",
+"4": "F_L2R",
+"5": "F_LB2",
+"6": "F_L3L"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF Q3",
+"board": "MAIN"
+},
+{
+"ref": "Q14",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "F_L3L",
+"2": "F_LB3",
+"3": "F_L4R",
+"4": "F_L3R",
+"5": "F_LB3",
+"6": "F_L4L"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF Q4",
+"board": "MAIN"
+},
+{
+"ref": "Q15",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "F_L4L",
+"2": "F_LB4",
+"3": "+12V",
+"4": "F_L4R",
+"5": "F_LB4",
+"6": "+12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF Q5",
+"board": "MAIN"
+},
+{
+"ref": "Q16",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "F_EN",
+"2": "GND",
+"3": "F_E0",
+"4": "F_EN",
+"5": "F_VBX",
+"6": "F_QRC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF Q6",
+"board": "MAIN"
+},
+{
+"ref": "R189",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "F_LB4"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R1",
+"board": "MAIN"
+},
+{
+"ref": "R190",
+"val": "1k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB4",
+"2": "F_LB3"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R2",
+"board": "MAIN"
+},
+{
+"ref": "R191",
+"val": "1k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB3",
+"2": "F_LB2"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R3",
+"board": "MAIN"
+},
+{
+"ref": "R192",
+"val": "1k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB2",
+"2": "F_LB1"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R4",
+"board": "MAIN"
+},
+{
+"ref": "R193",
+"val": "1k2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB1",
+"2": "F_LB0"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R5",
+"board": "MAIN"
+},
+{
+"ref": "R194",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_LB0",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R6",
+"board": "MAIN"
+},
+{
+"ref": "R195",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_Q0LB",
+"2": "F_LB0"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R7",
+"board": "MAIN"
+},
+{
+"ref": "R196",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_Q0RB",
+"2": "F_LB0"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R8",
+"board": "MAIN"
+},
+{
+"ref": "R197",
+"val": "220k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "MIX_OUT",
+"2": "F_Q0LB"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R9",
+"board": "MAIN"
+},
+{
+"ref": "R198",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_Q0LB",
+"2": "F_T0P"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R10",
+"board": "MAIN"
+},
+{
+"ref": "R199",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T0P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R11",
+"board": "MAIN"
+},
+{
+"ref": "R200",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_Q0RB",
+"2": "F_T0N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R12",
+"board": "MAIN"
+},
+{
+"ref": "R201",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T0N",
+"2": "F_T0"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R13",
+"board": "MAIN"
+},
+{
+"ref": "R202",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_L1L",
+"2": "F_T1P"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R14",
+"board": "MAIN"
+},
+{
+"ref": "R203",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T1P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R15",
+"board": "MAIN"
+},
+{
+"ref": "R204",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_L1R",
+"2": "F_T1N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R16",
+"board": "MAIN"
+},
+{
+"ref": "R205",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T1N",
+"2": "F_T1"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R17",
+"board": "MAIN"
+},
+{
+"ref": "R206",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_L2L",
+"2": "F_T2P"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R18",
+"board": "MAIN"
+},
+{
+"ref": "R207",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T2P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R19",
+"board": "MAIN"
+},
+{
+"ref": "R208",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_L2R",
+"2": "F_T2N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R20",
+"board": "MAIN"
+},
+{
+"ref": "R209",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T2N",
+"2": "F_T2"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R21",
+"board": "MAIN"
+},
+{
+"ref": "R210",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_L4L",
+"2": "F_T4P"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R22",
+"board": "MAIN"
+},
+{
+"ref": "R211",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T4P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R23",
+"board": "MAIN"
+},
+{
+"ref": "R212",
+"val": "2M2",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_L4R",
+"2": "F_T4N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R24",
+"board": "MAIN"
+},
+{
+"ref": "R213",
+"val": "22M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T4N",
+"2": "F_T4"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R25",
+"board": "MAIN"
+},
+{
+"ref": "R214",
+"val": "4k53",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T4",
+"2": "F_D1N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R26",
+"board": "MAIN"
+},
+{
+"ref": "R215",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D1N",
+"2": "F_D1O"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R27",
+"board": "MAIN"
+},
+{
+"ref": "R216",
+"val": "2k26",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T1",
+"2": "F_BPN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R28",
+"board": "MAIN"
+},
+{
+"ref": "R217",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_BPN",
+"2": "F_BPO"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R29",
+"board": "MAIN"
+},
+{
+"ref": "R218",
+"val": "2k26",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T2",
+"2": "F_BPP"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R30",
+"board": "MAIN"
+},
+{
+"ref": "R219",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_BPP",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R31",
+"board": "MAIN"
+},
+{
+"ref": "R220",
+"val": "2k26",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T2",
+"2": "F_D1N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R32",
+"board": "MAIN"
+},
+{
+"ref": "R221",
+"val": "4k53",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T0",
+"2": "F_D2N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R33",
+"board": "MAIN"
+},
+{
+"ref": "R222",
+"val": "1k13",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T1",
+"2": "F_D2N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R34",
+"board": "MAIN"
+},
+{
+"ref": "R223",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T1",
+"2": "F_D1P"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R35",
+"board": "MAIN"
+},
+{
+"ref": "R224",
+"val": "19k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D1P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R36",
+"board": "MAIN"
+},
+{
+"ref": "R225",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D2N",
+"2": "F_D2O"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R37",
+"board": "MAIN"
+},
+{
+"ref": "R226",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_OC",
+"2": "VCF_OUT"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R38",
+"board": "MAIN"
+},
+{
+"ref": "R227",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "sortie VCF basse impedance : plus de DC a l'entree du VCA (rev 0.9)",
+"pins": {
+"1": "F_OC",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R39",
+"board": "MAIN"
+},
+{
+"ref": "R228",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "F_KTF"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R40",
+"board": "MAIN"
+},
+{
+"ref": "R229",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_KF_W",
+"2": "F_FSN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R41",
+"board": "MAIN"
+},
+{
+"ref": "R230",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FCV",
+"2": "F_FSN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R42",
+"board": "MAIN"
+},
+{
+"ref": "R231",
+"val": "165k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_FM_W",
+"2": "F_FSN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R43",
+"board": "MAIN"
+},
+{
+"ref": "R232",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_FSN",
+"2": "F_F1O"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R44",
+"board": "MAIN"
+},
+{
+"ref": "R233",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_F1O",
+"2": "F_F2N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R45",
+"board": "MAIN"
+},
+{
+"ref": "R234",
+"val": "12k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "F_F2N"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R46",
+"board": "MAIN"
+},
+{
+"ref": "R235",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_F2N",
+"2": "F_F2O"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R47",
+"board": "MAIN"
+},
+{
+"ref": "R236",
+"val": "5k49",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_F2O",
+"2": "F_VBX"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R48",
+"board": "MAIN"
+},
+{
+"ref": "R237",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VBX",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R49",
+"board": "MAIN"
+},
+{
+"ref": "R238",
+"val": "9k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "F_QRC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R50",
+"board": "MAIN"
+},
+{
+"ref": "R239",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VD",
+"2": "F_EN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R51",
+"board": "MAIN"
+},
+{
+"ref": "R240",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "F_KTE"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R52",
+"board": "MAIN"
+},
+{
+"ref": "R241",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_KE_W",
+"2": "F_EMP"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R53",
+"board": "MAIN"
+},
+{
+"ref": "R242",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_EMO",
+"2": "F_EMN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R55",
+"board": "MAIN"
+},
+{
+"ref": "R243",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_EMN",
+"2": "+12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R56",
+"board": "MAIN"
+},
+{
+"ref": "R244",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_EMO",
+"2": "F_IABC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R57",
+"board": "MAIN"
+},
+{
+"ref": "R245",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_IABC",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R58",
+"board": "MAIN"
+},
+{
+"ref": "R246",
+"val": "3k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T4",
+"2": "F_OTAN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R59",
+"board": "MAIN"
+},
+{
+"ref": "R247",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_OTAN",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R60",
+"board": "MAIN"
+},
+{
+"ref": "R248",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_OTAP",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R61",
+"board": "MAIN"
+},
+{
+"ref": "R249",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_T2",
+"2": "F_D2P"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R63",
+"board": "MAIN"
+},
+{
+"ref": "R250",
+"val": "14k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D2P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R64",
+"board": "MAIN"
+},
+{
+"ref": "R251",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_BPO",
+"2": "F_SUMN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R65",
+"board": "MAIN"
+},
+{
+"ref": "R252",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_SUMN",
+"2": "F_OBUF"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R66",
+"board": "MAIN"
+},
+{
+"ref": "R253",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D1O",
+"2": "F_D1A"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R67",
+"board": "MAIN"
+},
+{
+"ref": "R254",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D1A",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R68",
+"board": "MAIN"
+},
+{
+"ref": "R255",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_O1N",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R69",
+"board": "MAIN"
+},
+{
+"ref": "R256",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D2O",
+"2": "F_D2A"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R70",
+"board": "MAIN"
+},
+{
+"ref": "R257",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_D2A",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R71",
+"board": "MAIN"
+},
+{
+"ref": "R258",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_O2P",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R72",
+"board": "MAIN"
+},
+{
+"ref": "R259",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "F_VAN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R74",
+"board": "MAIN"
+},
+{
+"ref": "R260",
+"val": "10k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VAN",
+"2": "F_VA"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R75",
+"board": "MAIN"
+},
+{
+"ref": "R261",
+"val": "52k3",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "-12V",
+"2": "F_VAN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R76",
+"board": "MAIN"
+},
+{
+"ref": "R262",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VA",
+"2": "F_VCN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R77",
+"board": "MAIN"
+},
+{
+"ref": "R263",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VCN",
+"2": "F_VC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R78",
+"board": "MAIN"
+},
+{
+"ref": "R264",
+"val": "21k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "F_VCN"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R79",
+"board": "MAIN"
+},
+{
+"ref": "R265",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VA",
+"2": "F_IA"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R80",
+"board": "MAIN"
+},
+{
+"ref": "R266",
+"val": "1k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_IA",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R81",
+"board": "MAIN"
+},
+{
+"ref": "R267",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_VC",
+"2": "F_IC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R82",
+"board": "MAIN"
+},
+{
+"ref": "R268",
+"val": "1k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "F_IC",
+"2": "-12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF R83",
+"board": "MAIN"
+},
+{
+"ref": "RV18",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "F_KF_W",
+"3": "F_KTF",
+"MP": null
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": "CUTOFF",
+"orig": "VCF RV1",
+"board": "MAIN"
+},
+{
+"ref": "RV19",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "F_KE_W",
+"3": "F_KTE",
+"MP": null
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": "EMPHASIS",
+"orig": "VCF RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV20",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "F_FM_W",
+"3": "FENV",
+"MP": null
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": "CONTOUR",
+"orig": "VCF RV3",
+"board": "MAIN"
+},
+{
+"ref": "U12",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "F_T0",
+"2": "F_T0N",
+"3": "F_T0P",
+"4": "+12V",
+"5": "F_T1P",
+"6": "F_T1N",
+"7": "F_T1",
+"8": "F_T2",
+"9": "F_T2N",
+"10": "F_T2P",
+"11": "-12V",
+"12": "F_T4P",
+"13": "F_T4N",
+"14": "F_T4"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF U1",
+"board": "MAIN"
+},
+{
+"ref": "U13",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "F_D1O",
+"2": "F_D1N",
+"3": "F_D1P",
+"4": "+12V",
+"5": "F_BPP",
+"6": "F_BPN",
+"7": "F_BPO",
+"8": "F_D2O",
+"9": "F_D2N",
+"10": "F_D2P",
+"11": "-12V",
+"12": "GND",
+"13": "F_SUMN",
+"14": "F_OBUF"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF U2",
+"board": "MAIN"
+},
+{
+"ref": "U14",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (CV seulement)",
+"pins": {
+"1": "F_F1O",
+"2": "F_FSN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "F_F2N",
+"7": "F_F2O",
+"8": "F_VD",
+"9": "F_QRC",
+"10": "GND",
+"11": "-12V",
+"12": "F_EMP",
+"13": "F_EMN",
+"14": "F_EMO"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF U3",
+"board": "MAIN"
+},
+{
+"ref": "U15",
+"val": "LM13700",
+"kind": "LM13700",
+"fp": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "F_IABC",
+"2": null,
+"3": "F_OTAP",
+"4": "F_OTAN",
+"5": "F_Q0RB",
+"6": "-12V",
+"7": null,
+"8": null,
+"9": null,
+"10": null,
+"11": "+12V",
+"12": null,
+"13": "GND",
+"14": "GND",
+"15": null,
+"16": null
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF U4",
+"board": "MAIN"
+},
+{
+"ref": "U16",
+"val": "LM13700",
+"kind": "LM13700",
+"fp": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "F_IA",
+"2": null,
+"3": "F_D1A",
+"4": "F_O1N",
+"5": "F_SUMN",
+"6": "-12V",
+"7": null,
+"8": null,
+"9": null,
+"10": null,
+"11": "+12V",
+"12": "F_SUMN",
+"13": "F_D2A",
+"14": "F_O2P",
+"15": null,
+"16": "F_IC"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF U5",
+"board": "MAIN"
+},
+{
+"ref": "U17",
+"val": "TL072",
+"kind": "TL072",
+"fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+"mpn": "TL072CDT (piece Basic JLCPCB)",
+"pins": {
+"1": "F_VA",
+"2": "F_VAN",
+"3": "GND",
+"4": "-12V",
+"5": "GND",
+"6": "F_VCN",
+"7": "F_VC",
+"8": "+12V"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "VCF U6",
+"board": "MAIN"
+},
+{
+"ref": "C66",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C3",
+"board": "MAIN"
+},
+{
+"ref": "C67",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C4",
+"board": "MAIN"
+},
+{
+"ref": "C68",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C5",
+"board": "MAIN"
+},
+{
+"ref": "C69",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C6",
+"board": "MAIN"
+},
+{
+"ref": "C70",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C7",
+"board": "MAIN"
+},
+{
+"ref": "C71",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C8",
+"board": "MAIN"
+},
+{
+"ref": "C72",
+"val": "1n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_CLKD",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C9",
+"board": "MAIN"
+},
+{
+"ref": "C73",
+"val": "10u 50V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "FE_VC",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C10",
+"board": "MAIN"
+},
+{
+"ref": "D18",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "+12V",
+"3": "FE_GL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D3",
+"board": "MAIN"
+},
+{
+"ref": "D19",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "+12V",
+"3": "FE_NGL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D4",
+"board": "MAIN"
+},
+{
+"ref": "D20",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "+12V",
+"3": "FE_PKL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D5",
+"board": "MAIN"
+},
+{
+"ref": "D21",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "FE_RST",
+"2": "FE_NGL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D6",
+"board": "MAIN"
+},
+{
+"ref": "D22",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "FE_RST",
+"2": "FE_PKL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D7",
+"board": "MAIN"
+},
+{
+"ref": "R269",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GATE",
+"2": "FE_GIN"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R1",
+"board": "MAIN"
+},
+{
+"ref": "R270",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_GIN",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R2",
+"board": "MAIN"
+},
+{
+"ref": "R271",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_GO",
+"2": "FE_GIN"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R3",
+"board": "MAIN"
+},
+{
+"ref": "R272",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "FE_REF15"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R4",
+"board": "MAIN"
+},
+{
+"ref": "R273",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "FE_REF15",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R5",
+"board": "MAIN"
+},
+{
+"ref": "R274",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "FE_REF10"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R6",
+"board": "MAIN"
+},
+{
+"ref": "R275",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_REF10",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R7",
+"board": "MAIN"
+},
+{
+"ref": "R276",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_GO",
+"2": "FE_GL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R8",
+"board": "MAIN"
+},
+{
+"ref": "R277",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_NGO",
+"2": "FE_NGL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R9",
+"board": "MAIN"
+},
+{
+"ref": "R278",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_PKO",
+"2": "FE_PKL"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R10",
+"board": "MAIN"
+},
+{
+"ref": "R279",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_GL",
+"2": "FE_CLKD"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R11",
+"board": "MAIN"
+},
+{
+"ref": "R280",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_RST",
+"2": "GND"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R12",
+"board": "MAIN"
+},
+{
+"ref": "R281",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_AT1",
+"2": "FE_ATR"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R13",
+"board": "MAIN"
+},
+{
+"ref": "R282",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_DB2",
+"2": "FE_DCR"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R14",
+"board": "MAIN"
+},
+{
+"ref": "R283",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_RL1",
+"2": "FE_RLR"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R15",
+"board": "MAIN"
+},
+{
+"ref": "R284",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "FE_SUST"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R16",
+"board": "MAIN"
+},
+{
+"ref": "R285",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "FE_ENV",
+"2": "FENV"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R19",
+"board": "MAIN"
+},
+{
+"ref": "R286",
+"val": "1k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "release court quand DECAY = OFF",
+"pins": {
+"1": "FE_VC",
+"2": "FE_RSH"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R22",
+"board": "MAIN"
+},
+{
+"ref": "RV21",
+"val": "1M A",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "FE_ATR",
+"2": "FE_VC",
+"3": "FE_VC",
+"MP": null
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": "ATTACK",
+"orig": "ADSR RV1",
+"board": "MAIN"
+},
+{
+"ref": "RV22",
+"val": "1M A",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "FE_DCR",
+"2": "FE_VC",
+"3": "FE_VC",
+"MP": null
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": "DECAY",
+"orig": "ADSR RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV23",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "FE_SUSW",
+"3": "FE_SUST",
+"MP": null
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": "SUSTAIN",
+"orig": "ADSR RV3",
+"board": "MAIN"
+},
+{
+"ref": "U18",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (CV seulement)",
+"pins": {
+"1": "FE_ENV",
+"2": "FE_ENV",
+"3": "FE_VC",
+"4": "+12V",
+"5": "FE_REF15",
+"6": "FE_GIN",
+"7": "FE_NGO",
+"8": "FE_PKO",
+"9": "FE_REF10",
+"10": "FE_ENV",
+"11": "-12V",
+"12": "GND",
+"13": "FE_U1DN",
+"14": "FE_U1DN"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U1",
+"board": "MAIN"
+},
+{
+"ref": "U19",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (CV seulement)",
+"pins": {
+"1": "FE_U2A",
+"2": "FE_U2A",
+"3": "GND",
+"4": "+12V",
+"5": "FE_SUSW",
+"6": "FE_SUSB",
+"7": "FE_SUSB",
+"8": "FE_GO",
+"9": "FE_REF15",
+"10": "FE_GIN",
+"11": "-12V",
+"12": "GND",
+"13": "FE_U2DN",
+"14": "FE_U2DN"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U2",
+"board": "MAIN"
+},
+{
+"ref": "U20",
+"val": "CD4013",
+"kind": "CD4013",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "FE_QA",
+"2": "FE_QAN",
+"3": "FE_CLKD",
+"4": "FE_RST",
+"5": "+12V",
+"6": "GND",
+"7": "GND",
+"8": "GND",
+"9": "GND",
+"10": "GND",
+"11": "GND",
+"12": null,
+"13": null,
+"14": "+12V"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U3",
+"board": "MAIN"
+},
+{
+"ref": "U21",
+"val": "CD4066",
+"kind": "CD4066",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "FE_AT1",
+"3": "FE_SUSB",
+"4": "FE_DB1",
+"5": "FE_QAN",
+"6": "FE_GL",
+"7": "GND",
+"8": "FE_DB1",
+"9": "FE_DB2",
+"10": "GND",
+"11": "FE_RL1",
+"12": "FE_NGL",
+"13": "FE_QA",
+"14": "+12V"
+},
+"sec": "FILTER CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U4",
+"board": "MAIN"
+},
+{
+"ref": "C74",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C3",
+"board": "MAIN"
+},
+{
+"ref": "C75",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C4",
+"board": "MAIN"
+},
+{
+"ref": "C76",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C5",
+"board": "MAIN"
+},
+{
+"ref": "C77",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C6",
+"board": "MAIN"
+},
+{
+"ref": "C78",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C7",
+"board": "MAIN"
+},
+{
+"ref": "C79",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C8",
+"board": "MAIN"
+},
+{
+"ref": "C80",
+"val": "1n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_CLKD",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C9",
+"board": "MAIN"
+},
+{
+"ref": "C81",
+"val": "10u 50V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "AE_VC",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR C10",
+"board": "MAIN"
+},
+{
+"ref": "D23",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "+12V",
+"3": "AE_GL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D3",
+"board": "MAIN"
+},
+{
+"ref": "D24",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "+12V",
+"3": "AE_NGL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D4",
+"board": "MAIN"
+},
+{
+"ref": "D25",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "+12V",
+"3": "AE_PKL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D5",
+"board": "MAIN"
+},
+{
+"ref": "D26",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "AE_RST",
+"2": "AE_NGL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D6",
+"board": "MAIN"
+},
+{
+"ref": "D27",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "AE_RST",
+"2": "AE_PKL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR D7",
+"board": "MAIN"
+},
+{
+"ref": "R287",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GATE",
+"2": "AE_GIN"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R1",
+"board": "MAIN"
+},
+{
+"ref": "R288",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_GIN",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R2",
+"board": "MAIN"
+},
+{
+"ref": "R289",
+"val": "1M",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_GO",
+"2": "AE_GIN"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R3",
+"board": "MAIN"
+},
+{
+"ref": "R290",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "AE_REF15"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R4",
+"board": "MAIN"
+},
+{
+"ref": "R291",
+"val": "14k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "AE_REF15",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R5",
+"board": "MAIN"
+},
+{
+"ref": "R292",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "AE_REF10"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R6",
+"board": "MAIN"
+},
+{
+"ref": "R293",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_REF10",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R7",
+"board": "MAIN"
+},
+{
+"ref": "R294",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_GO",
+"2": "AE_GL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R8",
+"board": "MAIN"
+},
+{
+"ref": "R295",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_NGO",
+"2": "AE_NGL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R9",
+"board": "MAIN"
+},
+{
+"ref": "R296",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_PKO",
+"2": "AE_PKL"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R10",
+"board": "MAIN"
+},
+{
+"ref": "R297",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_GL",
+"2": "AE_CLKD"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R11",
+"board": "MAIN"
+},
+{
+"ref": "R298",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_RST",
+"2": "GND"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R12",
+"board": "MAIN"
+},
+{
+"ref": "R299",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_AT1",
+"2": "AE_ATR"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R13",
+"board": "MAIN"
+},
+{
+"ref": "R300",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_DB2",
+"2": "AE_DCR"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R14",
+"board": "MAIN"
+},
+{
+"ref": "R301",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_RL1",
+"2": "AE_RLR"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R15",
+"board": "MAIN"
+},
+{
+"ref": "R302",
+"val": "2k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "AE_SUST"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R16",
+"board": "MAIN"
+},
+{
+"ref": "R303",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "AE_ENV",
+"2": "AENV"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R19",
+"board": "MAIN"
+},
+{
+"ref": "R304",
+"val": "1k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "release court quand DECAY = OFF",
+"pins": {
+"1": "AE_VC",
+"2": "AE_RSH"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR R22",
+"board": "MAIN"
+},
+{
+"ref": "RV24",
+"val": "1M A",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "AE_ATR",
+"2": "AE_VC",
+"3": "AE_VC",
+"MP": null
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": "ATTACK",
+"orig": "ADSR RV1",
+"board": "MAIN"
+},
+{
+"ref": "RV25",
+"val": "1M A",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "AE_DCR",
+"2": "AE_VC",
+"3": "AE_VC",
+"MP": null
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": "DECAY",
+"orig": "ADSR RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV26",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "AE_SUSW",
+"3": "AE_SUST",
+"MP": null
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": "SUSTAIN",
+"orig": "ADSR RV3",
+"board": "MAIN"
+},
+{
+"ref": "U22",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (CV seulement)",
+"pins": {
+"1": "AE_ENV",
+"2": "AE_ENV",
+"3": "AE_VC",
+"4": "+12V",
+"5": "AE_REF15",
+"6": "AE_GIN",
+"7": "AE_NGO",
+"8": "AE_PKO",
+"9": "AE_REF10",
+"10": "AE_ENV",
+"11": "-12V",
+"12": "GND",
+"13": "AE_U1DN",
+"14": "AE_U1DN"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U1",
+"board": "MAIN"
+},
+{
+"ref": "U23",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (CV seulement)",
+"pins": {
+"1": "AE_U2A",
+"2": "AE_U2A",
+"3": "GND",
+"4": "+12V",
+"5": "AE_SUSW",
+"6": "AE_SUSB",
+"7": "AE_SUSB",
+"8": "AE_GO",
+"9": "AE_REF15",
+"10": "AE_GIN",
+"11": "-12V",
+"12": "GND",
+"13": "AE_U2DN",
+"14": "AE_U2DN"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U2",
+"board": "MAIN"
+},
+{
+"ref": "U24",
+"val": "CD4013",
+"kind": "CD4013",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "AE_QA",
+"2": "AE_QAN",
+"3": "AE_CLKD",
+"4": "AE_RST",
+"5": "+12V",
+"6": "GND",
+"7": "GND",
+"8": "GND",
+"9": "GND",
+"10": "GND",
+"11": "GND",
+"12": null,
+"13": null,
+"14": "+12V"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U3",
+"board": "MAIN"
+},
+{
+"ref": "U25",
+"val": "CD4066",
+"kind": "CD4066",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "AE_AT1",
+"3": "AE_SUSB",
+"4": "AE_DB1",
+"5": "AE_QAN",
+"6": "AE_GL",
+"7": "GND",
+"8": "AE_DB1",
+"9": "AE_DB2",
+"10": "GND",
+"11": "AE_RL1",
+"12": "AE_NGL",
+"13": "AE_QA",
+"14": "+12V"
+},
+"sec": "LOUDNESS CONTOUR (ocTavio ADSR 911 rev 0.1, en ADS)",
+"panel": null,
+"orig": "ADSR U4",
+"board": "MAIN"
+},
+{
+"ref": "SW7",
+"val": "DECAY",
+"kind": "DPDT",
+"fp": "octavio_mu:Toggle_DPDT_Dailywell_2MD1",
+"mpn": "Dailywell 2MD1T1B1M2QES (DPDT ON-ON) : bas = OFF (release court), haut = ON (release = decay)",
+"pins": {
+"2": "FE_RLR",
+"1": "FE_RSH",
+"3": "FE_DCR",
+"5": "AE_RLR",
+"4": "AE_RSH",
+"6": "AE_DCR"
+},
+"sec": "DECAY SWITCH (release = decay, comme le Model D)",
+"panel": "DECAY",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C82",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C3",
+"board": "MAIN"
+},
+{
+"ref": "C83",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C4",
+"board": "MAIN"
+},
+{
+"ref": "C84",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C5",
+"board": "MAIN"
+},
+{
+"ref": "C85",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C6",
+"board": "MAIN"
+},
+{
+"ref": "C86",
+"val": "47p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VLIN",
+"2": "A_LN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C7",
+"board": "MAIN"
+},
+{
+"ref": "C87",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VD",
+"2": "A_Q3C"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C8",
+"board": "MAIN"
+},
+{
+"ref": "C88",
+"val": "22u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "",
+"pins": {
+"1": "A_VB",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C9",
+"board": "MAIN"
+},
+{
+"ref": "C89",
+"val": "22p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_DN",
+"2": "A_OA"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C10",
+"board": "MAIN"
+},
+{
+"ref": "C90",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VEXP",
+"2": "A_XIN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C11",
+"board": "MAIN"
+},
+{
+"ref": "C91",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C12",
+"board": "MAIN"
+},
+{
+"ref": "C92",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA C13",
+"board": "MAIN"
+},
+{
+"ref": "D28",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "A_B5",
+"2": "A_E5"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA D3",
+"board": "MAIN"
+},
+{
+"ref": "D29",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "A_DXM",
+"2": "A_VEXO"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA D4",
+"board": "MAIN"
+},
+{
+"ref": "D30",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "A_EXN",
+"2": "A_DXM"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA D5",
+"board": "MAIN"
+},
+{
+"ref": "D31",
+"val": "BZT52C8V2",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "A_ZK",
+"2": "A_ZM"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA D6",
+"board": "MAIN"
+},
+{
+"ref": "D32",
+"val": "BZT52C8V2",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "",
+"pins": {
+"1": "A_OB",
+"2": "A_ZM"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA D7",
+"board": "MAIN"
+},
+{
+"ref": "Q17",
+"val": "BC847B",
+"kind": "NPN",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "",
+"pins": {
+"1": "A_B5",
+"2": "A_E5",
+"3": "A_TAIL"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA Q5",
+"board": "MAIN"
+},
+{
+"ref": "R305",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "A_SUMN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R1",
+"board": "MAIN"
+},
+{
+"ref": "R306",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_CVSUM",
+"2": "A_SUMN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R2",
+"board": "MAIN"
+},
+{
+"ref": "R307",
+"val": "200k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "AENV 10 V -> 6 V de commande (gain x2 du 902)",
+"pins": {
+"1": "AENV",
+"2": "A_CVS_P"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R3",
+"board": "MAIN"
+},
+{
+"ref": "R308",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "A_CVS_P"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R4",
+"board": "MAIN"
+},
+{
+"ref": "R309",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_SUMN",
+"2": "A_V1"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R5",
+"board": "MAIN"
+},
+{
+"ref": "R310",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_V1",
+"2": "A_LN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R7",
+"board": "MAIN"
+},
+{
+"ref": "R311",
+"val": "16k5",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VLIN",
+"2": "A_LN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R8",
+"board": "MAIN"
+},
+{
+"ref": "R312",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_U5BO",
+"2": "A_B5"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R9",
+"board": "MAIN"
+},
+{
+"ref": "R313",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_E5",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R10",
+"board": "MAIN"
+},
+{
+"ref": "R314",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_V1",
+"2": "A_EXN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R11",
+"board": "MAIN"
+},
+{
+"ref": "R315",
+"val": "24k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "A_EXN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R12",
+"board": "MAIN"
+},
+{
+"ref": "R316",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_EXN",
+"2": "A_VEXO"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R13",
+"board": "MAIN"
+},
+{
+"ref": "R317",
+"val": "2k4",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VEXO",
+"2": "A_B4"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R14",
+"board": "MAIN"
+},
+{
+"ref": "R318",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_B4",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R15",
+"board": "MAIN"
+},
+{
+"ref": "R319",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "A_Q3C"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R16",
+"board": "MAIN"
+},
+{
+"ref": "R320",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VD",
+"2": "A_EN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R17",
+"board": "MAIN"
+},
+{
+"ref": "R321",
+"val": "15k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "A_VB"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R18",
+"board": "MAIN"
+},
+{
+"ref": "R322",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VB",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R19",
+"board": "MAIN"
+},
+{
+"ref": "R323",
+"val": "200",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_B1",
+"2": "A_VB"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R20",
+"board": "MAIN"
+},
+{
+"ref": "R324",
+"val": "200",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_B2",
+"2": "A_VB"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R21",
+"board": "MAIN"
+},
+{
+"ref": "R325",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "VCF_OUT",
+"2": "A_B1"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R22",
+"board": "MAIN"
+},
+{
+"ref": "R326",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "A_B2"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R23",
+"board": "MAIN"
+},
+{
+"ref": "R327",
+"val": "4k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "A_C1"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R24",
+"board": "MAIN"
+},
+{
+"ref": "R328",
+"val": "4k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "A_C2"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R25",
+"board": "MAIN"
+},
+{
+"ref": "R329",
+"val": "470k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_TRW",
+"2": "A_B2"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R26",
+"board": "MAIN"
+},
+{
+"ref": "R330",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_C2",
+"2": "A_DP"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R27",
+"board": "MAIN"
+},
+{
+"ref": "R331",
+"val": "133k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_DP",
+"2": "A_TRO"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R28",
+"board": "MAIN"
+},
+{
+"ref": "R332",
+"val": "47k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_C1",
+"2": "A_DN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R29",
+"board": "MAIN"
+},
+{
+"ref": "R333",
+"val": "140k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_DN",
+"2": "A_OA"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R30",
+"board": "MAIN"
+},
+{
+"ref": "R334",
+"val": "49k9",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_OA",
+"2": "A_BN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R31",
+"board": "MAIN"
+},
+{
+"ref": "R335",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_BN",
+"2": "A_OB"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R32",
+"board": "MAIN"
+},
+{
+"ref": "R336",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_OC",
+"2": "VCA_OUT"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R33",
+"board": "MAIN"
+},
+{
+"ref": "R337",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_VEXP",
+"2": "A_XIN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R35",
+"board": "MAIN"
+},
+{
+"ref": "R338",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_BN",
+"2": "A_ZK"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R37",
+"board": "MAIN"
+},
+{
+"ref": "R339",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_OB",
+"2": "A_CN"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R38",
+"board": "MAIN"
+},
+{
+"ref": "R340",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_CN",
+"2": "A_OC"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R39",
+"board": "MAIN"
+},
+{
+"ref": "R341",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "A_CVS_P"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R40",
+"board": "MAIN"
+},
+{
+"ref": "R342",
+"val": "20k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_CVSUM",
+"2": "A_CVS_N"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R41",
+"board": "MAIN"
+},
+{
+"ref": "R343",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0805_2012Metric",
+"mpn": "",
+"pins": {
+"1": "A_CVS_N",
+"2": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R42",
+"board": "MAIN"
+},
+{
+"ref": "R344",
+"val": "4k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "RESPONSE fixe a mi-course LIN/EXP",
+"pins": {
+"1": "A_VLIN",
+"2": "A_SHW"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R43",
+"board": "MAIN"
+},
+{
+"ref": "R345",
+"val": "4k7",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "A_SHW",
+"2": "A_VEXP"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA R44",
+"board": "MAIN"
+},
+{
+"ref": "RV27",
+"val": "10k",
+"kind": "TRIM",
+"fp": "Potentiometer_THT:Potentiometer_Bourns_3362P_Vertical",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "A_TRW",
+"3": "-12V"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA RV2",
+"board": "MAIN"
+},
+{
+"ref": "RV28",
+"val": "20k",
+"kind": "TRIM",
+"fp": "Potentiometer_THT:Potentiometer_Bourns_3362P_Vertical",
+"mpn": "",
+"pins": {
+"1": "A_TRO",
+"2": "GND",
+"3": "GND"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA RV3",
+"board": "MAIN"
+},
+{
+"ref": "U26",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (CV seulement)",
+"pins": {
+"1": "A_V1",
+"2": "A_SUMN",
+"3": "GND",
+"4": "+12V",
+"5": "GND",
+"6": "A_LN",
+"7": "A_VLIN",
+"8": "A_VEXO",
+"9": "A_EXN",
+"10": "GND",
+"11": "-12V",
+"12": "GND",
+"13": "A_Q3C",
+"14": "A_VD"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA U1",
+"board": "MAIN"
+},
+{
+"ref": "U27",
+"val": "TL074",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "",
+"pins": {
+"1": "A_OA",
+"2": "A_DN",
+"3": "A_DP",
+"4": "+12V",
+"5": "GND",
+"6": "A_BN",
+"7": "A_OB",
+"8": "A_OC",
+"9": "A_CN",
+"10": "GND",
+"11": "-12V",
+"12": "A_CVS_P",
+"13": "A_CVS_N",
+"14": "A_CVSUM"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA U2",
+"board": "MAIN"
+},
+{
+"ref": "Q18",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "A_EN",
+"2": "GND",
+"3": "A_XIN",
+"4": "A_EN",
+"5": "A_B4",
+"6": "A_Q3C"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA U3",
+"board": "MAIN"
+},
+{
+"ref": "Q19",
+"val": "BC847DS",
+"kind": "DUALNPN",
+"fp": "Package_TO_SOT_SMD:SOT-457",
+"mpn": "",
+"pins": {
+"1": "A_TAIL",
+"2": "A_B1",
+"3": "A_C2",
+"4": "A_TAIL",
+"5": "A_B2",
+"6": "A_C1"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA U4",
+"board": "MAIN"
+},
+{
+"ref": "U28",
+"val": "TL072",
+"kind": "TL072",
+"fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+"mpn": "TL072CDT (piece Basic JLCPCB)",
+"pins": {
+"1": "A_VEXP",
+"2": "A_XIN",
+"3": "GND",
+"4": "-12V",
+"5": "A_SHW",
+"6": "A_E5",
+"7": "A_U5BO",
+"8": "+12V"
+},
+"sec": "VCA (ocTavio 902 rev 0.7)",
+"panel": null,
+"orig": "VCA U5",
+"board": "MAIN"
+},
+{
+"ref": "RV29",
+"val": "10k A",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "Alpha 9 mm vertical A10k",
+"pins": {
+"1": "GND",
+"2": "VOLW",
+"3": "VCA_OUT"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": "VOLUME",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U29",
+"val": "NE5532",
+"kind": "TL072",
+"fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+"mpn": "NE5532DR (double, pilote 600 ohms, en stock JLCPCB)",
+"pins": {
+"3": "VOLW",
+"2": "LO_O",
+"1": "LO_O",
+"5": "VOLW",
+"6": "HP_O",
+"7": "HP_O",
+"8": "+12V",
+"4": "-12V"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C93",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C94",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R346",
+"val": "100",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "LO_O",
+"2": "LO_R"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C95",
+"val": "10u",
+"kind": "C",
+"fp": "Capacitor_SMD:CP_Elec_5x5.4",
+"mpn": "electrolytique bipolaire 25 V",
+"pins": {
+"1": "LO_R",
+"2": "LINEJ"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R347",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "LINEJ",
+"2": "GND"
+},
+"sec": "OUTPUT : VOLUME, LINE OUT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U30",
+"val": "RP2040",
+"kind": "RP2040",
+"fp": "Package_DFN_QFN:QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm",
+"mpn": "RP2040 (Raspberry Pi)",
+"pins": {
+"1": "3V3",
+"10": "3V3",
+"22": "3V3",
+"33": "3V3",
+"42": "3V3",
+"49": "3V3",
+"23": "1V1",
+"50": "1V1",
+"57": "GND",
+"19": "GND",
+"44": "3V3",
+"45": "1V1",
+"43": "3V3A",
+"48": "3V3",
+"20": "XIN",
+"21": "XOUT",
+"26": "RUN",
+"24": "SWCLK",
+"25": "SWDIO",
+"46": "USB_DM_C",
+"47": "USB_DP_C",
+"51": "QSD3",
+"52": "QSCK",
+"53": "QSD0",
+"54": "QSD2",
+"55": "QSD1",
+"56": "QSS",
+"3": "MIDI_RX",
+"4": "SCK",
+"5": "MOSI",
+"7": "CS_DAC1",
+"8": "CS_DAC2",
+"9": "LDAC",
+"11": "GATE_L",
+"12": "MODSW",
+"13": "LEARN",
+"14": "LED_MIDI",
+"15": "TUNE1",
+"16": "TUNE2",
+"17": "TUNE3",
+"38": "ADC_GLIDE",
+"39": "ADC_LFO",
+"40": "ADC_MOD",
+"41": "CC_SENSE"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C98",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C99",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C100",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C101",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C102",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C103",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C104",
+"val": "1u",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "1V1",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C105",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "1V1",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C106",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "1V1",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U31",
+"val": "W25Q16JV",
+"kind": "FLASH",
+"fp": "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
+"mpn": "W25Q16JVSSIQ",
+"pins": {
+"1": "QSS",
+"2": "QSD1",
+"3": "QSD2",
+"4": "GND",
+"5": "QSD0",
+"6": "QSCK",
+"7": "QSD3",
+"8": "3V3"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C107",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "Y1",
+"val": "12MHz",
+"kind": "XTAL4",
+"fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+"mpn": "ABM8-272-T3 12 MHz",
+"pins": {
+"1": "XIN",
+"2": "GND",
+"3": "XO_R",
+"4": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R352",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "XOUT",
+"2": "XO_R"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C108",
+"val": "15p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "XIN",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C109",
+"val": "15p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "XO_R",
+"2": "GND"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R353",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "RUN"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "SW8",
+"val": "BOOT",
+"kind": "TACT",
+"fp": "Button_Switch_SMD:SW_SPST_TL3342",
+"mpn": "bouton BOOTSEL (interne) : pastilles 1 = QSS, 2 = masse",
+"pins": {
+"1": "QSS_B",
+"2": "GND",
+"3": null,
+"4": null
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R354",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "QSS",
+"2": "QSS_B"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "J1",
+"val": "SWD",
+"kind": "CONN3",
+"fp": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+"mpn": "debug (non monte)",
+"pins": {
+"1": "SWCLK",
+"2": "GND",
+"3": "SWDIO"
+},
+"sec": "RP2040 (MIDI -> CV, LFO, GLIDE, AUTOTUNE)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R355",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "CC1",
+"2": "CC_SENSE"
+},
+"sec": "USB (MIDI + alimentation, prise sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R356",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "CC2",
+"2": "CC_SENSE"
+},
+"sec": "USB (MIDI + alimentation, prise sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C110",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "CC_SENSE",
+"2": "GND"
+},
+"sec": "USB (MIDI + alimentation, prise sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R357",
+"val": "27",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "USB_DP",
+"2": "USB_DP_C"
+},
+"sec": "USB (MIDI + alimentation, prise sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R358",
+"val": "27",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "USB_DM",
+"2": "USB_DM_C"
+},
+"sec": "USB (MIDI + alimentation, prise sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R359",
+"val": "220",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "MIDI_R",
+"2": "OPTO_A"
+},
+"sec": "MIDI IN (jack 3,5 mm TRS type A sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D33",
+"val": "1N4148W",
+"kind": "D",
+"fp": "Diode_SMD:D_SOD-123",
+"mpn": "1N4148W",
+"pins": {
+"1": "OPTO_A",
+"2": "MIDI_T"
+},
+"sec": "MIDI IN (jack 3,5 mm TRS type A sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U32",
+"val": "H11L1",
+"kind": "OPTO",
+"fp": "Package_DIP:SMDIP-6_W9.53mm",
+"mpn": "H11L1S(TA) Everlight / H11L1SR2M (optocoupleur MIDI, 3,3 V)",
+"pins": {
+"1": "OPTO_A",
+"2": "MIDI_T",
+"4": "MIDI_RX",
+"5": "GND",
+"6": "3V3"
+},
+"sec": "MIDI IN (jack 3,5 mm TRS type A sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R360",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "MIDI_RX"
+},
+"sec": "MIDI IN (jack 3,5 mm TRS type A sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C111",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "MIDI IN (jack 3,5 mm TRS type A sur la carte arriere)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U33",
+"val": "MCP4822",
+"kind": "MCP4822",
+"fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+"mpn": "MCP4822-E/SN",
+"pins": {
+"1": "3V3A",
+"2": "CS_DAC1",
+"3": "SCK",
+"4": "MOSI",
+"5": "LDAC",
+"6": "P2D",
+"7": "GND",
+"8": "P1D"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C112",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3A",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U34",
+"val": "MCP4822",
+"kind": "MCP4822",
+"fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+"mpn": "MCP4822-E/SN",
+"pins": {
+"1": "3V3A",
+"2": "CS_DAC2",
+"3": "SCK",
+"4": "MOSI",
+"5": "LDAC",
+"6": "FCVD",
+"7": "GND",
+"8": "P3D"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C113",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3A",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U35",
+"val": "TL064",
+"kind": "TL074",
+"fp": "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm",
+"mpn": "TL064CDT basse consommation (tampons DAC ; OPA4197 si on veut moins de derive)",
+"pins": {
+"3": "P1D",
+"2": "P1N",
+"1": "PITCH1",
+"5": "P2D",
+"6": "P2N",
+"7": "PITCH2",
+"10": "P3D",
+"9": "P3N",
+"8": "PITCH3",
+"12": "FCVP",
+"13": "FCVN",
+"14": "FCV",
+"4": "+12V",
+"11": "-12V"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C114",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C115",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R361",
+"val": "15k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "1 % (gain du DAC calibre dans le firmware)",
+"pins": {
+"1": "PITCH1",
+"2": "P1N"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R362",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "1 % (gain du DAC calibre dans le firmware)",
+"pins": {
+"1": "P1N",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R363",
+"val": "15k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "1 % (gain du DAC calibre dans le firmware)",
+"pins": {
+"1": "PITCH2",
+"2": "P2N"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R364",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "1 % (gain du DAC calibre dans le firmware)",
+"pins": {
+"1": "P2N",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R365",
+"val": "15k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "1 % (gain du DAC calibre dans le firmware)",
+"pins": {
+"1": "PITCH3",
+"2": "P3N"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R366",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "1 % (gain du DAC calibre dans le firmware)",
+"pins": {
+"1": "P3N",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R367",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "FCVD",
+"2": "FCVP"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R368",
+"val": "39k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "FCVP",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R369",
+"val": "22k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3A",
+"2": "VB1"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R370",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "VB1",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C116",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "VB1",
+"2": "GND"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R371",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "VB1",
+"2": "FCVN"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R372",
+"val": "39k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "FCVN",
+"2": "FCV"
+},
+"sec": "DAC (2 x MCP4822) + TAMPONS 1 V/OCT",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U36",
+"val": "TL072",
+"kind": "TL072",
+"fp": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+"mpn": "TL072CDR (A = comparateur de gate, B = ampli du bruit blanc)",
+"pins": {
+"3": "GATE_LR",
+"2": "GREF",
+"1": "GATE",
+"5": "NA",
+"6": "NG",
+"7": "WN",
+"8": "+12V",
+"4": "-12V"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C117",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C118",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R373",
+"val": "1k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GATE_L",
+"2": "GATE_LR"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R374",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3",
+"2": "GREF"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R375",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GREF",
+"2": "GND"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R376",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V1_PULO",
+"2": "TUNE1"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D34",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "BAT54S (limite 0-3,3 V)",
+"pins": {
+"1": "GND",
+"2": "3V3",
+"3": "TUNE1"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R377",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V2_PULO",
+"2": "TUNE2"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D35",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "BAT54S (limite 0-3,3 V)",
+"pins": {
+"1": "GND",
+"2": "3V3",
+"3": "TUNE2"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R378",
+"val": "100k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "V3_PULO",
+"2": "TUNE3"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D36",
+"val": "BAT54S",
+"kind": "BAT54S",
+"fp": "Package_TO_SOT_SMD:SOT-23",
+"mpn": "BAT54S (limite 0-3,3 V)",
+"pins": {
+"1": "GND",
+"2": "3V3",
+"3": "TUNE3"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "RV30",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "Alpha 9 mm vertical B10k",
+"pins": {
+"1": "GND",
+"2": "ADC_GLIDE",
+"3": "3V3A"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": "GLIDE",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C119",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "ADC_GLIDE",
+"2": "GND"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "RV31",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "Alpha 9 mm vertical B10k",
+"pins": {
+"1": "GND",
+"2": "ADC_LFO",
+"3": "3V3A"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": "LFO RATE",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C120",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "ADC_LFO",
+"2": "GND"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "RV32",
+"val": "10k B",
+"kind": "POT",
+"fp": "octavio_mu:Pot_Alpha_9mm_Vertical",
+"mpn": "Alpha 9 mm vertical B10k",
+"pins": {
+"1": "GND",
+"2": "ADC_MOD",
+"3": "3V3A"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": "MOD AMOUNT",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C121",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "ADC_MOD",
+"2": "GND"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "SW9",
+"val": "MOD TO",
+"kind": "SPDT",
+"fp": "octavio_mu:Toggle_SPDT_Dailywell_2MS1",
+"mpn": "Dailywell 2MS1T1B1M2QES (bas = PITCH, haut = FILTER)",
+"pins": {
+"2": "MODSW",
+"1": "GND",
+"3": null
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": "MOD TO",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R379",
+"val": "330",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "LED_MIDI",
+"2": "LED_A"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D37",
+"val": "LED MIDI",
+"kind": "D",
+"fp": "LED_THT:LED_D3.0mm",
+"mpn": "LED 3 mm orange",
+"pins": {
+"1": "GND",
+"2": "LED_A"
+},
+"sec": "GATE + AUTOTUNE + COMMANDES LUES PAR LE RP2040",
+"panel": "MIDI LED",
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "F1",
+"val": "1.5A",
+"kind": "FUSE",
+"fp": "Fuse:Fuse_1812_4532Metric",
+"mpn": "polyfuse 1812 1,5 A",
+"pins": {
+"1": "VBUS",
+"2": "+5V"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C122",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "+5V",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C123",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+5V",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U37",
+"val": "MT3608",
+"kind": "MT3608",
+"fp": "Package_TO_SOT_SMD:SOT-23-6",
+"mpn": "MT3608 (boost 2 A, 1,2 MHz)",
+"pins": {
+"1": "SW5",
+"2": "GND",
+"3": "FB15",
+"4": "+5V",
+"5": "+5V",
+"6": null
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "L1",
+"val": "22u",
+"kind": "L",
+"fp": "Inductor_SMD:L_Bourns_SRN6045TA",
+"mpn": "SRN6045TA-220M (22 uH, 2,4 A)",
+"pins": {
+"1": "+5V",
+"2": "SW5"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D38",
+"val": "SS34",
+"kind": "D",
+"fp": "Diode_SMD:D_SMA",
+"mpn": "SS34",
+"pins": {
+"1": "+15R",
+"2": "SW5"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R380",
+"val": "240k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+15R",
+"2": "FB15"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R381",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "FB15",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C124",
+"val": "22u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R 1206",
+"pins": {
+"1": "+15R",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C125",
+"val": "22u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R 1206",
+"pins": {
+"1": "+15R",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C126",
+"val": "2u2 50V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X7R 1206",
+"pins": {
+"1": "SW5",
+"2": "CPX"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D39",
+"val": "SS34",
+"kind": "D",
+"fp": "Diode_SMD:D_SMA",
+"mpn": "SS34",
+"pins": {
+"1": "GND",
+"2": "CPX"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "D40",
+"val": "SS34",
+"kind": "D",
+"fp": "Diode_SMD:D_SMA",
+"mpn": "SS34",
+"pins": {
+"1": "CPX",
+"2": "-15R"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C127",
+"val": "22u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R 1206",
+"pins": {
+"1": "GND",
+"2": "-15R"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C128",
+"val": "22u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R 1206",
+"pins": {
+"1": "GND",
+"2": "-15R"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U38",
+"val": "L78M12",
+"kind": "LDO",
+"fp": "Package_TO_SOT_SMD:TO-252-2",
+"mpn": "L78M12CDT (TO-252) : 1 IN, 2 GND, 3 OUT",
+"pins": {
+"1": "+15R",
+"2": "GND",
+"3": "+12V"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U39",
+"val": "L79M12",
+"kind": "LDO79",
+"fp": "Package_TO_SOT_SMD:TO-252-2",
+"mpn": "L79M12CDT (TO-252) : 1 GND, 2 IN, 3 OUT",
+"pins": {
+"1": "GND",
+"2": "-15R",
+"3": "-12V"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C129",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C130",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C131",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "+12V",
+"2": "GND"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C132",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "GND",
+"2": "-12V"
+},
+"sec": "ALIMENTATION : USB-C 5 V -> +-15 V -> +-12 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "U40",
+"val": "AMS1117-3.3",
+"kind": "LDO3",
+"fp": "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+"mpn": "AMS1117-3.3",
+"pins": {
+"3": "+5V",
+"2": "3V3",
+"1": "GND"
+},
+"sec": "ALIMENTATION : 3,3 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C133",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "3V3",
+"2": "GND"
+},
+"sec": "ALIMENTATION : 3,3 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "FB1",
+"val": "600R",
+"kind": "R",
+"fp": "Inductor_SMD:L_0603_1608Metric",
+"mpn": "ferrite 600 ohms @ 100 MHz",
+"pins": {
+"1": "3V3",
+"2": "3V3A"
+},
+"sec": "ALIMENTATION : 3,3 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C134",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "3V3A",
+"2": "GND"
+},
+"sec": "ALIMENTATION : 3,3 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C135",
+"val": "100n",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "3V3A",
+"2": "GND"
+},
+"sec": "ALIMENTATION : 3,3 V",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "J2",
+"val": "REAR",
+"kind": "IDC16",
+"fp": "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical",
+"mpn": "barrette 2x8 2,54 mm SOUS la carte (broche 16 coupee = detrompeur) + nappe IDC 16 fils ~12 cm",
+"pins": {
+"1": "VBUS",
+"2": "VBUS",
+"3": "GND",
+"4": "GND",
+"5": "USB_DM",
+"6": "USB_DP",
+"7": "CC1",
+"8": "GND",
+"9": "MIDI_R",
+"10": "CC2",
+"11": "LEARN",
+"12": "MIDI_T",
+"13": null,
+"14": "LINEJ",
+"15": "GND",
+"16": null
+},
+"sec": "NAPPE VERS LA CARTE ARRIERE",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "J3",
+"val": "MAIN",
+"kind": "IDC16",
+"fp": "Connector_IDC:IDC-Header_2x08_P2.54mm_Vertical",
+"mpn": "embase 2x8 2,54 mm",
+"pins": {
+"1": "VBUS",
+"2": "VBUS",
+"3": "GND",
+"4": "GND",
+"5": "USB_DM",
+"6": "USB_DP",
+"7": "CC1",
+"8": "GND",
+"9": "MIDI_R",
+"10": "CC2",
+"11": "LEARN",
+"12": "MIDI_T",
+"13": null,
+"14": "LINEJ",
+"15": "GND",
+"16": null
+},
+"sec": "CARTE ARRIERE : NAPPE",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "J4",
+"val": "USB-C",
+"kind": "USBC",
+"fp": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+"mpn": "HRO TYPE-C-31-M-12",
+"pins": {
+"A4": "VBUS",
+"A9": "VBUS",
+"B4": "VBUS",
+"B9": "VBUS",
+"A1": "GND",
+"A12": "GND",
+"B1": "GND",
+"B12": "GND",
+"S1": "GND",
+"A5": "CC1",
+"B5": "CC2",
+"A6": "USB_DP",
+"B6": "USB_DP",
+"A7": "USB_DM",
+"B7": "USB_DM",
+"A8": null,
+"B8": null
+},
+"sec": "CARTE ARRIERE : USB-C",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "R382",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "CC1",
+"2": "GND"
+},
+"sec": "CARTE ARRIERE : USB-C",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "R383",
+"val": "5k1",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "",
+"pins": {
+"1": "CC2",
+"2": "GND"
+},
+"sec": "CARTE ARRIERE : USB-C",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "D41",
+"val": "USBLC6-2SC6",
+"kind": "ESD",
+"fp": "Package_TO_SOT_SMD:SOT-23-6",
+"mpn": "USBLC6-2SC6 (protection ESD USB)",
+"pins": {
+"1": "USB_DP",
+"3": "USB_DM",
+"2": "GND",
+"5": "VBUS"
+},
+"sec": "CARTE ARRIERE : USB-C",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "C136",
+"val": "10u 25V",
+"kind": "C",
+"fp": "Capacitor_SMD:C_1206_3216Metric",
+"mpn": "X5R/X7R 1206",
+"pins": {
+"1": "VBUS",
+"2": "GND"
+},
+"sec": "CARTE ARRIERE : USB-C",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "J5",
+"val": "MIDI IN",
+"kind": "JACKTRS",
+"fp": "Connector_Audio:Jack_3.5mm_PJ320D_Horizontal",
+"mpn": "PJ-320D (TRS 3,5 mm, MIDI type A)",
+"pins": {
+"T": "MIDI_T",
+"R": "MIDI_R",
+"S": null
+},
+"sec": "CARTE ARRIERE : PRISES ET LEARN",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "J6",
+"val": "LINE OUT",
+"kind": "JACKTRS",
+"fp": "Connector_Audio:Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal",
+"mpn": "Neutrik NMJ6HCD2 (6,35 mm TRS, bague a la masse : sortie asymetrique)",
+"pins": {
+"T": "LINEJ",
+"R": "GND",
+"S": "GND"
+},
+"sec": "CARTE ARRIERE : PRISES ET LEARN",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "SW10",
+"val": "LEARN",
+"kind": "TACT",
+"fp": "Button_Switch_THT:SW_Tactile_SPST_Angled_PTS645Vx39-2LFS",
+"mpn": "C&K PTS645VK392LFS (angle droit, tige 3,85 mm, en stock JLCPCB)",
+"pins": {
+"1": "LEARN",
+"2": "GND",
+"3": null,
+"4": null
+},
+"sec": "CARTE ARRIERE : PRISES ET LEARN",
+"panel": null,
+"orig": "new",
+"board": "REAR"
+},
+{
+"ref": "R384",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "rampe -> comparateur de remise a zero (rev 0.9)",
+"pins": {
+"1": "V1_RAMP",
+"2": "V1_CMPP"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C137",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603 : reaction positive du comparateur (rev 0.9)",
+"pins": {
+"1": "V1_RSTQ",
+"2": "V1_CMPP"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C138",
+"val": "330p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603 : diviseur capacitif, garde l'entree entre les rails (rev 0.9)",
+"pins": {
+"1": "V1_CMPP",
+"2": "GND"
+},
+"sec": "VCO 1 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R385",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "rampe -> comparateur de remise a zero (rev 0.9)",
+"pins": {
+"1": "V2_RAMP",
+"2": "V2_CMPP"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C139",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603 : reaction positive du comparateur (rev 0.9)",
+"pins": {
+"1": "V2_RSTQ",
+"2": "V2_CMPP"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C140",
+"val": "330p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603 : diviseur capacitif, garde l'entree entre les rails (rev 0.9)",
+"pins": {
+"1": "V2_CMPP",
+"2": "GND"
+},
+"sec": "VCO 2 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R386",
+"val": "10k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "rampe -> comparateur de remise a zero (rev 0.9)",
+"pins": {
+"1": "V3_RAMP",
+"2": "V3_CMPP"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C141",
+"val": "100p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603 : reaction positive du comparateur (rev 0.9)",
+"pins": {
+"1": "V3_RSTQ",
+"2": "V3_CMPP"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "C142",
+"val": "330p",
+"kind": "C",
+"fp": "Capacitor_SMD:C_0603_1608Metric",
+"mpn": "C0G/NP0 0603 : diviseur capacitif, garde l'entree entre les rails (rev 0.9)",
+"pins": {
+"1": "V3_CMPP",
+"2": "GND"
+},
+"sec": "VCO 3 (ocTavio VCO 921 rev 0.4, sans FM/PWM/BLEND)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+},
+{
+"ref": "R387",
+"val": "220k",
+"kind": "R",
+"fp": "Resistor_SMD:R_0603_1608Metric",
+"mpn": "equilibre la base droite de l'echelle (= R197 a gauche) : supprime l'offset DC (rev 0.9)",
+"pins": {
+"1": "F_Q0RB",
+"2": "GND"
+},
+"sec": "VCF ladder 24 dB (ocTavio VCF rev 0.3, fixe en LP)",
+"panel": null,
+"orig": "new",
+"board": "MAIN"
+}
+]

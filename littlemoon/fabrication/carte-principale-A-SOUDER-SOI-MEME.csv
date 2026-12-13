@@ -1,0 +1,15 @@
+Valeur,Reperes,Qte,Empreinte,Piece a acheter
+10k B,"RV30,RV19,RV18,RV20,RV31,RV26,RV32,RV9,RV5,RV23",10,Pot_Alpha_9mm_Vertical,"Alpha RV09AF-40 9 mm vertical, axe molete T18 (Thonk) - empreinte prevue pour RV09 : couper les 2 pattes de fixation"
+100k B,"RV15,RV16,RV17,RV14",4,Pot_Alpha_9mm_Vertical,"Alpha RV09AF-40 9 mm vertical, axe molete T18 (Thonk) - empreinte prevue pour RV09 : couper les 2 pattes de fixation"
+1M A,"RV21,RV22,RV24,RV25",4,Pot_Alpha_9mm_Vertical,"Alpha RV09AF-40 9 mm vertical, axe molete T18 (Thonk) - empreinte prevue pour RV09 : couper les 2 pattes de fixation"
+10k A,RV29,1,Pot_Alpha_9mm_Vertical,"Alpha RV09AF-40 9 mm vertical, axe molete T18 (Thonk) - empreinte prevue pour RV09 : couper les 2 pattes de fixation"
+RANGE,"SW2,SW1",2,Rotary_SR16_1P8T,commutateur rotatif Alpha SR16 (Thonk)
+WAVE 2,SW4,1,Toggle_DPDT_ONONON,"Dailywell 2MD6T1B1M2QES (DPDT ON-ON-ON, Tayda A-7695)"
+DECAY,SW7,1,Toggle_DPDT_Dailywell_2MD1,"Dailywell 2MD1T1B1M2QES (DPDT ON-ON, LCSC C908282)"
+LED MIDI,D37,1,LED_D3.0mm,LED 3 mm orange (Everlight 204-10UYOC/S530-A3-L) + entretoise a couper a la bonne hauteur
+MOD TO,SW9,1,Toggle_SPDT_Dailywell_2MS1,"Dailywell 2MS1T1B1M2QES (SPDT ON-ON, LCSC C908280)"
+WAVE 1,SW3,1,Toggle_DPDT_ONONON,"Dailywell 2MD6T1B1M2QES (DPDT ON-ON-ON, Tayda A-7695)"
+WAVE 3,SW5,1,Toggle_DPDT_ONONON,"Dailywell 2MD6T1B1M2QES (DPDT ON-ON-ON, Tayda A-7695)"
+OSC 3,SW6,1,Toggle_SPDT_Dailywell_2MS1,"Dailywell 2MS1T1B1M2QES (SPDT ON-ON, LCSC C908280)"
+1k TC,"R112,R60,R8",3,R_0603_1608Metric,resistance tempco 1k +3300 ppm/K 0603 (ex. Panasonic ERA-S33J102V)
+REAR,J2,1,PinHeader_2x08_P2.54mm_Vertical,"barrette 2x8 2,54 mm droite (LCSC C68234), soudee SOUS la carte"
