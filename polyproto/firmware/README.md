@@ -134,9 +134,16 @@ du bouton. Amp : trémolo complet.
 
 ## Presets d'usine
 
-1 INIT, 2 BRASS, 3 STRINGS, 4 PLUCK, 5 PAD, 6 MONO BASS, 7 UNI LEAD, 8 SOFT KEYS, 9 SOFT SWEEP,
-10 RANDOMIZER (S&H sur le cutoff), 11 à 16 USER (vides).
-Filtres : STRINGS et PLUCK en SEM, UNI LEAD en MS-20, RANDOMIZER en DIODE, les autres en LADDER.
+Rangés par 4, une catégorie par rangée (affichée à côté du numéro sur l'accueil et dans SAVE) :
+
+| | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| BASS (1-4) | MONO BASS (Ladder) | ACID BASS (Diode, glide) | SUB BASS (Soft, sinus) | USER 04 |
+| LEAD (5-8) | UNI LEAD (MS-20, unison) | SAW LEAD (MS-20, mono, vibrato) | BRASS (Ladder) | USER 08 |
+| PAD (9-12) | PAD (Ladder) | STRINGS (SEM) | SOFT SWEEP (Soft) | USER 12 |
+| KEYS FX (13-16) | SOFT KEYS (Soft) | PLUCK (SEM) | RANDOMIZER (Diode, S&H) | INIT |
+
+Un preset enregistré prend la catégorie de son emplacement.
 
 Le format des presets a changé avec les modes HARD / SOFT, puis avec les courbes de LFO et les types de filtre : au premier démarrage de cette version,
 la mémoire est réinitialisée aux presets d'usine.

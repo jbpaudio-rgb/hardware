@@ -37,7 +37,7 @@ static const char *kLfoName[LW_COUNT]  = {"TRI", "SINE", "SAW DN", "SAW UP", "SQ
 // ---------------------------------------------------------------- presets
 static constexpr int      kNameLen = 10;
 static constexpr int      kSlots   = 16;
-static constexpr uint32_t kMagic   = 0x504F4C34; // change quand le format des presets change
+static constexpr uint32_t kMagic   = 0x504F4C35; // change quand le format des presets change
 
 struct Preset
 {
@@ -61,19 +61,28 @@ static const float kDefault[P_COUNT] = {.4f, .4f, .5f, .4f, .5f, 0, .6f, .3f, .4
 
 // Presets d'usine en table compacte : nombre de réglages, puis paires (paramètre, valeur).
 // Valeur : réglage x 200 pour les boutons (0..200), choix direct pour les menus (mode, oscillateur, LFO, filtre).
-static const char *kFacName[] = {"INIT", "BRASS", "STRINGS", "PLUCK", "PAD", "MONO BASS", "UNI LEAD", "SOFT KEYS", "SOFT SWEEP", "RANDOMIZER"};
+static const char *kFacName[] = {"MONO BASS", "ACID BASS", "SUB BASS", "USER 04", "UNI LEAD", "SAW LEAD", "BRASS", "USER 08", "PAD", "STRINGS", "SOFT SWEEP", "USER 12", "SOFT KEYS", "PLUCK", "RANDOMIZER", "INIT"};
 static const uint8_t kFac[] = {
-    0, // INIT
-    11, P_WFA, 90, P_WFB, 90, P_TUNEB, 110, P_CUT, 76, P_RES, 40, P_FENV, 110, P_ATT, 44, P_DEC, 90, P_SUS, 130, P_L1AMT, 24, P_L1RATE, 84, // BRASS
-    13, P_FTYPE, FT_SEM, P_WFA, 0, P_WFB, 10, P_TUNEB, 100, P_CUT, 124, P_RES, 20, P_FENV, 20, P_ATT, 90, P_DEC, 120, P_SUS, 170, P_HP, 50, P_L2AMT, 50, P_L2RATE, 40, // STRINGS
-    11, P_FTYPE, FT_SEM, P_WFA, 140, P_WFB, 90, P_TUNEB, 160, P_MIX, 70, P_CUT, 60, P_RES, 90, P_FENV, 140, P_ATT, 0, P_DEC, 60, P_SUS, 0, // PLUCK
-    17, P_WFA, 20, P_WFB, 150, P_TUNEB, 120, P_NOISE, 30, P_CUT, 90, P_RES, 70, P_FENV, 40, P_ATT, 120, P_DEC, 140, P_SUS, 160, P_L1AMT, 70, P_L1RATE, 40, P_L1DST, DST_WAVEB, P_L1WAV, LW_SINE, P_L2AMT, 60, P_L2RATE, 30, P_L2WAV, LW_SINE, // PAD
     12, P_MODE, MODE_MONO, P_WFA, 90, P_WFB, 180, P_OCTA, 50, P_MIX, 90, P_CUT, 50, P_RES, 110, P_FENV, 120, P_ATT, 0, P_DEC, 70, P_SUS, 60, P_GLIDE, 50, // MONO BASS
+    12, P_MODE, MODE_MONO, P_FTYPE, FT_DIODE, P_WFA, 90, P_OCTA, 50, P_MIX, 0, P_CUT, 40, P_RES, 150, P_FENV, 110, P_ATT, 0, P_DEC, 60, P_SUS, 0, P_GLIDE, 30, // ACID BASS
+    15, P_MODE, MODE_MONO, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 200, P_WFB, 100, P_OCTA, 50, P_TUNEB, 40, P_MIX, 60, P_CUT, 90, P_RES, 20, P_FENV, 20, P_ATT, 0, P_DEC, 100, P_SUS, 180, P_GLIDE, 20, // SUB BASS
+    0, // USER 04
     12, P_FTYPE, FT_MS20, P_MODE, MODE_UNISON, P_WFA, 40, P_WFB, 90, P_TUNEB, 140, P_CUT, 110, P_RES, 80, P_FENV, 70, P_ATT, 4, P_DEC, 80, P_SUS, 160, P_GLIDE, 40, // UNI LEAD
-    12, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 100, P_WFB, 200, P_TUNEB, 160, P_MIX, 70, P_CUT, 140, P_RES, 20, P_FENV, 30, P_ATT, 0, P_DEC, 100, P_SUS, 70, // SOFT KEYS
+    15, P_MODE, MODE_MONO, P_FTYPE, FT_MS20, P_WFA, 80, P_WFB, 80, P_TUNEB, 100, P_MIX, 100, P_CUT, 100, P_RES, 110, P_FENV, 80, P_ATT, 0, P_DEC, 90, P_SUS, 140, P_GLIDE, 30, P_L1AMT, 16, P_L1RATE, 90, // SAW LEAD
+    11, P_WFA, 90, P_WFB, 90, P_TUNEB, 110, P_CUT, 76, P_RES, 40, P_FENV, 110, P_ATT, 44, P_DEC, 90, P_SUS, 130, P_L1AMT, 24, P_L1RATE, 84, // BRASS
+    0, // USER 08
+    17, P_WFA, 20, P_WFB, 150, P_TUNEB, 120, P_NOISE, 30, P_CUT, 90, P_RES, 70, P_FENV, 40, P_ATT, 120, P_DEC, 140, P_SUS, 160, P_L1AMT, 70, P_L1RATE, 40, P_L1DST, DST_WAVEB, P_L1WAV, LW_SINE, P_L2AMT, 60, P_L2RATE, 30, P_L2WAV, LW_SINE, // PAD
+    13, P_FTYPE, FT_SEM, P_WFA, 0, P_WFB, 10, P_TUNEB, 100, P_CUT, 124, P_RES, 20, P_FENV, 20, P_ATT, 90, P_DEC, 120, P_SUS, 170, P_HP, 50, P_L2AMT, 50, P_L2RATE, 40, // STRINGS
     16, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 40, P_WFB, 120, P_TUNEB, 110, P_CUT, 100, P_RES, 100, P_ATT, 80, P_DEC, 120, P_SUS, 160, P_L1DST, DST_WAVEA, P_L1WAV, LW_SINE, P_L1AMT, 120, P_L1RATE, 30, P_L2AMT, 70, P_L2RATE, 20, // SOFT SWEEP
+    0, // USER 12
+    12, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 100, P_WFB, 200, P_TUNEB, 160, P_MIX, 70, P_CUT, 140, P_RES, 20, P_FENV, 30, P_ATT, 0, P_DEC, 100, P_SUS, 70, // SOFT KEYS
+    11, P_FTYPE, FT_SEM, P_WFA, 140, P_WFB, 90, P_TUNEB, 160, P_MIX, 70, P_CUT, 60, P_RES, 90, P_FENV, 140, P_ATT, 0, P_DEC, 60, P_SUS, 0, // PLUCK
     14, P_FTYPE, FT_DIODE, P_WFA, 40, P_WFB, 120, P_TUNEB, 140, P_CUT, 70, P_RES, 130, P_FENV, 50, P_ATT, 0, P_DEC, 70, P_SUS, 100, P_L1WAV, LW_SH, P_L1DST, DST_CUTOFF, P_L1AMT, 110, P_L1RATE, 90, // RANDOMIZER
+    0, // INIT
 };
+
+// Les 16 presets sont rangés par 4 : une catégorie par rangée, comme les banques des synthés vintage
+static const char *kCatName[4] = {"BASS", "LEAD", "PAD", "KEYS FX"};
 
 static void SetName(Preset &pr, const char *name)
 {
@@ -92,17 +101,8 @@ static Bank FactoryBank()
     {
         Preset &pr = b.slot[i];
         memcpy(pr.v, kDefault, sizeof(pr.v));
-        if(i < (int)(sizeof(kFacName) / sizeof(kFacName[0])))
-        {
-            SetName(pr, kFacName[i]);
-            for(int n = *t++; n > 0; n--, t += 2) pr.v[t[0]] = t[0] < P_KNOB_COUNT ? t[1] * (1.f / 200) : t[1];
-        }
-        else
-        {
-            char n[12];
-            snprintf(n, sizeof(n), "USER %02d", i + 1);
-            SetName(pr, n);
-        }
+        SetName(pr, kFacName[i]);
+        for(int n = *t++; n > 0; n--, t += 2) pr.v[t[0]] = t[0] < P_KNOB_COUNT ? t[1] * (1.f / 200) : t[1];
     }
     return b;
 }
@@ -528,7 +528,7 @@ static void Draw(uint32_t now)
 
     if(screen == SCR_SAVE)
     {
-        snprintf(s, sizeof(s), "P%02d", saveSlot + 1);
+        snprintf(s, sizeof(s), "P%02d %s", saveSlot + 1, kCatName[saveSlot / 4]);
         Header("SAVE TO", s);
         if(saveCur == 0) Line(110, 8, 127, 8);
         Txt(4, 22, saveName, 2);
@@ -568,7 +568,7 @@ static void Draw(uint32_t now)
     }
 
     // ACCUEIL
-    snprintf(s, sizeof(s), "P%02d%s", slot + 1, dirty ? "*" : "");
+    snprintf(s, sizeof(s), "P%02d%s %s", slot + 1, dirty ? "*" : "", kCatName[slot / 4]);
     Header(s, kModeName[(int)cur[P_MODE]]);
     const char *name = storage.GetSettings().slot[slot].name;
     char        trimmed[kNameLen + 1];
