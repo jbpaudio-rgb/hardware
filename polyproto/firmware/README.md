@@ -1,4 +1,4 @@
-> **Version 1, figée** (tag git `polyproto-firmware-v1`) : c'est elle qu'on flashe pour le premier test sur la carte.
+> **Version 1, figée** (branche GitHub `polyproto-v1`) : c'est elle qu'on flashe pour le premier test sur la carte.
 > La suite se passe dans [`../firmware-v2/`](../firmware-v2/README.md), avec le bootloader de la Daisy.
 
 # PolyProto — synthé poly 4 voix sur Daisy Seed

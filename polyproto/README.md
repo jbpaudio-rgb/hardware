@@ -13,7 +13,7 @@ Synthé virtual analog polyphonique 4 voix, volontairement simple, sur **Daisy S
 
 | Dossier | Contenu |
 |---|---|
-| [`firmware/`](firmware/README.md) | **v1, figée** (tag `polyproto-firmware-v1`) : code C++ (libDaisy), `PolyProto.bin` prêt à flasher, sans bootloader. C'est celle du premier test |
+| [`firmware/`](firmware/README.md) | **v1, figée** (branche `polyproto-v1`) : code C++ (libDaisy), `PolyProto.bin` prêt à flasher, sans bootloader. C'est celle du premier test |
 | [`firmware-v2/`](firmware-v2/README.md) | **v2, en cours** : même code avec le bootloader de la Daisy (480 Ko au lieu de 128), même matériel |
 | [`cartes/`](cartes/LISEZMOI.md) | Façade PCB et carte principale (KiCad 7), Gerbers + BOM + CPL pour JLCPCB, schéma, générateur Python |
 | [`boitier/`](boitier/LISEZMOI.md) | Boîtier imprimé d'une pièce : STL et source OpenSCAD |

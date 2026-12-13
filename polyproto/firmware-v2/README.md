@@ -1,6 +1,6 @@
 # PolyProto v2 : firmware avec le bootloader de la Daisy
 
-Version de travail. Elle part exactement de la v1 (`../firmware/`, figée, tag git `polyproto-firmware-v1`)
+Version de travail. Elle part exactement de la v1 (`../firmware/`, figée, branche GitHub `polyproto-v1`)
 et sert à ajouter des fonctions sans la limite de 128 Ko.
 
 **Matériel : rien ne change.** Même Seed, mêmes cartes, même boîtier, même câble USB-C.
