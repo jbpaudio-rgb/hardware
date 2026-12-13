@@ -70,14 +70,15 @@ difference() {
     // avant-trous des vis
     for (p = MOUNT) { uv = panel_uv(p); top_frame() translate([uv[0], uv[1], -SEAT - 30]) cylinder(d = SCREW, h = 40); }
 
-    // --- panneau arrière (mur en y = D)
+    // --- panneau arrière (mur en y = D) : sous la feuillure, il fait WALL + LEDGE = 6 mm d'épaisseur
+    REAR = WALL + LEDGE;
     // USB-C de la Daisy Seed : découpe, plus un amincissement de 2 mm côté extérieur pour que la fiche entre à fond
-    translate([USB_X - USB_W / 2, D - WALL - 1, USB_Z - USB_H / 2]) cube([USB_W, WALL + 2, USB_H]);
-    translate([USB_X - (USB_W + 4) / 2, D - 2, USB_Z - (USB_H + 4) / 2]) cube([USB_W + 4, 3, USB_H + 4]);
-    // MIDI IN (3,5 mm) et LINE OUT (6,35 mm), mur aminci à 2,5 mm côté intérieur pour les écrous
+    translate([USB_X - USB_W / 2, D - REAR - 1, USB_Z - USB_H / 2]) cube([USB_W, REAR + 2, USB_H]);
+    translate([USB_X - (USB_W + 4) / 2, D - (REAR - 2), USB_Z - (USB_H + 4) / 2]) cube([USB_W + 4, REAR - 1, USB_H + 4]);   // il reste 2 mm de mur autour de la prise
+    // MIDI IN (3,5 mm) et LINE OUT (6,35 mm), mur aminci à 2,5 mm côté intérieur pour les écrous (jusqu'au volume intérieur)
     for (j = [[MIDI_X, MIDI_Z, MIDI_D], [OUT_X, OUT_Z, OUT_D]]) {
-        translate([j[0], D + 1, j[1]]) rotate([90, 0, 0]) cylinder(d = j[2], h = WALL + 2);
-        translate([j[0], D - 2.5, j[1]]) rotate([90, 0, 0]) cylinder(d = j[2] + 9, h = 3);
+        translate([j[0], D + 1, j[1]]) rotate([90, 0, 0]) cylinder(d = j[2], h = REAR + 2);
+        translate([j[0], D - 2.5, j[1]]) rotate([90, 0, 0]) cylinder(d = j[2] + 9, h = REAR - 2.5 + 1);   // dégagement côté intérieur : il reste 2,5 mm de mur
     }
     // inscriptions gravées (0,6 mm) sous les prises, et logo ocTavio
     for (t = [[USB_X, USB_Z - USB_H / 2 - 5.5, "USB"], [MIDI_X, MIDI_Z - 9.5, "MIDI IN"], [OUT_X, OUT_Z - 11, "LINE OUT"]])
