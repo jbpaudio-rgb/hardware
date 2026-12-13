@@ -75,10 +75,13 @@ difference() {
     // USB-C de la Daisy Seed : découpe, plus un amincissement de 2 mm côté extérieur pour que la fiche entre à fond
     translate([USB_X - USB_W / 2, D - REAR - 1, USB_Z - USB_H / 2]) cube([USB_W, REAR + 2, USB_H]);
     translate([USB_X - (USB_W + 4) / 2, D - (REAR - 2), USB_Z - (USB_H + 4) / 2]) cube([USB_W + 4, REAR - 1, USB_H + 4]);   // il reste 2 mm de mur autour de la prise
-    // MIDI IN (3,5 mm) et LINE OUT (6,35 mm), mur aminci à 2,5 mm côté intérieur pour les écrous (jusqu'au volume intérieur)
-    for (j = [[MIDI_X, MIDI_Z, MIDI_D], [OUT_X, OUT_Z, OUT_D]]) {
+    // MIDI IN (3,5 mm) et LINE OUT (6,35 mm), mur aminci côté intérieur pour les écrous
+    // [x, z, trou, mur restant, diamètre du dégagement intérieur]
+    // MIDI : jack Amphenol ACJS-MV35-3 (panneau de 1,15 mm max, corps carré d'environ 13 mm) -> mur de 1 mm
+    // LINE OUT : Switchcraft 11 -> mur de 2,5 mm
+    for (j = [[MIDI_X, MIDI_Z, MIDI_D, 1.0, 20], [OUT_X, OUT_Z, OUT_D, 2.5, OUT_D + 9]]) {
         translate([j[0], D + 1, j[1]]) rotate([90, 0, 0]) cylinder(d = j[2], h = REAR + 2);
-        translate([j[0], D - 2.5, j[1]]) rotate([90, 0, 0]) cylinder(d = j[2] + 9, h = REAR - 2.5 + 1);   // dégagement côté intérieur : il reste 2,5 mm de mur
+        translate([j[0], D - j[3], j[1]]) rotate([90, 0, 0]) cylinder(d = j[4], h = REAR - j[3] + 1);
     }
     // inscriptions gravées (0,6 mm) sous les prises, et logo ocTavio
     for (t = [[USB_X, USB_Z - USB_H / 2 - 5.5, "USB"], [MIDI_X, MIDI_Z - 9.5, "MIDI IN"], [OUT_X, OUT_Z - 11, "LINE OUT"]])
