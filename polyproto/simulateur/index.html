@@ -74,7 +74,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 <p><b>Pages des boutons</b> : la page du dernier bouton touché reste affichée ; BACK la ferme et ramène toujours à l'écran des presets.</p>
 <p><b>Accueil</b> (seulement quand aucune page de bouton n'est ouverte) : gauche / droite changent de preset, haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
-<p><b>Page NOISE/OTHERS</b> (quand tu tournes NOISE) : haut / bas choisissent la source (NOISE, SUB OSC, RING MOD, FM, FOLD, BITCRUSH, FEEDBACK, GRANULAR), gauche / droite le réglage, et le bouton NOISE règle ce réglage. Le premier réglage est toujours AMOUNT, et le bouton y revient dès que la page se ferme. Les 8 carrés du bas montrent les sources allumées ; elles peuvent toutes jouer en même temps.</p>
+<p><b>Page NOISE/OTHERS</b> (quand tu tournes NOISE) : haut / bas choisissent la source (NOISE, SUB OSC, RING MOD, FM, FOLD, BITCRUSH, FEEDBACK, GRANULAR), gauche / droite le réglage, et le bouton NOISE règle ce réglage. Le premier réglage est toujours AMOUNT, et le bouton y revient dès que la page se ferme. Les 8 carrés du bas se remplissent selon l'AMOUNT de chaque source ; elles peuvent toutes jouer en même temps.</p>
 <p><b>Page OSC</b> (quand tu tournes WAVE, OCT, TUNE ou MIX) : l'oscillateur sélectionné a le contour épais ; gauche / droite choisissent A ou B, haut / bas le passent de HARD à SOFT.</p>
 <p><b>Page du filtre</b> (quand tu tournes CUTOFF, RESO, ENV ou HPF) : gauche / droite règlent le DRIVE (CLEAN, WARM, HOT), haut / bas changent le type, LADDER (Moog, 24 dB, gras), SEM (Oberheim, 12 dB, doux et ouvert), MS-20 (Korg, 12 dB, saturé, hurle en résonance), DIODE (303, 18 dB, squelchy, le grave se creuse).</p>
 <p><b>Page ENVELOPE</b> : haut / bas changent la courbe (VINTAGE, PUNCH, SLOW), gauche / droite la vélocité (OFF, SOFT, FULL ; sur le clavier à l'écran, plus tu touches bas sur la touche, plus c'est fort). <b>Page GLIDE</b> : haut / bas, ALWAYS ou LEGATO. <b>Page VOLUME</b> : haut / bas l'âge de la machine (NEW, USED, OLD), gauche / droite la sortie (CLEAN, TAPE, FUZZ, LO-FI).</p>
@@ -347,9 +347,10 @@ function srcShape(sr,t,R){const a=cur[SI(sr,0)],p1=cur[SI(sr,1)],p2=cur[SI(sr,2)
   case 5:{const q=Math.pow(2,STEP(p1,12)),h=1/(2+(1-p2)*20),th=Math.floor(t/h)*h,v=Math.floor(Math.sin(6.2831853*th)*q+.5)/q;return sn+a*(v-sn)}
   case 6:{const g=1+a*6;return Math.tanh(sn*g+.3*a*Math.sin(6.2831853*t*2))*(.9-.2*p1*a)}
   default:{const len=.12+p1*.3,per=len*(2.2-1.6*p2),u=(t%per)/len,env=u<1?4*u*(1-u):0;return sn+a*(Math.sin(6.2831853*t*3)*env*.9-sn)}}}
+const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 function PageSource(){const sr=Src();Txt(0,12,'< '+SPN[sr][srcSel]+' >');const R={r:7,st:0};let py=-1;
  for(let x=0;x<128;x++){let v=srcShape(sr,x/64,R);v=v>1.2?1.2:v<-1.2?-1.2:v;const y=35-Math.round(v*12);if(py>=0)Line(x-1,py,x,y);py=y}
- for(let k=0;k<8;k++){const x=4+k*16;Frame(x,54,x+8,62);if(cur[SI(k,0)]>.01)Fill(x+2,56,x+6,60);if(k===sr)Frame(x-2,52,x+10,63)}}
+ for(let k=0;k<8;k++){const x=4+k*16;Frame(x,54,x+8,62);const a=cur[SI(k,0)];for(let yy=0;yy<7;yy++)for(let xx=0;xx<7;xx++)if(a>.005&&(BAYER[yy&3][xx&3]+.5)/16<a*1.03)Px(x+1+xx,55+yy);if(k===sr)Frame(x-2,52,x+10,63)}}
 function PageFilter(){const ft=cur[P_FTYPE],rs=cur[7],R=Math.max(.04,ft===1?1-.97*rs:1.05-1.7*rs),K=ft===3?7.2*rs:3.8*rs,fh=cur[9]<.01?0:20*Math.pow(100,cur[9]);Txt(0,12,FTNAME[ft]);TxtR(127,12,DRN[cur[P_DRIVE]]);
  for(let pass=0;pass<2;pass++){if(pass&&cur[8]<.02)break;const fc=440*Math.pow(2,(20+cur[6]*115+(pass?cur[8]*84:0)-69)/12);let py=-1;
   for(let x=0;x<128;x++){const f=20*Math.pow(1000,x/127),r=f/fc;let m;if(ft===1||ft===2)m=1/Math.sqrt((1-r*r)**2+4*R*R*r*r);else{let re=1-r*r,im=2*r;if(ft===3){const t=re-im*r;im=im+re*r;re=t}else{const t=re*re-im*im;im=2*re*im;re=t}re+=K;m=(1+K)/Math.sqrt(re*re+im*im)}if(fh>0){const q=f/fh;m*=q/Math.sqrt(1+q*q)}

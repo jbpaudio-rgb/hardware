@@ -482,11 +482,16 @@ static void PageSource()
         if(prevY >= 0) Line(x - 1, prevY, x, y);
         prevY = y;
     }
-    for(int k = 0; k < SR_COUNT; k++) // les 8 sources : pleine si son AMOUNT est monté, cadre épais = affichée
+    for(int k = 0; k < SR_COUNT; k++) // les 8 sources : remplie selon son AMOUNT, cadre épais = affichée
     {
         int x = 4 + k * 16;
         Frame(x, 54, x + 8, 62);
-        if(cur[SrcIdx(k, 0)] > .01f) Fill(x + 2, 56, x + 6, 60);
+        // tramage : de vide à plein, la densité suit l'AMOUNT (l'écran n'a que noir et blanc)
+        static const uint8_t kBayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+        float a = cur[SrcIdx(k, 0)];
+        for(int yy = 0; yy < 7; yy++)
+            for(int xx = 0; xx < 7; xx++)
+                if(a > .005f && (kBayer[yy & 3][xx & 3] + .5f) / 16.f < a * 1.03f) Px(x + 1 + xx, 55 + yy);
         if(k == sr) Frame(x - 2, 52, x + 10, 63);
     }
 }

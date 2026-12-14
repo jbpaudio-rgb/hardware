@@ -62,7 +62,7 @@ Dès que la page se ferme, le bouton revient à l'AMOUNT de la source affichée.
 demande au bouton de rejoindre la valeur avant de la modifier (« TURN > »), comme au chargement d'un preset.
 
 Chaque source a son AMOUNT : elles peuvent toutes jouer en même temps. En bas de la page,
-les 8 carrés sont pleins pour les sources allumées, et le cadre épais montre celle qui est affichée.
+les 8 carrés se remplissent en tramé selon l'AMOUNT de chaque source (vide à 0 %, plein à 100 %), et le cadre épais montre celle qui est affichée.
 
 | Source | Réglages (gauche / droite) | Ce que ça fait |
 |---|---|---|
