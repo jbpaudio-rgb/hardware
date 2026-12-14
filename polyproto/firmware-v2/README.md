@@ -10,8 +10,9 @@ et sert à ajouter des fonctions sans la limite de 128 Ko.
 | | v1 | v2 |
 |---|---|---|
 | Où vit le programme | flash interne, 128 Ko | flash QSPI de 8 Mo, exécuté en SRAM, 480 Ko |
-| Place utilisée | ~130,9 Ko sur 128 Ko (plein) | ~140 Ko sur 480 Ko |
+| Place utilisée | ~130,9 Ko sur 128 Ko (plein) | ~145 Ko sur 480 Ko, + 192 Ko de SDRAM (GRANULAR) |
 | Voix | 4 | **6** (unison : 6 voix désaccordées) |
+| Bouton NOISE | bruit blanc | **NOISE/OTHERS** : 8 sources (voir plus bas) |
 | Optimisation | `-Os` (taille) + moteur en `-O2` | tout en `-O2` |
 | Presets | début de la flash QSPI | fin de la flash QSPI (`0x7F0000`) |
 | Menu UPDATE | redémarre dans le DFU de la puce | redémarre dans le bootloader de la Daisy, qui attend le flash |
@@ -52,12 +53,39 @@ Les flèches ne changent jamais de preset quand une page est ouverte. Tout est e
 MIDI : CC 47 DRIVE, 48 CURVE, 49 VELOCITY, 50 AGE, 51 OUTPUT, 52 GLIDE MODE (0-127 réparti sur les choix).
 Les réglages par défaut donnent exactement le son de la v1.
 
+## Page NOISE/OTHERS (bouton NOISE)
+
+Le bouton NOISE ouvre une page à 8 sources. **Haut / bas** : la source. **Gauche / droite** : le réglage.
+Le bouton NOISE règle toujours le réglage affiché, et le premier réglage de chaque source est **AMOUNT**.
+Dès que la page se ferme, le bouton revient à l'AMOUNT de la source affichée. Changer de réglage
+demande au bouton de rejoindre la valeur avant de la modifier (« TURN > »), comme au chargement d'un preset.
+
+Chaque source a son AMOUNT : elles peuvent toutes jouer en même temps. En bas de la page,
+les 8 carrés sont pleins pour les sources allumées, et le cadre épais montre celle qui est affichée.
+
+| Source | Réglages (gauche / droite) | Ce que ça fait |
+|---|---|---|
+| NOISE | AMOUNT, COLOR : WHITE, PINK, BROWN, DIGITAL | bruit avant le filtre ; DIGITAL = registre à décalage court façon console 8 bits |
+| SUB OSC | AMOUNT, OCTAVE : -1 ou -2, WAVE : SQUARE, SINE, SAW | sous-oscillateur sous l'oscillateur A |
+| RING MOD | AMOUNT, SOURCE : OSC A, OSC B, MIX, RATIO | multiplié par un sinus accordé sur la note (x0.5 à x7) |
+| FM | AMOUNT, RATIO | un sinus module les deux oscillateurs (FM exponentielle, comme un analogique) |
+| FOLD | AMOUNT, SYMMETRY | repliement d'onde façon West Coast |
+| BITCRUSH | AMOUNT, BITS : 1 à 12, RATE | moins de bits, moins d'échantillons, par voix |
+| FEEDBACK | AMOUNT, TONE | la sortie du filtre revient à son entrée, filtrée par TONE : grogne et sature |
+| GRANULAR | AMOUNT, SIZE : 10 à 60 ms, DENSITY | chaque voix s'enregistre, 2 têtes rejouent des grains (normal, octave dessous, octave dessus) |
+
+LFO : la destination NOISE s'appelle maintenant **SOURCE** et module l'AMOUNT de la source affichée.
+MIDI : CC 25 = AMOUNT de la source affichée, **CC 53** = source, **CC 54 et 55** = 2e et 3e réglages.
+Les presets enregistrés avant cette version sont remplacés par les presets d'usine (nouveau format).
+
 ## Presets d'usine (v2)
 
 1 MONO BASS, 2 ACID BASS, 3 SUB BASS, 4 PUNCH BASS, 5 UNI LEAD, 6 SAW LEAD, 7 BRASS, 8 FUZZ LEAD,
 9 PAD, 10 STRINGS, 11 SOFT SWEEP, 12 OLD STRINGS, 13 SOFT KEYS, 14 PLUCK, 15 RANDOMIZER, 16 INIT.
 La plupart utilisent les réglages de caractère : ACID BASS (DIODE, HOT, PUNCH, LEGATO), PAD et OLD STRINGS
 (AGE OLD, TAPE, SLOW), SOFT KEYS (LO-FI, vélocité FULL), FUZZ LEAD et RANDOMIZER (FUZZ), etc.
+Sources : SUB BASS (SUB OSC sinus), PUNCH BASS (FEEDBACK), PAD (bruit PINK), STRINGS (GRANULAR),
+SOFT KEYS (FM x2, façon piano électrique), RANDOMIZER (BITCRUSH).
 
 ## Idées pour cette version
 

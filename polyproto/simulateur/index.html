@@ -73,17 +73,19 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 <p><b>Clavier d'ordinateur</b> : A W S E D F T G Y H U J K O L P pour les notes, Z et X pour l'octave. Flèches = flèches de la façade, Entrée = OK, Échap = BACK.</p>
 <p><b>Accueil</b> (seulement quand aucune page de bouton n'est ouverte) : gauche / droite changent de preset, haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
-<p><b>Page OSC</b> (quand tu tournes WAVE, OCT, TUNE, MIX ou NOISE) : l'oscillateur sélectionné a le contour épais ; gauche / droite choisissent A ou B, haut / bas le passent de HARD à SOFT.</p>
+<p><b>Page NOISE/OTHERS</b> (quand tu tournes NOISE) : haut / bas choisissent la source (NOISE, SUB OSC, RING MOD, FM, FOLD, BITCRUSH, FEEDBACK, GRANULAR), gauche / droite le réglage, et le bouton NOISE règle ce réglage. Le premier réglage est toujours AMOUNT, et le bouton y revient dès que la page se ferme. Les 8 carrés du bas montrent les sources allumées ; elles peuvent toutes jouer en même temps.</p>
+<p><b>Page OSC</b> (quand tu tournes WAVE, OCT, TUNE ou MIX) : l'oscillateur sélectionné a le contour épais ; gauche / droite choisissent A ou B, haut / bas le passent de HARD à SOFT.</p>
 <p><b>Page du filtre</b> (quand tu tournes CUTOFF, RESO, ENV ou HPF) : gauche / droite règlent le DRIVE (CLEAN, WARM, HOT), haut / bas changent le type, LADDER (Moog, 24 dB, gras), SEM (Oberheim, 12 dB, doux et ouvert), MS-20 (Korg, 12 dB, saturé, hurle en résonance), DIODE (303, 18 dB, squelchy, le grave se creuse).</p>
 <p><b>Page ENVELOPE</b> : haut / bas changent la courbe (VINTAGE, PUNCH, SLOW), gauche / droite la vélocité (OFF, SOFT, FULL ; sur le clavier à l'écran, plus tu touches bas sur la touche, plus c'est fort). <b>Page GLIDE</b> : haut / bas, ALWAYS ou LEGATO. <b>Page VOLUME</b> : haut / bas l'âge de la machine (NEW, USED, OLD), gauche / droite la sortie (CLEAN, TAPE, FUZZ, LO-FI).</p>
 <p><b>Page d'un LFO</b> (quand tu tournes RATE ou AMOUNT) : gauche / droite changent sa destination parmi 10, haut / bas changent sa courbe (TRI, SINE, SAW DN, SAW UP, SQUARE, S&amp;H).</p>
 <p><b>SAVE</b> : haut / bas changent la lettre ou le numéro du preset, gauche / droite déplacent le curseur, OK enregistre (dans ce navigateur).</p>
-<p><b>MIDI</b> : clavier MIDI branché à l'ordinateur (Chrome), avec les mêmes CC que le firmware : 20 à 38 pour les boutons, 39 à 52 pour le menu et les réglages des flèches, 1 pour la modulation.</p>
+<p><b>MIDI</b> : clavier MIDI branché à l'ordinateur (Chrome), avec les mêmes CC que le firmware : 20 à 38 pour les boutons (25 : AMOUNT de la source affichée), 39 à 52 pour le menu et les réglages des flèches, 53 pour la source, 54 et 55 pour ses autres réglages, 1 pour la modulation.</p>
 </div>
 </main>
 
 <script type="text/plain" id="engsrc">
 const P_L1WAV=24,P_L2WAV=25,P_FTYPE=26,P_DRIVE=27,P_ECURVE=28,P_VEL=29,P_AGE=30,P_OUT=31,P_GLMODE=32,P_WFA=0,P_WFB=1,P_OCTA=2,P_TUNEB=3,P_MIX=4,P_NOISE=5,P_CUT=6,P_RES=7,P_FENV=8,P_HP=9,P_ATT=10,P_DEC=11,P_SUS=12,P_GLIDE=13,P_L1RATE=14,P_L1AMT=15,P_L2RATE=16,P_L2AMT=17,P_VOL=18,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23;
+const P_SRC=33,P_SP0=34,P_COUNT=58,kRatio=[.5,1,1.5,2,3,3.5,4,7],SI=(s,k)=>34+s*3+k,STEP=(v,n)=>{const i=Math.floor(v*n);return i<0?0:i>=n?n-1:i};
 const DST_PITCH=0,DST_PITCHB=1,DST_WAVEA=2,DST_WAVEB=3,DST_MIX=4,DST_NOISE=5,DST_CUTOFF=6,DST_RESO=7,DST_HPF=8,DST_AMP=9;
 const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24],kUD=[-.12,.12,-.05,.05,-.2,.2],kVO=[.02,-.015,.01,-.025,.015,-.01],kVC=[0,.4,-.3,.2,-.15,.3],kSS=[0,.12,-.12,.42,-.42];
 const C01=x=>x<0?0:x>1?1:x;
@@ -92,7 +94,7 @@ const ftanh=x=>{if(x>3)return 1;if(x<-3)return -1;const x2=x*x;return x*(27+x2)/
 const blep=(t,dt)=>{if(t<dt){t/=dt;return t+t-t*t-1}if(t>1-dt){t=(t-1)/dt;return t*t+t+t+1}return 0};
 const softMix=(wf,sq,t)=>{const tri=t<.5?4*t-1:3-4*t;if(wf<.5){const x=wf*2;return sq*.8*(1-x)+tri*x}const x=(wf-.5)*2;return tri*(1-x)-Math.cos(6.2831853*t)*x};
 class Engine{
- constructor(sr){this.sr=sr;this.p=new Float32Array(33);this.ft=-1;this.vel=1;this.olp=0;this.hb=0;this.oct=0;this.crh=0;this.crc=0;this.wow=0;this.lin=0;this.lout=0;this.agc=1;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,nd:0,cnt:0});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
+ constructor(sr){this.sr=sr;this.p=new Float32Array(58);this.pk=[0,0,0];this.brn=0;this.lfc=0;this.lfsr=1;this.ft=-1;this.vel=1;this.olp=0;this.hb=0;this.oct=0;this.crh=0;this.crc=0;this.wow=0;this.lin=0;this.lout=0;this.agc=1;this.sh=[0,0];this.lo=[0,0];this.cyc=[0,0];this.modWheel=0;this.bend=0;this.bendRange=2;this.v=[];for(let i=0;i<6;i++)this.v.push({n:60,pit:60,tg:60,gate:false,env:0,ea:0,st:0,ts:0,a:[0,.3,.6,.1,.8],b:[0,.3,.6,.1,.8],s:[0,0,0,0],t:[0,0,0],d4:0,d5:0,dr:0,dt:0,tu:0,rq:0,fh:0,va:1,vf:1,nd:0,cnt:0,sp:0,fmp:0,rmp:0,bh:0,fbl:0,bc:0,gw:0,gp:[0,0],gr:[1,1],gl:[0,0],gL:[1,1],gt:[0,0],gb:new Float32Array(8192)});this.ts=0;this.seed=22222;this.held=[];this.hpCnt=0;this.l=[0,0];this.vib=0;this.hlp=0;this.ha=0;this.sm=null;this.ssA=[1,1,1,1,1];this.ssB=[1,1,1,1,1]}
  static shape(mode,wf,t){if(mode===1)return softMix(wf,t<.5?1:-1,t);const saw=2*t-1;if(wf<.44)return saw;const pw=wf<.5?.5:.5-(wf-.5)*.9,pu=t<pw?.8:-.8;if(wf<.56){const x=(wf-.44)/.12;return saw*(1-x)+pu*x}return pu}
  static lfoShape(w,t,sh){switch(w){case 1:return Math.sin(6.2831853*t);case 2:return 1-2*t;case 3:return 2*t-1;case 4:return t<.5?1:-1;case 5:return sh;default:return t<.5?4*t-1:3-4*t}}
  static ssr(r,wf){r[0]=1;if(wf>=.34){r[1]=r[2]=r[3]=r[4]=1;return}const d=(.34-wf)/.34,dd=d*(.35+.65*d),a=Math.pow(2,kSS[1]*dd/12),b=Math.pow(2,kSS[3]*dd/12);r[1]=a;r[2]=1/a;r[3]=b;r[4]=1/b}
@@ -100,10 +102,15 @@ class Engine{
  diode(v,x){const tu=v.tu,rq=v.rq,s=v.s,t=v.t;for(let j=0;j<2;j++){const fb=ftanh(v.d5*1.3+.45)-.4219;s[0]+=tu*(ftanh(x-rq*fb)-t[0]);t[0]=ftanh(s[0]);s[1]+=tu*(t[0]-t[1]);t[1]=ftanh(s[1]);s[2]+=tu*(t[1]-ftanh(s[2]));v.d5=(s[2]+v.d4)*.5;v.d4=s[2]}return v.d5*(1+.3*rq)*1.15}
  svf(v,x,ms){const g=v.tu,R=v.rq,h=v.fh,s=v.s;let lp=0;if(ms)x=ftanh(x*3);for(let j=0;j<2;j++){const hp=(x-(2*R+g)*s[0]-s[1])*h,v1=g*hp;let bp=v1+s[0];bp=ms?(bp>0?bp/(1+.6*bp):bp/(1-.45*bp)):ftanh(bp*.35)*2.857;s[0]=bp+v1;const v2=g*bp;lp=v2+s[1];s[1]=lp+v2}return ms?lp*.75:lp*1.05}
  mode(){return Math.round(this.p[P_MODE])}
+ sub(v,f,w){const dt=f/this.sr,t=v.sp,q=t+dt;v.sp=q>=1?q-1:q;if(w===1)return Math.sin(6.2831853*t);if(w===2)return(2*t-1-blep(t,dt))*.8;let u=t+.5;if(u>=1)u-=1;return((t<.5?1:-1)+blep(t,dt)-blep(u,dt))*.8}
+ grain(v,x,len,gap){const b=v.gb;b[v.gw]=x;v.gw=(v.gw+1)&8191;let o=0;
+  for(let h=0;h<2;h++){if(v.gl[h]>0){const ph=1-v.gl[h]/v.gL[h],w=4*ph*(1-ph),i0=Math.floor(v.gp[h]),fr=v.gp[h]-i0,a=b[i0&8191],c=b[(i0+1)&8191];o+=w*(a+fr*(c-a));v.gp[h]+=v.gr[h];if(v.gp[h]>=8192)v.gp[h]-=8192;v.gl[h]--}
+   else if(--v.gt[h]<=0){const r=this.rnd();v.gr[h]=r<.5?1:r<.75?.5:2;const bk=(v.gr[h]>1?len*1.1:2)+this.rnd()*2400,st=v.gw-bk;v.gp[h]=st<0?st+8192:st;v.gl[h]=v.gL[h]=len;v.gt[h]=gap}}
+  return o*1.2}
  rnd(){let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;return(this.seed>>>8)/16777216}
  panic(){this.held=[];for(const v of this.v){v.gate=false;v.st=0;v.env=0;v.ea=0}}
  oldest(ok){let b=null;for(const v of this.v)if(ok(v)&&(!b||v.ts<b.ts))b=v;return b}
- start(v,n,det){if(v.st===0){for(let k=0;k<5;k++){v.a[k]=this.rnd();v.b[k]=this.rnd()}v.s.fill(0);v.t.fill(0);v.d4=v.d5=0;if(this.p[P_GLIDE]<.01)v.pit=n+det}if(Math.round(this.p[P_GLMODE])===1&&this.held.length<=1)v.pit=n+det;v.nd=Math.round(this.p[P_AGE])===2?(this.rnd()*2-1)*.09:0;const vm=Math.round(this.p[P_VEL]),ve=this.vel;v.va=vm===2?.15+.85*ve:vm===1?.6+.4*ve:1;v.vf=vm===2?.3+.7*ve:vm===1?.7+.3*ve:1;
+ start(v,n,det){if(v.st===0){for(let k=0;k<5;k++){v.a[k]=this.rnd();v.b[k]=this.rnd()}v.s.fill(0);v.t.fill(0);v.d4=v.d5=0;v.sp=v.fmp=v.rmp=v.bh=v.fbl=0;v.gl[0]=v.gl[1]=0;v.gt[0]=0;v.gt[1]=240;if(this.p[P_GLIDE]<.01)v.pit=n+det}if(Math.round(this.p[P_GLMODE])===1&&this.held.length<=1)v.pit=n+det;v.nd=Math.round(this.p[P_AGE])===2?(this.rnd()*2-1)*.09:0;const vm=Math.round(this.p[P_VEL]),ve=this.vel;v.va=vm===2?.15+.85*ve:vm===1?.6+.4*ve:1;v.vf=vm===2?.3+.7*ve:vm===1?.7+.3*ve:1;
   v.n=n;v.tg=n+det;v.gate=true;v.st=1;v.cnt=0;v.ts=++this.ts}
  noteOn(n,vel=1){this.vel=vel;this.held=this.held.filter(x=>x!==n);if(this.held.length<16)this.held.push(n);const m=this.mode();
   if(m===0){let b=this.v.find(v=>v.n===n&&v.st!==0)||this.oldest(v=>v.st===0)||this.oldest(v=>!v.gate)||this.oldest(()=>true);this.start(b,n,0)}
@@ -119,38 +126,56 @@ class Engine{
  render(out){const p=this.p,sr=this.sr,N=out.length;
   const att=.002+p[P_ATT]*p[P_ATT]*4,dec=.01+p[P_DEC]*p[P_DEC]*6,sus=p[P_SUS],ec=Math.round(p[P_ECURVE]),at=ec===1?2:ec===2?1.05:1.25,ac=1-Math.exp(-Math.log(at/(at-1))/(att*sr)),dc=Math.exp(-4.6/(dec*(ec===1?.55:ec===2?1.6:1)*sr));
   const age=Math.round(p[P_AGE]),ag=age===0?.1:age===2?4:1,drv=Math.round(p[P_DRIVE]),dg=drv===0?.5:drv===2?2.2:1,dco=drv===0?1.6:drv===2?.62:1,os=Math.round(p[P_OUT]),olp=1-Math.exp(-6.2831853*(os===2?4000:7000)/sr),hbk=1-Math.exp(-6.2831853*150/sr),lk2=1-Math.exp(-1/(.3*sr));
-  const vs=1-Math.exp(-1/(.0007*sr)),ks=1-Math.exp(-1/(.005*sr));if(!this.sm)this.sm=Float32Array.from(p.slice(0,19));const sm=this.sm,SM=[0,1,4,5,6,7,8,9,18];
+  const vs=1-Math.exp(-1/(.0007*sr)),ks=1-Math.exp(-1/(.005*sr));if(!this.sm)this.sm=Float32Array.from(p);const sm=this.sm,SM=[0,1,4,5,6,7,8,9,18];
   const gl=p[P_GLIDE],gc=gl<.01?1:1-Math.exp(-1/(gl*gl*1.2*sr));
   const octA=Math.round(p[P_OCTA]*4)-2,tB=kBT[Math.round(p[P_TUNEB]*10)],m=this.mode();
   const lr=[.05+p[P_L1RATE]*p[P_L1RATE]*20,.05+p[P_L2RATE]*p[P_L2RATE]*20],la=[p[P_L1AMT]*p[P_L1AMT],p[P_L2AMT]*p[P_L2AMT]],ld=[Math.round(p[P_L1DST]),Math.round(p[P_L2DST])],lw=[Math.round(p[P_L1WAV]),Math.round(p[P_L2WAV])],lk=1-Math.exp(-1/(.002*sr));
   const mA_=Math.round(p[P_OSCA]),mB_=Math.round(p[P_OSCB]),bnd=this.bend*this.bendRange,ft=Math.round(p[P_FTYPE]);
+  const src=STEP((p[P_SRC]+.5)/8,8),ncol=STEP(p[SI(0,1)],4),subO=STEP(p[SI(1,1)],2),subW=STEP(p[SI(1,2)],3),rSrc=STEP(p[SI(2,1)],3),rRat=kRatio[STEP(p[SI(2,2)],8)],fRat=kRatio[STEP(p[SI(3,1)],8)];
+  const bq=Math.pow(2,STEP(p[SI(5,1)],12)),bHold=1+Math.floor((1-p[SI(5,2)])*(1-p[SI(5,2)])*47),fbk=1-Math.exp(-6.2831853*120*Math.pow(80,p[SI(6,1)])/sr),gLen=480+Math.floor(p[SI(7,1)]*2400),gGap=1+Math.floor(gLen*(1-p[SI(7,2)])*2),am=new Float32Array(8);
   if(ft!==this.ft){this.ft=ft;for(const v of this.v){v.s.fill(0);v.t.fill(0);v.d4=v.d5=0}}
   const mod=new Float32Array(10);
   for(let i=0;i<N;i++){mod.fill(0);let mAmp=1;
    for(let j=0;j<2;j++){let t=this.l[j]+lr[j]/sr;if(t>=1){t-=1;this.sh[j]=this.rnd()*2-1;this.cyc[j]++}this.l[j]=t;this.lo[j]+=(Engine.lfoShape(lw[j],t,this.sh[j])-this.lo[j])*lk;const w=this.lo[j];if(ld[j]===DST_AMP)mAmp*=1-la[j]*(.5+.5*w);else mod[ld[j]]+=la[j]*w}
    this.vib+=5.5/sr;if(this.vib>=1)this.vib-=1;
    for(const j of SM)sm[j]+=(p[j]-sm[j])*ks;
+   for(let j=P_SP0;j<P_COUNT;j++)sm[j]+=(p[j]-sm[j])*ks;
+   for(let k=0;k<8;k++)am[k]=sm[SI(k,0)];am[src]=C01(am[src]+mod[DST_NOISE]*.5);
+   const aSub=am[1],aRing=am[2],aFm=am[3]*am[3]*4,aFold=am[4],aCr=am[5],aFb=am[6],aGr=am[7],fBias=(sm[SI(4,1)]-.5)*1.6;
    let wow=0;if(age===2){this.wow+=.55/sr;if(this.wow>=1)this.wow-=1;wow=.07*Math.sin(6.2831853*this.wow)+.025*Math.sin(6.2831853*this.wow*3.7)}
    const mP=bnd+mod[DST_PITCH]*12+this.modWheel*.6*Math.sin(6.2831853*this.vib),mPB=mod[DST_PITCHB]*12;
    const wfA=C01(sm[P_WFA]+mod[DST_WAVEA]*.5),wfB=C01(sm[P_WFB]+mod[DST_WAVEB]*.5),mix=C01(sm[P_MIX]+mod[DST_MIX]*.5);
-   const gA=Math.cos(mix*1.5707963),gB=Math.sin(mix*1.5707963),nzk=C01(sm[P_NOISE]+mod[DST_NOISE]*.5),nz=nzk*nzk;
+   const gA=Math.cos(mix*1.5707963),gB=Math.sin(mix*1.5707963),nz=am[0]*am[0];
    const mC=mod[DST_CUTOFF]*48,res=C01(sm[P_RES]+mod[DST_RESO]*.5),cut=20+sm[P_CUT]*115+mC,fenv=sm[P_FENV]*84;
    Engine.ssr(this.ssA,wfA);Engine.ssr(this.ssB,wfB);
    const gain=.6*sm[P_VOL]*sm[P_VOL]*(m===1?.6:1);
    if(this.hpCnt--<=0){this.hpCnt=15;this.ha=1-Math.exp(-6.2831853*(20*Math.pow(100,C01(sm[P_HP]+mod[DST_HPF]*.5)))/sr)}
-   let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;const noise=this.seed*4.6566129e-10-1;
+   let s=this.seed;s^=s<<13;s^=s>>>17;s^=s<<5;this.seed=s>>>0;const white=this.seed*4.6566129e-10-1;let noise=white;
+   if(nz>0){const pk=this.pk;if(ncol===1){pk[0]=.99765*pk[0]+white*.099046;pk[1]=.963*pk[1]+white*.2965164;pk[2]=.57*pk[2]+white*1.0526913;noise=(pk[0]+pk[1]+pk[2]+white*.1848)*.33}
+    else if(ncol===2){this.brn=this.brn*.995+white*.1;noise=this.brn}
+    else if(ncol===3){if(++this.lfc>=12){this.lfc=0;const b=((this.lfsr)^(this.lfsr>>6))&1;this.lfsr=(this.lfsr>>1)|(b<<14)}noise=(this.lfsr&1)?.58:-.58}}
    let sum=0;
    for(let vi=0;vi<6;vi++){const v=this.v[vi];if(v.st===0)continue;if(!v.gate&&v.st<4)v.st=4;
     if(v.st===1){v.env+=(at-v.env)*ac;if(v.env>=1){v.env=1;v.st=2}}else if(v.st===2)v.env=sus+(v.env-sus)*dc;else v.env*=dc;
     v.ea+=(v.env-v.ea)*vs;if(v.st===4&&v.env<1e-4&&v.ea<1e-4){v.env=v.ea=0;v.st=0;continue}
     if(--v.cnt<=0){v.cnt=2048;v.dt=(this.rnd()*2-1)*.05*ag}v.dr+=(v.dt-v.dr)*.0004;
     v.pit+=(v.tg-v.pit)*gc;const base=v.pit+mP+kVO[vi]*ag+v.dr+v.nd+wow;
-    const sa=this.osc(v.a,mtof(base+octA*12),wfA,mA_,this.ssA),sb=this.osc(v.b,mtof(base+tB+mPB-v.dr*.7),wfB,mB_,this.ssB);
-    const x=(sa*gA+sb*gB+nz*noise)*.75;
+    let fm=1,f0=0;if(aFm>.0005||aRing>.001)f0=mtof(base);
+    if(aFm>.0005){v.fmp+=f0*fRat/sr;if(v.fmp>=1)v.fmp-=1;fm=Math.pow(2,aFm*Math.sin(6.2831853*v.fmp))}
+    let sa=this.osc(v.a,mtof(base+octA*12)*fm,wfA,mA_,this.ssA),sb=this.osc(v.b,mtof(base+tB+mPB-v.dr*.7)*fm,wfB,mB_,this.ssB),rm=0;
+    if(aRing>.001){v.rmp+=f0*rRat/sr;if(v.rmp>=1)v.rmp-=1;rm=Math.sin(6.2831853*v.rmp)*1.4;if(rSrc===0)sa+=aRing*(sa*rm-sa);else if(rSrc===1)sb+=aRing*(sb*rm-sb)}
+    let sg=sa*gA+sb*gB;if(aRing>.001&&rSrc===2)sg+=aRing*(sg*rm-sg);
+    if(aSub>.001)sg+=this.sub(v,mtof(base+octA*12-12*(subO+1)),subW)*aSub*.9;
+    if(aFold>.001){const fo=Math.sin(1.5707963*(sg*(1+aFold*7)+fBias*aFold)),w=Math.min(1,aFold*4);sg+=w*(fo*.8-sg)}
+    let x=(sg+nz*noise)*.75;
+    if(aCr>.001){if(++v.bc>=bHold){v.bc=0;v.bh=Math.floor(x*bq+.5)/bq}x+=aCr*(v.bh-x)}
+    if(aGr>.001)x+=aGr*(this.grain(v,x,gLen,gGap)-x);
+    if(aFb>.001)x+=ftanh(v.fbl*aFb*3)*.45;else v.fbl=0;
     if(!(i&1)){let fc=mtof(cut+fenv*v.vf*v.env+(v.n-60)*.5+kVC[vi]*ag);if(fc>sr*.45)fc=sr*.45;if(fc<15)fc=15;const f=fc/sr,f2=f*f;
      if(ft===0||ft===3){const fcr=1.873*f2*f+.4955*f2-.649*f+.9988;v.tu=1-Math.exp(-3.14159265*f*fcr);v.rq=ft===0?4*res*1.02*(-3.9364*f2+1.8409*f+.9968):12.5*res}
      else{const g=Math.tan(1.5707963*f),R=ft===1?1-.97*res:1.05-1.7*res;v.tu=g;v.rq=R;v.fh=1/(1+2*R*g+g*g)}}
     const y=ft===1?this.svf(v,x*dg,false):ft===2?this.svf(v,x*dg,true):ft===3?this.diode(v,x*.9*dg):this.ladder(v,x*.8*dg);
+    if(aFb>.001)v.fbl+=fbk*(y-v.fbl);
     sum+=y*dco*v.va*v.ea*mAmp}
    sum*=gain;this.hlp+=this.ha*(sum-this.hlp);let o=sum-this.hlp;const inp=o;
    if(os===1){o=ftanh(o*3.5+.12)-.1194;this.hb+=hbk*(o-this.hb);o+=this.hb*.7;this.olp+=olp*(o-this.olp);o=this.olp*.45}
@@ -170,40 +195,45 @@ const NS='http://www.w3.org/2000/svg';
 const mx=p=>(p-20)*.6,mz=p=>(p-10)*.6;
 
 // ------------------------------------------------ paramètres (même ordre que engine.h)
-const P_KNOB=19,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23,P_L1WAV=24,P_L2WAV=25,P_FTYPE=26,P_DRIVE=27,P_ECURVE=28,P_VEL=29,P_AGE=30,P_OUT=31,P_GLMODE=32,DSTN=10,LWN=6,FTN=4;
-const PNAME=["WAVE A","WAVE B","OCT A","TUNE B","MIX","NOISE","CUTOFF","RESO","ENV AMT","HPF","ATTACK","DECAY","SUSTAIN","GLIDE","LFO1 RATE","LFO1 AMT","LFO2 RATE","LFO2 AMT","VOLUME","LFO1 DEST","LFO2 DEST","MODE","OSC A","OSC B","LFO1 WAVE","LFO2 WAVE","FILTER","DRIVE","CURVE","VELOCITY","AGE","OUTPUT","GLIDE MODE"];
+const P_KNOB=19,P_L1DST=19,P_L2DST=20,P_MODE=21,P_OSCA=22,P_OSCB=23,P_L1WAV=24,P_L2WAV=25,P_FTYPE=26,P_DRIVE=27,P_ECURVE=28,P_VEL=29,P_AGE=30,P_OUT=31,P_GLMODE=32,DSTN=10,LWN=6,FTN=4,P_SRC=33,NP=58;
+const SI=(s,k)=>34+s*3+k,STEP=(v,n)=>{const i=Math.floor(v*n);return i<0?0:i>=n?n-1:i},kRatio=[.5,1,1.5,2,3,3.5,4,7];
+const SRCN=["NOISE","SUB OSC","RING MOD","FM","FOLD","BITCRUSH","FEEDBACK","GRANULAR"],SRCP=[2,3,3,2,2,3,2,3];
+const SPN=[["AMOUNT","COLOR"],["AMOUNT","OCTAVE","WAVE"],["AMOUNT","SOURCE","RATIO"],["AMOUNT","RATIO"],["AMOUNT","SYMMETRY"],["AMOUNT","BITS","RATE"],["AMOUNT","TONE"],["AMOUNT","SIZE","DENSITY"]];
+const COLN=["WHITE","PINK","BROWN","DIGITAL"],SUBWN=["SQUARE","SINE","SAW"],RINGN=["OSC A","OSC B","MIX"];
+const PNAME=["WAVE A","WAVE B","OCT A","TUNE B","MIX","NOISE","CUTOFF","RESO","ENV AMT","HPF","ATTACK","DECAY","SUSTAIN","GLIDE","LFO1 RATE","LFO1 AMT","LFO2 RATE","LFO2 AMT","VOLUME","LFO1 DEST","LFO2 DEST","MODE","OSC A","OSC B","LFO1 WAVE","LFO2 WAVE","FILTER","DRIVE","CURVE","VELOCITY","AGE","OUTPUT","GLIDE MODE","SOURCE"];
 const DRN=["CLEAN","WARM","HOT"],ECN=["VINTAGE","PUNCH","SLOW"],VLN=["VEL OFF","VEL SOFT","VEL FULL"],AGN=["NEW","USED","OLD"],OSN=["CLEAN","TAPE","FUZZ","LO-FI"],GMN=["ALWAYS","LEGATO"];
-const FTNAME=["LADDER","SEM","MS-20","DIODE"],LWNAME=["TRI","SINE","SAW DN","SAW UP","SQUARE","S&H"],MODEN=["POLY","UNISON","MONO"],OSCN=["HARD","SOFT"],DSTNAME=["PITCH","PITCH B","WAVE A","WAVE B","MIX","NOISE","CUTOFF","RESO","HPF","AMP"];
+const FTNAME=["LADDER","SEM","MS-20","DIODE"],LWNAME=["TRI","SINE","SAW DN","SAW UP","SQUARE","S&H"],MODEN=["POLY","UNISON","MONO"],OSCN=["HARD","SOFT"],DSTNAME=["PITCH","PITCH B","WAVE A","WAVE B","MIX","SOURCE","CUTOFF","RESO","HPF","AMP"];
 const kBT=[-24,-17,-12,-5,0,.08,.2,7,12,19,24];
-const DEF=[.4,.4,.5,.4,.5,0,.6,.3,.4,0,.05,.4,.7,0,.4,0,.3,0,.7,0,6,0,0,0,0,0,0,1,0,0,1,0,0];
+const DEF=[.4,.4,.5,.4,.5,0,.6,.3,.4,0,.05,.4,.7,0,.4,0,.3,0,.7,0,6,0,0,0,0,0,0,1,0,0,1,0,0,0, 0,0,0, 0,0,.5, 0,0,.2, 0,.44,0, 0,.5,0, 0,.4,.5, 0,.6,0, 0,.4,.5];
 const mk=(name,t)=>{const v=DEF.slice();for(const k in t)v[k]=t[k];return{name:name.padEnd(10).slice(0,10),v}};
 const FACTORY=()=>[
  mk("MONO BASS",{21:2,0:0.45,1:0.9,2:0.25,4:0.45,6:0.25,7:0.55,8:0.6,10:0,11:0.35,12:0.3,13:0.25,28:1,31:1}),
  mk("ACID BASS",{21:2,26:3,0:0.45,2:0.25,4:0,6:0.2,7:0.75,8:0.55,10:0,11:0.3,12:0,13:0.15,27:2,28:1,32:1,29:1}),
- mk("SUB BASS",{21:2,22:1,23:1,0:1,1:0.5,2:0.25,3:0.2,4:0.3,6:0.45,7:0.1,8:0.1,10:0,11:0.5,12:0.9,13:0.1}),
- mk("PUNCH BASS",{21:2,0:0.55,1:0.45,2:0.25,3:0.4,4:0.4,6:0.18,7:0.3,8:0.65,10:0,11:0.28,12:0.2,27:2,28:1,29:2}),
+ mk("SUB BASS",{33:1,37:.6,38:0,39:.5,21:2,22:1,23:1,0:1,1:0.5,2:0.25,3:0.2,4:0.3,6:0.45,7:0.1,8:0.1,10:0,11:0.5,12:0.9,13:0.1}),
+ mk("PUNCH BASS",{33:6,52:.4,53:.6,21:2,0:0.55,1:0.45,2:0.25,3:0.4,4:0.4,6:0.18,7:0.3,8:0.65,10:0,11:0.28,12:0.2,27:2,28:1,29:2}),
  mk("UNI LEAD",{26:2,21:1,0:0.2,1:0.45,3:0.7,6:0.55,7:0.4,8:0.35,10:0.02,11:0.4,12:0.8,13:0.2,30:2}),
  mk("SAW LEAD",{21:2,26:2,0:0.4,1:0.4,3:0.5,4:0.5,6:0.5,7:0.55,8:0.4,10:0,11:0.45,12:0.7,13:0.15,15:0.08,14:0.45,27:2,32:1}),
  mk("BRASS",{0:0.45,1:0.45,3:0.55,6:0.38,7:0.2,8:0.55,10:0.22,11:0.45,12:0.65,15:0.12,14:0.42,29:1,31:1,30:2}),
  mk("FUZZ LEAD",{21:2,26:2,0:0.2,1:0.45,3:0.7,4:0.4,6:0.55,7:0.45,8:0.3,10:0,11:0.5,12:0.8,13:0.15,15:0.1,14:0.5,31:2,32:1}),
- mk("PAD",{0:0.1,1:0.75,3:0.6,5:0.15,6:0.45,7:0.35,8:0.2,10:0.6,11:0.7,12:0.8,15:0.35,14:0.2,19:3,24:1,17:0.3,16:0.15,25:1,30:2,31:1,28:2}),
- mk("STRINGS",{26:1,0:0,1:0.05,3:0.5,6:0.62,7:0.1,8:0.1,10:0.45,11:0.6,12:0.85,9:0.25,17:0.25,16:0.2,30:2,27:0}),
+ mk("PAD",{33:0,34:.15,35:.38,0:0.1,1:0.75,3:0.6,6:0.45,7:0.35,8:0.2,10:0.6,11:0.7,12:0.8,15:0.35,14:0.2,19:3,24:1,17:0.3,16:0.15,25:1,30:2,31:1,28:2}),
+ mk("STRINGS",{33:7,55:.3,56:.6,57:.7,26:1,0:0,1:0.05,3:0.5,6:0.62,7:0.1,8:0.1,10:0.45,11:0.6,12:0.85,9:0.25,17:0.25,16:0.2,30:2,27:0}),
  mk("SOFT SWEEP",{22:1,23:1,0:0.2,1:0.6,3:0.55,6:0.5,7:0.5,10:0.4,11:0.6,12:0.8,19:2,24:1,15:0.6,14:0.15,17:0.35,16:0.1}),
  mk("OLD STRINGS",{26:1,0:0,1:0,3:0.55,6:0.5,7:0.15,8:0.15,10:0.55,11:0.65,12:0.85,9:0.3,17:0.35,16:0.15,30:2,31:1,28:2}),
- mk("SOFT KEYS",{22:1,23:1,0:0.5,1:1,3:0.8,4:0.35,6:0.7,7:0.1,8:0.15,10:0,11:0.5,12:0.35,29:2,31:3}),
+ mk("SOFT KEYS",{33:3,43:.35,44:.44,22:1,23:1,0:0.5,1:1,3:0.8,4:0.35,6:0.7,7:0.1,8:0.15,10:0,11:0.5,12:0.35,29:2,31:3}),
  mk("PLUCK",{26:1,0:0.7,1:0.45,3:0.8,4:0.35,6:0.3,7:0.45,8:0.7,10:0,11:0.3,12:0,29:2,28:1}),
- mk("RANDOMIZER",{26:3,0:0.2,1:0.6,3:0.7,6:0.35,7:0.65,8:0.25,10:0,11:0.35,12:0.5,24:5,19:6,15:0.55,14:0.45,31:2,27:2}),
+ mk("RANDOMIZER",{33:5,49:.7,50:.35,51:.4,26:3,0:0.2,1:0.6,3:0.7,6:0.35,7:0.65,8:0.25,10:0,11:0.35,12:0.5,24:5,19:6,15:0.55,14:0.45,31:2,27:2}),
  mk("INIT",{})];
-const KEY='polyproto-sim-bank-v6';
+const KEY='polyproto-sim-bank-v7';
 let bank;try{bank=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!bank||!Array.isArray(bank.slot)||bank.slot.length!==16)bank={midiCh:0,bendRange:2,last:0,slot:FACTORY()};
 const saveBank=()=>{try{localStorage.setItem(KEY,JSON.stringify(bank))}catch(e){}};
 
-const cur=new Array(33).fill(0);let slot=0,dirty=false;
+const cur=new Array(NP).fill(0);let slot=0,dirty=false,srcSel=0;
+const Src=()=>Math.max(0,Math.min(7,cur[P_SRC]|0)),kt=i=>i===5?SI(Src(),srcSel):i;
 let node=null,ctx=null,envs=[0,0,0,0,0,0],lfo=[0,0],lcyc=[0,0];
 const send=m=>{if(node)node.port.postMessage(m)};
-function setParam(i,v){cur[i]=v;send({t:'p',i,v});if(knobs[i])drawKnob(i)}
-function loadSlot(s){slot=(s+16)%16;send({t:'panic'});for(let i=0;i<33;i++)setParam(i,bank.slot[slot].v[i]??DEF[i]);dirty=false;bank.last=slot;saveBank()}
+function setParam(i,v){cur[i]=v;send({t:'p',i,v});if(knobs[i])drawKnob(i);if(i>=P_SRC&&knobs[5])drawKnob(5)}
+function loadSlot(s){slot=(s+16)%16;send({t:'panic'});srcSel=0;for(let i=0;i<NP;i++)setParam(i,bank.slot[slot].v[i]??DEF[i]);dirty=false;bank.last=slot;saveBank()}
 
 // ------------------------------------------------ façade en SVG (mêmes cotes que la carte KiCad)
 const svg=$('panel');
@@ -239,14 +269,14 @@ KN.forEach(([x,y,label,pi,r])=>{
  const ind=el('line',{x1:cx,y1:cy-r*.28,x2:cx,y2:cy-r*.86,stroke:'#f2f2ee','stroke-width':r>10?1.1:.8,'stroke-linecap':'round'},g);
  knobs[pi]={g,ind,cx,cy};
  let y0=null,v0=0;
- g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);y0=e.clientY+e.clientX*0;v0=cur[pi];e.preventDefault()});
+ g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);y0=e.clientY+e.clientX*0;v0=cur[kt(pi)];e.preventDefault()});
  g.addEventListener('pointermove',e=>{if(y0===null)return;const h=svg.getBoundingClientRect().height;turn(pi,v0+(y0-e.clientY)/(h*.45))});
  g.addEventListener('pointerup',()=>y0=null);g.addEventListener('pointercancel',()=>y0=null);
- g.addEventListener('wheel',e=>{e.preventDefault();turn(pi,cur[pi]-Math.sign(e.deltaY)*.02)},{passive:false});
- g.addEventListener('keydown',e=>{const d={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02}[e.key];if(d){e.preventDefault();e.stopPropagation();turn(pi,cur[pi]+d)}});
+ g.addEventListener('wheel',e=>{e.preventDefault();turn(pi,cur[kt(pi)]-Math.sign(e.deltaY)*.02)},{passive:false});
+ g.addEventListener('keydown',e=>{const d={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02}[e.key];if(d){e.preventDefault();e.stopPropagation();turn(pi,cur[kt(pi)]+d)}});
 });
-function drawKnob(i){const k=knobs[i],a=-135+cur[i]*270;k.ind.setAttribute('transform',`rotate(${a} ${k.cx} ${k.cy})`);k.g.setAttribute('aria-valuenow',Math.round(cur[i]*100))}
-function turn(i,v){v=Math.max(0,Math.min(1,v));if(v===cur[i])return;setParam(i,v);dirty=true;showParam(i,performance.now())}
+function drawKnob(i){const k=knobs[i],a=-135+cur[kt(i)]*270;k.ind.setAttribute('transform',`rotate(${a} ${k.cx} ${k.cy})`);k.g.setAttribute('aria-valuenow',Math.round(cur[kt(i)]*100))}
+function turn(i,v){v=Math.max(0,Math.min(1,v));const t=kt(i);if(v===cur[t])return;setParam(t,v);if(i===5)drawKnob(5);dirty=true;showParam(i,performance.now())}
 // boutons de navigation
 const BT=[[65,102,'up'],[65,134,'down'],[48,118,'left'],[82,118,'right'],[50,160,'ok','OK'],[80,160,'back','BACK']];
 const bEls={};
@@ -276,7 +306,7 @@ const TxtW=(s,sc)=>s.length?s.length*6*sc-sc:0;
 function Txt(x,y,s,sc=1,on=true){for(const ch of s.toUpperCase()){const f=PIXC.indexOf(ch);if(f>0){const g=PIX[f];for(let cx=0;cx<5;cx++)for(let cy=0;cy<7;cy++)if(g[cx]>>cy&1){if(sc===1)Px(x+cx,y+cy,on);else Fill(x+cx*sc,y+cy*sc,x+cx*sc+sc-1,y+cy*sc+sc-1,on)}}x+=6*sc}}
 const TxtR=(xr,y,s,sc=1)=>Txt(xr-TxtW(s,sc)+1,y,s,sc),TxtC=(xc,y,s,sc=1)=>Txt(xc-(TxtW(s,sc)>>1),y,s,sc);
 const sgn=n=>(n>=0?'+':'')+n;
-function fmt(i){const v=cur[i];const tim=s=>s<1?Math.round(s*1000)+'MS':Math.floor(s)+'.'+String(Math.round((s-Math.floor(s))*100)%100).padStart(2,'0')+'S';
+function fmt(i){const v=cur[kt(i)];const tim=s=>s<1?Math.round(s*1000)+'MS':Math.floor(s)+'.'+String(Math.round((s-Math.floor(s))*100)%100).padStart(2,'0')+'S';
  const hz=f=>f<1000?Math.round(f)+'HZ':Math.floor(f/1000)+'.'+Math.floor(f/100)%10+'K';
  switch(i){case 0:case 1:{const m=cur[i===0?P_OSCA:P_OSCB];if(m===1)return v<.1?'SQUARE':v<.45?'SQR>TRI':v<.55?'TRIANGLE':v<.9?'TRI>SINE':'SINE';
    return v<.34?'SSAW '+Math.round((.34-v)/.34*100)+'%':v<.44?'SAW':v<.56?'SAW>PULSE':'PULSE '+Math.round((.5-(v-.5)*.9)*100)+'%'}
@@ -288,6 +318,9 @@ function fmt(i){const v=cur[i];const tim=s=>s<1?Math.round(s*1000)+'MS':Math.flo
   case 10:return tim(.001+v*v*4);case 11:return tim(.005+v*v*6);
   case 13:return v<.01?'OFF':tim(v*v*1.2);
   case 14:case 16:{const f=.05+v*v*20;return Math.floor(f)+'.'+String(Math.round((f-Math.floor(f))*100)%100).padStart(2,'0')+'HZ'}
+  case 5:{if(!srcSel)return Math.round(v*100)+'%';const rat=r=>'X'+Math.floor(r)+'.'+Math.round(r*10)%10;
+   switch(Src()*3+srcSel){case 1:return COLN[STEP(v,4)];case 4:return '-'+(1+STEP(v,2))+' OCT';case 5:return SUBWN[STEP(v,3)];case 7:return RINGN[STEP(v,3)];case 8:case 10:return rat(kRatio[STEP(v,8)]);
+    case 13:return sgn(Math.round((v-.5)*200));case 16:return (1+STEP(v,12))+' BITS';case 17:return hz(48000/(1+Math.floor((1-v)*(1-v)*47)));case 19:return hz(120*Math.pow(80,v));case 22:return Math.floor((480+Math.floor(v*2400))/48)+'MS';default:return Math.round(v*100)+'%'}}
   default:return Math.round(v*100)+'%'}}
 let screen='home',popParam=-1,popStart=0,popUntil=0,menuSel=0,saveSlot=0,saveCur=0,saveName='',msg='',msgUntil=0;
 const MENU=["MODE","OSC A","OSC B","FILTER","LFO1 DEST","LFO2 DEST","LFO1 WAVE","LFO2 WAVE","MIDI CH","BEND","SAVE","REVERT","UPDATE"],MN=13;
@@ -301,8 +334,20 @@ function PageOsc(){const mix=cur[4],g=[Math.cos(mix*1.5707963),Math.sin(mix*1.57
  [0,66].forEach((ox,o)=>{const mode=cur[o?P_OSCB:P_OSCA];let py=-1;Frame(ox,12,ox+61,52);if(o===oscSel){Frame(ox+1,13,ox+60,51);Frame(ox+2,14,ox+59,50)}
   const wf=cur[o];for(let x=0;x<58;x++){const t=(x/38)%1,y=32-Math.round(Engine.shape(mode,wf,t)*g[o]*17);if(py>=0)Line(ox+1+x,py,ox+2+x,y);py=y}
   if(mode===0&&wf<.34){const d=(.34-wf)/.34;for(const sd of [-2,-1,1,2]){const off=sd*d*.11;for(let x=0;x<58;x+=2){const t=(x/38+off+2)%1;Px(ox+2+x,32-Math.round((2*t-1)*.85*d*g[o]*17))}}}
-  for(let k=0;k<(cur[5]*40|0);k++){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;Px(ox+2+(rnd>>>8)%58,14+(rnd>>>20)%37)}
+  for(let k=0;k<(cur[34]*40|0);k++){rnd=(Math.imul(rnd,1664525)+1013904223)>>>0;Px(ox+2+(rnd>>>8)%58,14+(rnd>>>20)%37)}
   TxtC(ox+31,56,(o?'B ':'A ')+OSCN[mode])})}
+function srcShape(sr,t,R){const a=cur[SI(sr,0)],p1=cur[SI(sr,1)],p2=cur[SI(sr,2)],sn=Math.sin(6.2831853*t);R.r=(Math.imul(R.r,1664525)+1013904223)>>>0;const w=(R.r>>>8)*(2/16777216)-1;
+ switch(sr){case 0:{const c=STEP(p1,4);if(c===1)R.st=R.st*.7+w*.5;else if(c===2)R.st=R.st*.93+w*.25;else if(c===3){if(Math.floor(t*512)%6===0)R.st=w>0?.8:-.8}else R.st=w;return R.st*(.15+.85*a)}
+  case 1:{const u=(t/(STEP(p1,2)?4:2))%1,sw=STEP(p2,3),sb=sw===1?Math.sin(6.2831853*u):sw===2?2*u-1:(u<.5?.8:-.8);return(2*(t%1)-1)*.45+sb*(.1+.5*a)}
+  case 2:return sn+a*(sn*Math.sin(6.2831853*t*kRatio[STEP(p2,8)]*2)-sn);
+  case 3:return Math.sin(6.2831853*t+a*a*6*Math.sin(6.2831853*t*kRatio[STEP(p1,8)]));
+  case 4:return sn+Math.min(1,a*4)*(Math.sin(1.5707963*(sn*(1+a*7)+(p1-.5)*1.6*a))-sn);
+  case 5:{const q=Math.pow(2,STEP(p1,12)),h=1/(2+(1-p2)*20),th=Math.floor(t/h)*h,v=Math.floor(Math.sin(6.2831853*th)*q+.5)/q;return sn+a*(v-sn)}
+  case 6:{const g=1+a*6;return Math.tanh(sn*g+.3*a*Math.sin(6.2831853*t*2))*(.9-.2*p1*a)}
+  default:{const len=.12+p1*.3,per=len*(2.2-1.6*p2),u=(t%per)/len,env=u<1?4*u*(1-u):0;return sn+a*(Math.sin(6.2831853*t*3)*env*.9-sn)}}}
+function PageSource(){const sr=Src();Txt(0,12,'< '+SPN[sr][srcSel]+' >');const R={r:7,st:0};let py=-1;
+ for(let x=0;x<128;x++){let v=srcShape(sr,x/64,R);v=v>1.2?1.2:v<-1.2?-1.2:v;const y=35-Math.round(v*12);if(py>=0)Line(x-1,py,x,y);py=y}
+ for(let k=0;k<8;k++){const x=4+k*16;Frame(x,54,x+8,62);if(cur[SI(k,0)]>.01)Fill(x+2,56,x+6,60);if(k===sr)Frame(x-2,52,x+10,63)}}
 function PageFilter(){const ft=cur[P_FTYPE],rs=cur[7],R=Math.max(.04,ft===1?1-.97*rs:1.05-1.7*rs),K=ft===3?7.2*rs:3.8*rs,fh=cur[9]<.01?0:20*Math.pow(100,cur[9]);Txt(0,12,FTNAME[ft]);TxtR(127,12,DRN[cur[P_DRIVE]]);
  for(let pass=0;pass<2;pass++){if(pass&&cur[8]<.02)break;const fc=440*Math.pow(2,(20+cur[6]*115+(pass?cur[8]*84:0)-69)/12);let py=-1;
   for(let x=0;x<128;x++){const f=20*Math.pow(1000,x/127),r=f/fc;let m;if(ft===1||ft===2)m=1/Math.sqrt((1-r*r)**2+4*R*R*r*r);else{let re=1-r*r,im=2*r;if(ft===3){const t=re-im*r;im=im+re*r;re=t}else{const t=re*re-im*im;im=2*re*im;re=t}re+=K;m=(1+K)/Math.sqrt(re*re+im*im)}if(fh>0){const q=f/fh;m*=q/Math.sqrt(1+q*q)}
@@ -321,21 +366,22 @@ function menuVal(i){return[MODEN[cur[P_MODE]],OSCN[cur[P_OSCA]],OSCN[cur[P_OSCB]
 function draw(now){buf.fill(0);
  if(screen==='save'){Header('SAVE TO','P'+String(saveSlot+1).padStart(2,'0'));if(saveCur===0)Line(110,8,127,8);Txt(4,22,saveName,2);
   if(saveCur>0&&(now/250|0)%2){const x=4+(saveCur-1)*12;Fill(x,38,x+9,39)}Txt(0,56,'OK SAVE');TxtR(127,56,'BACK EXIT')}
- else if(popParam>=0&&now<popUntil){const el2=now-popStart;gDx=el2<150?Math.round(128*(1-el2/150)**2):0;Header(PNAME[popParam],fmt(popParam));
-  if(popParam<=5||popParam===2||popParam===3)PageOsc();else if(popParam<=9)PageFilter();else if(popParam<=13)PageEnv();else if(popParam<=17)PageLfo();else PageVol();gDx=0}
+ else if(popParam>=0&&now<popUntil){const el2=now-popStart;gDx=el2<150?Math.round(128*(1-el2/150)**2):0;Header(popParam===5?SRCN[Src()]:PNAME[popParam],fmt(popParam));
+  if(popParam<=4)PageOsc();else if(popParam===5)PageSource();else if(popParam<=9)PageFilter();else if(popParam<=13)PageEnv();else if(popParam<=17)PageLfo();else PageVol();gDx=0}
  else if(screen==='menu'){Header('MENU','');const first=menuSel>4?menuSel-4:0;
   for(let r=0;r<5&&first+r<MN;r++){const it=first+r,y=13+r*10,sel=it===menuSel;if(sel)Fill(0,y-2,127,y+8);Txt(3,y,MENU[it],1,!sel);const s=menuVal(it);Txt(124-TxtW(s,1)+1,y,s,1,!sel)}}
  else{Header('P'+String(slot+1).padStart(2,'0')+(dirty?'*':''),MODEN[cur[P_MODE]]);TxtC(64,18,bank.slot[slot].name.trimEnd(),2);
   for(let v=0;v<6;v++){const h=(envs[v]||0)*20|0,x=2+v*8;Frame(x,42,x+5,63);if(h>0)Fill(x+1,63-h,x+4,62)}
   TxtR(127,56,now<msgUntil?msg:(bank.midiCh?'CH '+bank.midiCh:'CH OMNI'));TxtR(127,45,'A '+OSCN[cur[P_OSCA]]+' B '+OSCN[cur[P_OSCB]])}
  const img=cx2.createImageData(128,64);for(let i=0;i<buf.length;i++){const o=i*4;if(buf[i]){img.data[o]=236;img.data[o+1]=246;img.data[o+2]=255}img.data[o+3]=255}cx2.putImageData(img,0,0);bx.putImageData(img,0,0)}
-(function loop(){draw(performance.now());requestAnimationFrame(loop)})();
+(function loop(){const nw=performance.now();if(srcSel&&!(popParam===5&&nw<popUntil)){srcSel=0;drawKnob(5)}draw(nw);requestAnimationFrame(loop)})();
 
 // ------------------------------------------------ boutons (port de UiButtons)
 const cyc=(p,n,d)=>{setParam(p,((cur[p]+n+d)%n));dirty=true};
 function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='left',rt=b==='right',ok=b==='ok',bk=b==='back';
  if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+3000;return}
- if(now<popUntil&&popParam<=5&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+3000;return}
+ if(now<popUntil&&popParam===5&&(lf||rt||up||dn)){if(up||dn){cyc(P_SRC,8,dn?1:-1);srcSel=0}else{const n=SRCP[Src()];srcSel=(srcSel+n+(rt?1:-1))%n}drawKnob(5);popUntil=now+3000;return}
+ if(now<popUntil&&popParam<=4&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+3000;return}
  if(bk&&now<popUntil){popUntil=0;return}
  if(now<popUntil&&(up||dn||lf||rt)){const d=(up||rt)?1:-1,v=up||dn;let pp=-1,n=0;
   if(popParam>=6&&popParam<=9){pp=v?P_FTYPE:P_DRIVE;n=v?FTN:3}else if(popParam>=10&&popParam<=12){pp=v?P_ECURVE:P_VEL;n=3}else if(popParam===13&&v){pp=P_GLMODE;n=2}else if(popParam===18){pp=v?P_AGE:P_OUT;n=v?3:4}
@@ -409,7 +455,9 @@ function msgIn(e){const[s,a,b]=e.data,t=s&0xf0,ch=s&15;if(bank.midiCh&&ch!==bank
  else if(t===0xc0)loadSlot(a%16);
  else if(t===0xb0){if(a===1){send({t:'mw',v:b/127});$('mod').value=b/127}else if(a===123){send({t:'panic'});held.clear();markKeys()}
   else if(a>=39&&a<=52){const prm=[P_MODE,P_OSCA,P_OSCB,P_L1DST,P_L2DST,P_L1WAV,P_L2WAV,P_FTYPE,P_DRIVE,P_ECURVE,P_VEL,P_AGE,P_OUT,P_GLMODE][a-39],cnt=[3,2,2,10,10,6,6,4,3,3,3,3,4,2][a-39],v=Math.floor(b*cnt/128);if(a===39&&v!==cur[P_MODE])send({t:'panic'});setParam(prm,v);dirty=true}
-  else if(a>=20&&a<20+P_KNOB){setParam(a-20,b/127);dirty=true;showParam(a-20,performance.now())}}}
+  else if(a===53){setParam(P_SRC,Math.floor(b*8/128));srcSel=0;dirty=true;showParam(5,performance.now())}
+  else if(a===54||a===55){setParam(SI(Src(),a-53),b/127);dirty=true}
+  else if(a>=20&&a<20+P_KNOB){setParam(a===25?SI(Src(),0):a-20,b/127);dirty=true;showParam(a-20,performance.now())}}}
 
 buildKb();loadSlot(bank.last||0);
 }

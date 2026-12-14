@@ -8,6 +8,7 @@
 #pragma GCC optimize("O2")
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 
 enum Param
 {
@@ -19,8 +20,22 @@ enum Param
     P_KNOB_COUNT, // 19 boutons rotatifs
     P_L1DST = P_KNOB_COUNT, P_L2DST, P_MODE, P_OSCA, P_OSCB, P_L1WAV, P_L2WAV, P_FTYPE,
     P_DRIVE, P_ECURVE, P_VEL, P_AGE, P_OUT, P_GLMODE, // réglages de caractère (pages des boutons, flèches)
-    P_COUNT
+    P_SRC,                // source affichée sur la page NOISE/OTHERS
+    P_SP0,                // 8 sources x 3 réglages (0..1), le premier de chacune est toujours AMOUNT
+    P_COUNT = P_SP0 + 24
 };
+
+// Page NOISE/OTHERS : haut / bas choisissent la source, gauche / droite le réglage, le bouton NOISE règle
+enum Source { SR_NOISE = 0, SR_SUB, SR_RING, SR_FM, SR_FOLD, SR_CRUSH, SR_FEEDBACK, SR_GRAIN, SR_COUNT };
+static constexpr int kSrcParams[SR_COUNT] = {2, 3, 3, 2, 2, 3, 2, 3};
+static constexpr float kRatio[8] = {.5f, 1, 1.5f, 2, 3, 3.5f, 4, 7};
+static inline int SrcIdx(int src, int k) { return P_SP0 + src * 3 + k; }
+static inline int Step(float v, int n) { int i = (int)(v * n); return i < 0 ? 0 : i >= n ? n - 1 : i; }
+#ifndef ENG_SDRAM
+#define ENG_SDRAM
+#endif
+static constexpr int kGrainLen = 8192;
+static float gGrain[6][kGrainLen] ENG_SDRAM; // GRANULAR : la mémoire de chaque voix (SDRAM sur la Seed)
 
 enum Mode { MODE_POLY = 0, MODE_UNISON, MODE_MONO };
 enum OscMode { OSC_HARD = 0, OSC_SOFT };
@@ -68,6 +83,11 @@ class Engine
         float    dr = 0, dt = 0;          // dérive d'accord
         float    tu = 0, rq = 0, fh = 0;  // coefficients du filtre
         int      cnt = 0;
+        float    sp = 0, fmp = 0, rmp = 0;   // phases : SUB OSC, modulateur FM, modulateur RING
+        float    bh = 0, fbl = 0;            // BITCRUSH (valeur tenue), FEEDBACK (sortie filtrée)
+        int      bc = 0, gw = 0;
+        float    gp[2] = {}, gr[2] = {1, 1}; // GRANULAR : 2 têtes de lecture
+        int      gl[2] = {}, gL[2] = {1, 1}, gt[2] = {};
     };
 
     float p[P_COUNT] = {};
@@ -79,6 +99,7 @@ class Engine
     {
         sr_ = sr;
         for(auto &v : v_) v = Voice();
+        memset(gGrain, 0, sizeof(gGrain));
     }
 
     bool  VoiceActive(int i) const { return v_[i].st != 0; }
@@ -189,7 +210,18 @@ class Engine
         const float hbk = 1.f - expf(-6.2831853f * 150.f / sr), lk2 = 1.f - expf(-1.f / (.3f * sr)); // TAPE : bosse de grave de la tête de lecture
         const float vs = 1.f - expf(-1.f / (.0007f * sr)); // VCA adouci : pas de clic, même sur les enveloppes les plus courtes
         const float ks = 1.f - expf(-1.f / (.005f * sr));  // lissage des réglages (5 ms)
-        if(!smInit_) { for(int i = 0; i < P_KNOB_COUNT; i++) sm_[i] = p[i]; smInit_ = true; }
+        if(!smInit_) { for(int i = 0; i < P_COUNT; i++) sm_[i] = p[i]; smInit_ = true; }
+        // NOISE/OTHERS : réglages en escalier lus une fois par bloc
+        const int   src   = Step((p[P_SRC] + .5f) / SR_COUNT, SR_COUNT);
+        const int   ncol  = Step(p[SrcIdx(SR_NOISE, 1)], 4);
+        const int   subO  = Step(p[SrcIdx(SR_SUB, 1)], 2), subW = Step(p[SrcIdx(SR_SUB, 2)], 3);
+        const int   rSrc  = Step(p[SrcIdx(SR_RING, 1)], 3);
+        const float rRat  = kRatio[Step(p[SrcIdx(SR_RING, 2)], 8)], fRat = kRatio[Step(p[SrcIdx(SR_FM, 1)], 8)];
+        const float bq    = exp2f((float)(1 + Step(p[SrcIdx(SR_CRUSH, 1)], 12) - 1)); // 1..12 bits
+        const int   bHold = 1 + (int)((1 - p[SrcIdx(SR_CRUSH, 2)]) * (1 - p[SrcIdx(SR_CRUSH, 2)]) * 47);
+        const float fbk   = 1.f - expf(-6.2831853f * 120.f * powf(80.f, p[SrcIdx(SR_FEEDBACK, 1)]) / sr);
+        const int   gLen  = 480 + (int)(p[SrcIdx(SR_GRAIN, 1)] * 2400);
+        const int   gGap  = 1 + (int)(gLen * (1 - p[SrcIdx(SR_GRAIN, 2)]) * 2.f);
         const float gl = p[P_GLIDE];
         const float gc = gl < .01f ? 1.f : 1.f - expf(-1.f / (gl * gl * 1.2f * sr));
         const int   octA = (int)lrintf(p[P_OCTA] * 4) - 2;
@@ -228,6 +260,13 @@ class Engine
             const float mP  = bnd + mod[DST_PITCH] * 12.f + modWheel * .6f * sinf(6.2831853f * vib_);
             static constexpr int kSm[9] = {P_WFA, P_WFB, P_MIX, P_NOISE, P_CUT, P_RES, P_FENV, P_HP, P_VOL};
             for(int j : kSm) sm_[j] += (p[j] - sm_[j]) * ks;
+            for(int j = P_SP0; j < P_COUNT; j++) sm_[j] += (p[j] - sm_[j]) * ks;
+            float am[SR_COUNT];
+            for(int k = 0; k < SR_COUNT; k++) am[k] = sm_[SrcIdx(k, 0)];
+            am[src] = Clamp01(am[src] + mod[DST_NOISE] * .5f); // LFO -> SOURCE : l'AMOUNT de la source affichée
+            const float aSub = am[SR_SUB], aRing = am[SR_RING], aFm = am[SR_FM] * am[SR_FM] * 4.f, aFold = am[SR_FOLD];
+            const float aCr = am[SR_CRUSH], aFb = am[SR_FEEDBACK], aGr = am[SR_GRAIN];
+            const float fBias = (sm_[SrcIdx(SR_FOLD, 1)] - .5f) * 1.6f;
             const float mPB = mod[DST_PITCHB] * 12.f;
             float wow = 0; // OLD : le pleurage d'une vieille machine, lent et commun à toutes les voix
             if(age == AG_OLD) { wow_ += .55f / sr; if(wow_ >= 1) wow_ -= 1; wow = .07f * sinf(6.2831853f * wow_) + .025f * sinf(6.2831853f * wow_ * 3.7f); }
@@ -235,7 +274,7 @@ class Engine
             const float wfB = Clamp01(sm_[P_WFB] + mod[DST_WAVEB] * .5f);
             const float mix = Clamp01(sm_[P_MIX] + mod[DST_MIX] * .5f);
             const float mA = cosf(mix * 1.5707963f), mB = sinf(mix * 1.5707963f);
-            const float nzk = Clamp01(sm_[P_NOISE] + mod[DST_NOISE] * .5f), nz = nzk * nzk;
+            const float nz = am[SR_NOISE] * am[SR_NOISE];
             const float mC  = mod[DST_CUTOFF] * 48.f;
             const float res = Clamp01(sm_[P_RES] + mod[DST_RESO] * .5f);
             const float cut = 20.f + sm_[P_CUT] * 115.f + mC, fenv = sm_[P_FENV] * 84.f;
@@ -250,7 +289,23 @@ class Engine
             }
 
             seed_ ^= seed_ << 13; seed_ ^= seed_ >> 17; seed_ ^= seed_ << 5;
-            const float noise = (float)seed_ * 4.6566129e-10f - 1.f;
+            const float white = (float)seed_ * 4.6566129e-10f - 1.f;
+            float noise = white;
+            if(nz > 0) switch(ncol) // couleurs de bruit, toutes au même volume
+            {
+                case 1: // PINK (filtre de Kellet)
+                    pk_[0] = .99765f * pk_[0] + white * .099046f;
+                    pk_[1] = .963f * pk_[1] + white * .2965164f;
+                    pk_[2] = .57f * pk_[2] + white * 1.0526913f;
+                    noise = (pk_[0] + pk_[1] + pk_[2] + white * .1848f) * .33f;
+                    break;
+                case 2: brn_ = brn_ * .995f + white * .1f; noise = brn_; break; // BROWN : grave, grondant
+                case 3: // DIGITAL : registre à décalage court façon console 8 bits, métallique
+                    if(++lfc_ >= 12) { lfc_ = 0; int b = ((lfsr_ >> 0) ^ (lfsr_ >> 6)) & 1; lfsr_ = (lfsr_ >> 1) | (b << 14); }
+                    noise = (lfsr_ & 1) ? .58f : -.58f;
+                    break;
+                default: break;
+            }
 
             float sum = 0;
             for(int vi = 0; vi < kVoices; vi++)
@@ -268,9 +323,41 @@ class Engine
                 v.dr += (v.dt - v.dr) * .0004f;
                 v.pit += (v.tg - v.pit) * gc;
                 float base = v.pit + mP + kVO[vi] * ag + v.dr + v.nd + wow;
-                float sa = Osc(v.a, Mtof(base + octA * 12), wfA, modeA, ssA);
-                float sb = Osc(v.b, Mtof(base + tB + mPB - v.dr * .7f), wfB, modeB, ssB);
-                float x  = (sa * mA + sb * mB + nz * noise) * .75f;
+                float fm = 1, f0 = 0;
+                if(aFm > .0005f || aRing > .001f) f0 = Mtof(base);
+                if(aFm > .0005f) // FM : un sinus module (exponentiellement, comme un vrai analogique) les 2 oscillateurs
+                {
+                    v.fmp += f0 * fRat / sr; if(v.fmp >= 1) v.fmp -= 1;
+                    fm = exp2f(aFm * sinf(6.2831853f * v.fmp));
+                }
+                float sa = Osc(v.a, Mtof(base + octA * 12) * fm, wfA, modeA, ssA);
+                float sb = Osc(v.b, Mtof(base + tB + mPB - v.dr * .7f) * fm, wfB, modeB, ssB);
+                float rm = 0;
+                if(aRing > .001f) // RING MOD : multiplié par un sinus accordé sur la note (RATIO)
+                {
+                    v.rmp += f0 * rRat / sr; if(v.rmp >= 1) v.rmp -= 1;
+                    rm = sinf(6.2831853f * v.rmp) * 1.4f;
+                    if(rSrc == 0) sa += aRing * (sa * rm - sa);
+                    else if(rSrc == 1) sb += aRing * (sb * rm - sb);
+                }
+                float s = sa * mA + sb * mB;
+                if(aRing > .001f && rSrc == 2) s += aRing * (s * rm - s);
+                if(aSub > .001f) s += Sub(v, Mtof(base + octA * 12 - 12 * (subO + 1)), subW) * aSub * .9f;
+                if(aFold > .001f) // FOLD : repliement d'onde façon West Coast
+                {
+                    float fo = sinf(1.5707963f * (s * (1 + aFold * 7) + fBias * aFold));
+                    float w  = aFold * 4 > 1 ? 1 : aFold * 4;
+                    s += w * (fo * .8f - s);
+                }
+                float x = (s + nz * noise) * .75f;
+                if(aCr > .001f) // BITCRUSH : moins de bits, moins d'échantillons
+                {
+                    if(++v.bc >= bHold) { v.bc = 0; v.bh = floorf(x * bq + .5f) / bq; }
+                    x += aCr * (v.bh - x);
+                }
+                if(aGr > .001f) x += aGr * (Grain(v, vi, x, gLen, gGap) - x);
+                if(aFb > .001f) x += FastTanh(v.fbl * aFb * 3.f) * .45f; // FEEDBACK : la sortie du filtre revient à son entrée
+                else v.fbl = 0;
 
                 if(!(i & 1)) // coefficients du filtre un échantillon sur deux
                 {
@@ -298,6 +385,7 @@ class Engine
                     case FT_DIODE: y = Diode(v, x * .9f * dg); break;
                     default: y = Ladder(v, x * .8f * dg); // gras : les étages saturent dès que ça joue fort
                 }
+                if(aFb > .001f) v.fbl += fbk * (y - v.fbl);
                 sum += y * dco * v.va * v.ea * mAmp;
             }
             sum *= gain;
@@ -346,7 +434,9 @@ class Engine
     uint32_t ts_ = 0, seed_ = 22222;
     int      held_[16], heldN_ = 0, hpCnt_ = 0;
     float    l_[2] = {0, 0}, vib_ = 0, hlp_ = 0, ha_ = 0;
-    float    sm_[P_KNOB_COUNT] = {};
+    float    sm_[P_COUNT] = {};
+    float    pk_[3] = {}, brn_ = 0;
+    int      lfc_ = 0, lfsr_ = 1;
     float    sh_[2] = {}, lo_[2] = {};
     uint32_t cyc_[2] = {};
     int      ft_ = -1;
@@ -381,6 +471,9 @@ class Engine
             for(auto &x : v.s) x = 0;
             for(auto &x : v.t) x = 0;
             v.d4 = v.d5 = 0;
+            v.sp = v.fmp = v.rmp = v.bh = v.fbl = 0;
+            v.gl[0] = v.gl[1] = 0;
+            v.gt[0] = 0; v.gt[1] = 240;
             if(p[P_GLIDE] < .01f) v.pit = n + det;
         }
         if((int)lrintf(p[P_GLMODE]) == GM_LEGATO && heldN_ <= 1) v.pit = n + det; // LEGATO : glisse seulement si une autre touche est tenue
@@ -389,6 +482,52 @@ class Engine
         v.va = vm == VL_FULL ? .15f + .85f * vel_ : vm == VL_SOFT ? .6f + .4f * vel_ : 1;
         v.vf = vm == VL_FULL ? .3f + .7f * vel_ : vm == VL_SOFT ? .7f + .3f * vel_ : 1;
         v.n = n; v.tg = n + det; v.gate = true; v.st = 1; v.cnt = 0; v.ts = ++ts_;
+    }
+
+    // SUB OSC : carré, sinus ou dent de scie, une ou deux octaves sous l'oscillateur A
+    inline float Sub(Voice &v, float f, int w)
+    {
+        float dt = f / sr_, t = v.sp, q = t + dt;
+        v.sp = q >= 1 ? q - 1 : q;
+        if(w == 1) return sinf(6.2831853f * t);
+        if(w == 2) return (2 * t - 1 - Blep(t, dt)) * .8f;
+        float u = t + .5f;
+        if(u >= 1) u -= 1;
+        return ((t < .5f ? 1.f : -1.f) + Blep(t, dt) - Blep(u, dt)) * .8f;
+    }
+
+    // GRANULAR : la voix s'enregistre en continu, 2 têtes rejouent des grains (normal, octave en dessous ou au-dessus)
+    __attribute__((noinline)) float Grain(Voice &v, int vi, float x, int len, int gap)
+    {
+        float *b = gGrain[vi];
+        b[v.gw]  = x;
+        v.gw     = (v.gw + 1) & (kGrainLen - 1);
+        float o  = 0;
+        for(int h = 0; h < 2; h++)
+        {
+            if(v.gl[h] > 0)
+            {
+                float ph = 1.f - (float)v.gl[h] / v.gL[h], w = 4 * ph * (1 - ph);
+                int   i0 = (int)v.gp[h];
+                float fr = v.gp[h] - i0;
+                float a = b[i0 & (kGrainLen - 1)], c = b[(i0 + 1) & (kGrainLen - 1)];
+                o += w * (a + fr * (c - a));
+                v.gp[h] += v.gr[h];
+                if(v.gp[h] >= kGrainLen) v.gp[h] -= kGrainLen;
+                v.gl[h]--;
+            }
+            else if(--v.gt[h] <= 0)
+            {
+                float r = Rand();
+                v.gr[h]  = r < .5f ? 1.f : r < .75f ? .5f : 2.f;
+                float bk = (v.gr[h] > 1 ? len * 1.1f : 2.f) + Rand() * 2400.f;
+                float st = v.gw - bk;
+                v.gp[h]  = st < 0 ? st + kGrainLen : st;
+                v.gl[h] = v.gL[h] = len;
+                v.gt[h] = gap;
+            }
+        }
+        return o * 1.2f;
     }
 
     static inline float Mtof(float m) { return 440.f * exp2f((m - 69.f) * (1.f / 12.f)); }

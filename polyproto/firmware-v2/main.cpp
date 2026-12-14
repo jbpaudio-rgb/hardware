@@ -3,6 +3,7 @@
 // MIDI TRS 3,5 mm type A (H11L1) + USB MIDI, 4 flèches + OK + BACK.
 #include "daisy_seed.h"
 #include "dev/oled_ssd130x.h"
+#define ENG_SDRAM DSY_SDRAM_BSS // mémoire du GRANULAR en SDRAM
 #include "engine.h"
 #include "pixfont.h"
 #include <cstdio>
@@ -27,11 +28,11 @@ static const char *kParamName[P_COUNT] = {"WAVE A", "WAVE B", "OCT A", "TUNE B",
                                           "ATTACK", "DECAY", "SUSTAIN", "GLIDE",
                                           "LFO1 RATE", "LFO1 AMT", "LFO2 RATE", "LFO2 AMT",
                                           "VOLUME", "LFO1 DEST", "LFO2 DEST", "MODE", "OSC A", "OSC B", "LFO1 WAVE", "LFO2 WAVE", "FILTER",
-                                          "DRIVE", "CURVE", "VELOCITY", "AGE", "OUTPUT", "GLIDE MODE"};
+                                          "DRIVE", "CURVE", "VELOCITY", "AGE", "OUTPUT", "GLIDE MODE", "SOURCE"};
 static const char *kModeName[3]        = {"POLY", "UNISON", "MONO"};
 static const char *kOscName[2]         = {"HARD", "SOFT"};
 static const char *kDstName[DST_COUNT] = {"PITCH", "PITCH B", "WAVE A", "WAVE B", "MIX",
-                                          "NOISE", "CUTOFF", "RESO", "HPF", "AMP"};
+                                          "SOURCE", "CUTOFF", "RESO", "HPF", "AMP"};
 static const char *kDrvName[DR_COUNT]  = {"CLEAN", "WARM", "HOT"};
 static const char *kEcName[EC_COUNT]   = {"VINTAGE", "PUNCH", "SLOW"};
 static const char *kVelName[VL_COUNT]  = {"VEL OFF", "VEL SOFT", "VEL FULL"};
@@ -40,13 +41,21 @@ static const char *kOutName[OS_COUNT]  = {"CLEAN", "TAPE", "FUZZ", "LO-FI"};
 static const char *kGlName[GM_COUNT]   = {"ALWAYS", "LEGATO"};
 static const char *kFtName[FT_COUNT]   = {"LADDER", "SEM", "MS-20", "DIODE"};
 static const char *kLfoName[LW_COUNT]  = {"TRI", "SINE", "SAW DN", "SAW UP", "SQUARE", "S&H"};
+static const char *kSrcName[SR_COUNT]  = {"NOISE", "SUB OSC", "RING MOD", "FM", "FOLD", "BITCRUSH", "FEEDBACK", "GRANULAR"};
+static const char *kSpName[SR_COUNT][3] = {{"AMOUNT", "COLOR", ""},      {"AMOUNT", "OCTAVE", "WAVE"},
+                                           {"AMOUNT", "SOURCE", "RATIO"}, {"AMOUNT", "RATIO", ""},
+                                           {"AMOUNT", "SYMMETRY", ""},    {"AMOUNT", "BITS", "RATE"},
+                                           {"AMOUNT", "TONE", ""},        {"AMOUNT", "SIZE", "DENSITY"}};
+static const char *kColName[4]  = {"WHITE", "PINK", "BROWN", "DIGITAL"};
+static const char *kSubWName[3] = {"SQUARE", "SINE", "SAW"};
+static const char *kRingSName[3] = {"OSC A", "OSC B", "MIX"};
 
 // ---------------------------------------------------------------- presets
 static constexpr int      kNameLen = 10;
 static constexpr int      kSlots   = 16;
 // Les presets vont à la fin de la flash QSPI de 8 Mo, loin du programme (rangé au début par le bootloader)
 static constexpr uint32_t kStorageOffset = 0x7F0000;
-static constexpr uint32_t kMagic   = 0x504F4C37; // change quand le format des presets change
+static constexpr uint32_t kMagic   = 0x504F4C38; // change quand le format des presets change
 
 struct Preset
 {
@@ -67,7 +76,10 @@ struct Bank
 static const float kDefault[P_COUNT] = {.4f, .4f, .5f, .4f, .5f, 0, .6f, .3f, .4f, 0,
                                         .05f, .4f, .7f, 0, .4f, 0, .3f, 0, .7f,
                                         DST_PITCH, DST_CUTOFF, MODE_POLY, OSC_HARD, OSC_HARD, LW_TRI, LW_TRI, FT_LADDER,
-                                        DR_WARM, EC_VINTAGE, VL_OFF, AG_USED, OS_CLEAN, GM_ALWAYS};
+                                        DR_WARM, EC_VINTAGE, VL_OFF, AG_USED, OS_CLEAN, GM_ALWAYS, SR_NOISE,
+                                        // NOISE/OTHERS : AMOUNT puis réglages de chaque source
+                                        0, 0, 0,   0, 0, .5f,   0, 0, .2f,   0, .44f, 0,
+                                        0, .5f, 0, 0, .4f, .5f, 0, .6f, 0,   0, .4f, .5f};
 
 // Presets d'usine en table compacte : nombre de réglages, puis paires (paramètre, valeur).
 // Valeur : réglage x 200 pour les boutons (0..200), choix direct pour les menus (mode, oscillateur, LFO, filtre).
@@ -75,19 +87,19 @@ static const char *kFacName[] = {"MONO BASS", "ACID BASS", "SUB BASS", "PUNCH BA
 static const uint8_t kFac[] = {
     14, P_MODE, MODE_MONO, P_WFA, 90, P_WFB, 180, P_OCTA, 50, P_MIX, 90, P_CUT, 50, P_RES, 110, P_FENV, 120, P_ATT, 0, P_DEC, 70, P_SUS, 60, P_GLIDE, 50, P_ECURVE, EC_PUNCH, P_OUT, OS_TAPE, // MONO BASS
     16, P_MODE, MODE_MONO, P_FTYPE, FT_DIODE, P_WFA, 90, P_OCTA, 50, P_MIX, 0, P_CUT, 40, P_RES, 150, P_FENV, 110, P_ATT, 0, P_DEC, 60, P_SUS, 0, P_GLIDE, 30, P_DRIVE, DR_HOT, P_ECURVE, EC_PUNCH, P_GLMODE, GM_LEGATO, P_VEL, VL_SOFT, // ACID BASS
-    15, P_MODE, MODE_MONO, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 200, P_WFB, 100, P_OCTA, 50, P_TUNEB, 40, P_MIX, 60, P_CUT, 90, P_RES, 20, P_FENV, 20, P_ATT, 0, P_DEC, 100, P_SUS, 180, P_GLIDE, 20, // SUB BASS
-    15, P_MODE, MODE_MONO, P_WFA, 110, P_WFB, 90, P_OCTA, 50, P_TUNEB, 80, P_MIX, 80, P_CUT, 36, P_RES, 60, P_FENV, 130, P_ATT, 0, P_DEC, 56, P_SUS, 40, P_DRIVE, DR_HOT, P_ECURVE, EC_PUNCH, P_VEL, VL_FULL, // PUNCH BASS
+    19, P_SRC, SR_SUB, P_SP0 + 3, 120, P_SP0 + 4, 0, P_SP0 + 5, 100, P_MODE, MODE_MONO, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 200, P_WFB, 100, P_OCTA, 50, P_TUNEB, 40, P_MIX, 60, P_CUT, 90, P_RES, 20, P_FENV, 20, P_ATT, 0, P_DEC, 100, P_SUS, 180, P_GLIDE, 20, // SUB BASS
+    18, P_SRC, SR_FEEDBACK, P_SP0 + 18, 80, P_SP0 + 19, 120, P_MODE, MODE_MONO, P_WFA, 110, P_WFB, 90, P_OCTA, 50, P_TUNEB, 80, P_MIX, 80, P_CUT, 36, P_RES, 60, P_FENV, 130, P_ATT, 0, P_DEC, 56, P_SUS, 40, P_DRIVE, DR_HOT, P_ECURVE, EC_PUNCH, P_VEL, VL_FULL, // PUNCH BASS
     13, P_FTYPE, FT_MS20, P_MODE, MODE_UNISON, P_WFA, 40, P_WFB, 90, P_TUNEB, 140, P_CUT, 110, P_RES, 80, P_FENV, 70, P_ATT, 4, P_DEC, 80, P_SUS, 160, P_GLIDE, 40, P_AGE, AG_OLD, // UNI LEAD
     17, P_MODE, MODE_MONO, P_FTYPE, FT_MS20, P_WFA, 80, P_WFB, 80, P_TUNEB, 100, P_MIX, 100, P_CUT, 100, P_RES, 110, P_FENV, 80, P_ATT, 0, P_DEC, 90, P_SUS, 140, P_GLIDE, 30, P_L1AMT, 16, P_L1RATE, 90, P_DRIVE, DR_HOT, P_GLMODE, GM_LEGATO, // SAW LEAD
     14, P_WFA, 90, P_WFB, 90, P_TUNEB, 110, P_CUT, 76, P_RES, 40, P_FENV, 110, P_ATT, 44, P_DEC, 90, P_SUS, 130, P_L1AMT, 24, P_L1RATE, 84, P_VEL, VL_SOFT, P_OUT, OS_TAPE, P_AGE, AG_OLD, // BRASS
     17, P_MODE, MODE_MONO, P_FTYPE, FT_MS20, P_WFA, 40, P_WFB, 90, P_TUNEB, 140, P_MIX, 80, P_CUT, 110, P_RES, 90, P_FENV, 60, P_ATT, 0, P_DEC, 100, P_SUS, 160, P_GLIDE, 30, P_L1AMT, 20, P_L1RATE, 100, P_OUT, OS_FUZZ, P_GLMODE, GM_LEGATO, // FUZZ LEAD
-    20, P_WFA, 20, P_WFB, 150, P_TUNEB, 120, P_NOISE, 30, P_CUT, 90, P_RES, 70, P_FENV, 40, P_ATT, 120, P_DEC, 140, P_SUS, 160, P_L1AMT, 70, P_L1RATE, 40, P_L1DST, DST_WAVEB, P_L1WAV, LW_SINE, P_L2AMT, 60, P_L2RATE, 30, P_L2WAV, LW_SINE, P_AGE, AG_OLD, P_OUT, OS_TAPE, P_ECURVE, EC_SLOW, // PAD
-    15, P_FTYPE, FT_SEM, P_WFA, 0, P_WFB, 10, P_TUNEB, 100, P_CUT, 124, P_RES, 20, P_FENV, 20, P_ATT, 90, P_DEC, 120, P_SUS, 170, P_HP, 50, P_L2AMT, 50, P_L2RATE, 40, P_AGE, AG_OLD, P_DRIVE, DR_CLEAN, // STRINGS
+    21, P_SRC, SR_NOISE, P_SP0 + 1, 76, P_WFA, 20, P_WFB, 150, P_TUNEB, 120, P_SP0, 30, P_CUT, 90, P_RES, 70, P_FENV, 40, P_ATT, 120, P_DEC, 140, P_SUS, 160, P_L1AMT, 70, P_L1RATE, 40, P_L1DST, DST_WAVEB, P_L1WAV, LW_SINE, P_L2AMT, 60, P_L2RATE, 30, P_L2WAV, LW_SINE, P_AGE, AG_OLD, P_OUT, OS_TAPE, P_ECURVE, EC_SLOW, // PAD
+    19, P_SRC, SR_GRAIN, P_SP0 + 21, 60, P_SP0 + 22, 120, P_SP0 + 23, 140, P_FTYPE, FT_SEM, P_WFA, 0, P_WFB, 10, P_TUNEB, 100, P_CUT, 124, P_RES, 20, P_FENV, 20, P_ATT, 90, P_DEC, 120, P_SUS, 170, P_HP, 50, P_L2AMT, 50, P_L2RATE, 40, P_AGE, AG_OLD, P_DRIVE, DR_CLEAN, // STRINGS
     16, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 40, P_WFB, 120, P_TUNEB, 110, P_CUT, 100, P_RES, 100, P_ATT, 80, P_DEC, 120, P_SUS, 160, P_L1DST, DST_WAVEA, P_L1WAV, LW_SINE, P_L1AMT, 120, P_L1RATE, 30, P_L2AMT, 70, P_L2RATE, 20, // SOFT SWEEP
     16, P_FTYPE, FT_SEM, P_WFA, 0, P_WFB, 0, P_TUNEB, 110, P_CUT, 100, P_RES, 30, P_FENV, 30, P_ATT, 110, P_DEC, 130, P_SUS, 170, P_HP, 60, P_L2AMT, 70, P_L2RATE, 30, P_AGE, AG_OLD, P_OUT, OS_TAPE, P_ECURVE, EC_SLOW, // OLD STRINGS
-    14, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 100, P_WFB, 200, P_TUNEB, 160, P_MIX, 70, P_CUT, 140, P_RES, 20, P_FENV, 30, P_ATT, 0, P_DEC, 100, P_SUS, 70, P_VEL, VL_FULL, P_OUT, OS_LOFI, // SOFT KEYS
+    17, P_SRC, SR_FM, P_SP0 + 9, 70, P_SP0 + 10, 88, P_OSCA, OSC_SOFT, P_OSCB, OSC_SOFT, P_WFA, 100, P_WFB, 200, P_TUNEB, 160, P_MIX, 70, P_CUT, 140, P_RES, 20, P_FENV, 30, P_ATT, 0, P_DEC, 100, P_SUS, 70, P_VEL, VL_FULL, P_OUT, OS_LOFI, // SOFT KEYS
     13, P_FTYPE, FT_SEM, P_WFA, 140, P_WFB, 90, P_TUNEB, 160, P_MIX, 70, P_CUT, 60, P_RES, 90, P_FENV, 140, P_ATT, 0, P_DEC, 60, P_SUS, 0, P_VEL, VL_FULL, P_ECURVE, EC_PUNCH, // PLUCK
-    16, P_FTYPE, FT_DIODE, P_WFA, 40, P_WFB, 120, P_TUNEB, 140, P_CUT, 70, P_RES, 130, P_FENV, 50, P_ATT, 0, P_DEC, 70, P_SUS, 100, P_L1WAV, LW_SH, P_L1DST, DST_CUTOFF, P_L1AMT, 110, P_L1RATE, 90, P_OUT, OS_FUZZ, P_DRIVE, DR_HOT, // RANDOMIZER
+    20, P_SRC, SR_CRUSH, P_SP0 + 15, 140, P_SP0 + 16, 70, P_SP0 + 17, 80, P_FTYPE, FT_DIODE, P_WFA, 40, P_WFB, 120, P_TUNEB, 140, P_CUT, 70, P_RES, 130, P_FENV, 50, P_ATT, 0, P_DEC, 70, P_SUS, 100, P_L1WAV, LW_SH, P_L1DST, DST_CUTOFF, P_L1AMT, 110, P_L1RATE, 90, P_OUT, OS_FUZZ, P_DRIVE, DR_HOT, // RANDOMIZER
     0, // INIT
 };
 
@@ -109,7 +121,7 @@ static Bank FactoryBank()
         Preset &pr = b.slot[i];
         memcpy(pr.v, kDefault, sizeof(pr.v));
         SetName(pr, kFacName[i]);
-        for(int n = *t++; n > 0; n--, t += 2) pr.v[t[0]] = t[0] < P_KNOB_COUNT ? t[1] * (1.f / 200) : t[1];
+        for(int n = *t++; n > 0; n--, t += 2) pr.v[t[0]] = (t[0] < P_KNOB_COUNT || t[0] >= P_SP0) ? t[1] * (1.f / 200) : t[1];
     }
     return b;
 }
@@ -161,6 +173,16 @@ static bool   potLock[P_KNOB_COUNT]; // soft takeover
 static int8_t potSide[P_KNOB_COUNT];
 static int    slot  = 0;
 static bool   dirty = false;
+static int    srcSel = 0; // réglage choisi sur la page NOISE/OTHERS (0 = AMOUNT)
+
+// Le bouton NOISE règle le réglage choisi de la source affichée ; les autres boutons, leur paramètre
+static int Src() { int s = (int)cur[P_SRC]; return s < 0 ? 0 : s >= SR_COUNT ? SR_COUNT - 1 : s; }
+static int KTarget(int i) { return i == P_NOISE ? SrcIdx(Src(), srcSel) : i; }
+static void Relock(int i)
+{
+    potLock[i] = true;
+    potSide[i] = potRaw[i] < cur[KTarget(i)] ? -1 : 1;
+}
 
 static void SetParam(int i, float v)
 {
@@ -174,11 +196,8 @@ static void LoadSlot(int s)
     Push(EV_PANIC, 0);
     const Preset &p = storage.GetSettings().slot[slot];
     for(int i = 0; i < P_COUNT; i++) SetParam(i, p.v[i]);
-    for(int i = 0; i < P_KNOB_COUNT; i++)
-    {
-        potLock[i] = true;
-        potSide[i] = potRaw[i] < cur[i] ? -1 : 1;
-    }
+    srcSel = 0;
+    for(int i = 0; i < P_KNOB_COUNT; i++) Relock(i);
     dirty = false;
 }
 
@@ -240,7 +259,7 @@ static void TxtC(int xc, int y, const char *s, int sc = 1) { Txt(xc - TxtW(s, sc
 // ---------------------------------------------------------------- valeurs
 static void FmtValue(int i, char *s, size_t n)
 {
-    float v = cur[i];
+    float v = cur[KTarget(i)];
     auto  tim = [&](float sec) {
         if(sec < 1) snprintf(s, n, "%dMS", (int)lrintf(sec * 1000));
         else snprintf(s, n, "%d.%02dS", (int)sec, (int)lrintf((sec - (int)sec) * 100) % 100);
@@ -288,6 +307,29 @@ static void FmtValue(int i, char *s, size_t n)
         {
             float f = .05f + v * v * 20;
             snprintf(s, n, "%d.%02dHZ", (int)f, (int)lrintf((f - (int)f) * 100) % 100);
+            break;
+        }
+        case P_NOISE:
+        {
+            int sr = Src();
+            if(srcSel == 0) { snprintf(s, n, "%d%%", (int)lrintf(v * 100)); break; }
+            int k = sr * 3 + srcSel;
+            auto rat = [&](float r) { snprintf(s, n, "X%d.%d", (int)r, (int)lrintf(r * 10) % 10); };
+            switch(k)
+            {
+                case 1: snprintf(s, n, "%s", kColName[Step(v, 4)]); break;
+                case 4: snprintf(s, n, "-%d OCT", 1 + Step(v, 2)); break;
+                case 5: snprintf(s, n, "%s", kSubWName[Step(v, 3)]); break;
+                case 7: snprintf(s, n, "%s", kRingSName[Step(v, 3)]); break;
+                case 8: rat(kRatio[Step(v, 8)]); break;
+                case 10: rat(kRatio[Step(v, 8)]); break;
+                case 13: snprintf(s, n, "%+d", (int)lrintf((v - .5f) * 200)); break;
+                case 16: snprintf(s, n, "%d BITS", 1 + Step(v, 12)); break;
+                case 17: hz(48000.f / (1 + (int)((1 - v) * (1 - v) * 47))); break;
+                case 19: hz(120.f * powf(80.f, v)); break;
+                case 22: snprintf(s, n, "%dMS", (480 + (int)(v * 2400)) / 48); break;
+                default: snprintf(s, n, "%d%%", (int)lrintf(v * 100));
+            }
             break;
         }
         default: snprintf(s, n, "%d%%", (int)lrintf(v * 100));
@@ -368,7 +410,7 @@ static void PageOsc()
                 }
             }
         }
-        for(int k = 0; k < (int)(cur[P_NOISE] * 40); k++)
+        for(int k = 0; k < (int)(cur[SrcIdx(SR_NOISE, 0)] * 40); k++)
         {
             rnd = rnd * 1664525u + 1013904223u;
             Px(ox[o] + 2 + (rnd >> 8) % 58, 14 + (rnd >> 20) % 37);
@@ -376,6 +418,75 @@ static void PageOsc()
         char s[16];
         snprintf(s, sizeof(s), "%c %s", o ? 'B' : 'A', kOscName[mode]);
         TxtC(ox[o] + 31, 56, s);
+    }
+}
+
+// NOISE/OTHERS : le réglage choisi, un dessin de ce que fait la source, et les 8 sources en bas (pleine = allumée)
+static float SrcShape(int sr, float t, uint32_t &rnd, float &st)
+{
+    const float a = cur[SrcIdx(sr, 0)], p1 = cur[SrcIdx(sr, 1)], p2 = cur[SrcIdx(sr, 2)];
+    const float sn = sinf(6.2831853f * t);
+    rnd = rnd * 1664525u + 1013904223u;
+    float w = (rnd >> 8) * (2.f / 16777216.f) - 1;
+    switch(sr)
+    {
+        case SR_NOISE:
+        {
+            int c = Step(p1, 4);
+            if(c == 1) st = st * .7f + w * .5f;
+            else if(c == 2) st = st * .93f + w * .25f;
+            else if(c == 3) { if(((int)(t * 512)) % 6 == 0) st = w > 0 ? .8f : -.8f; }
+            else st = w;
+            return st * (.15f + .85f * a);
+        }
+        case SR_SUB:
+        {
+            float u  = fmodf(t / (Step(p1, 2) ? 4.f : 2.f), 1.f), sw = Step(p2, 3);
+            float sb = sw == 1 ? sinf(6.2831853f * u) : sw == 2 ? 2 * u - 1 : (u < .5f ? .8f : -.8f);
+            return (2 * fmodf(t, 1.f) - 1) * .45f + sb * (.1f + .5f * a);
+        }
+        case SR_RING: return sn + a * (sn * sinf(6.2831853f * t * kRatio[Step(p2, 8)] * 2) - sn);
+        case SR_FM: return sinf(6.2831853f * t + a * a * 6 * sinf(6.2831853f * t * kRatio[Step(p1, 8)]));
+        case SR_FOLD: return sn + (a * 4 > 1 ? 1 : a * 4) * (sinf(1.5707963f * (sn * (1 + a * 7) + (p1 - .5f) * 1.6f * a)) - sn);
+        case SR_CRUSH:
+        {
+            float q = exp2f((float)Step(p1, 12)), h = 1.f / (2 + (1 - p2) * 20);
+            float th = floorf(t / h) * h, v = floorf(sinf(6.2831853f * th) * q + .5f) / q;
+            return sn + a * (v - sn);
+        }
+        case SR_FEEDBACK: { float g = 1 + a * 6; float v = tanhf(sn * g + .3f * a * sinf(6.2831853f * t * 2)); return v * (.9f - .2f * p1 * a); }
+        default: // GRANULAR : des grains en cloche, plus ou moins serrés
+        {
+            float len = .12f + p1 * .3f, per = len * (2.2f - 1.6f * p2), u = fmodf(t, per) / len;
+            float env = u < 1 ? 4 * u * (1 - u) : 0;
+            return sn + a * (sinf(6.2831853f * t * 3) * env * .9f - sn);
+        }
+    }
+}
+
+static void PageSource()
+{
+    int  sr = Src();
+    char s[24];
+    snprintf(s, sizeof(s), "< %s >", kSpName[sr][srcSel]);
+    Txt(0, 12, s);
+    uint32_t rnd = 7;
+    float    st = 0;
+    int      prevY = -1;
+    for(int x = 0; x < 128; x++)
+    {
+        float v = SrcShape(sr, x / 64.f, rnd, st);
+        v       = v > 1.2f ? 1.2f : v < -1.2f ? -1.2f : v;
+        int y   = 35 - (int)lrintf(v * 12);
+        if(prevY >= 0) Line(x - 1, prevY, x, y);
+        prevY = y;
+    }
+    for(int k = 0; k < SR_COUNT; k++) // les 8 sources : pleine si son AMOUNT est monté, cadre épais = affichée
+    {
+        int x = 4 + k * 16;
+        Frame(x, 54, x + 8, 62);
+        if(cur[SrcIdx(k, 0)] > .01f) Fill(x + 2, 56, x + 6, 60);
+        if(k == sr) Frame(x - 2, 52, x + 10, 63);
     }
 }
 
@@ -505,15 +616,16 @@ static void DrawPopup(uint32_t now)
     gDx         = el < 150 ? (int)(128 * (1 - el / 150.f) * (1 - el / 150.f)) : 0;
     char v[24];
     FmtValue(popParam, v, sizeof(v));
-    Header(kParamName[popParam], v);
+    Header(popParam == P_NOISE ? kSrcName[Src()] : kParamName[popParam], v);
     if(popParam < P_KNOB_COUNT && potLock[popParam])
     {
         // soft takeover : flèche vers la valeur à rejoindre
-        TxtR(127, 12, potRaw[popParam] < cur[popParam] ? "TURN >" : "< TURN");
+        TxtR(127, 12, potRaw[popParam] < cur[KTarget(popParam)] ? "TURN >" : "< TURN");
     }
     switch(popParam)
     {
-        case P_WFA: case P_WFB: case P_OCTA: case P_TUNEB: case P_MIX: case P_NOISE: PageOsc(); break;
+        case P_WFA: case P_WFB: case P_OCTA: case P_TUNEB: case P_MIX: PageOsc(); break;
+        case P_NOISE: PageSource(); break;
         case P_CUT: case P_RES: case P_FENV: case P_HP: PageFilter(); break;
         case P_ATT: case P_DEC: case P_SUS: case P_GLIDE: PageEnv(); break;
         case P_L1RATE: case P_L1AMT: case P_L2RATE: case P_L2AMT: PageLfo(now); break;
@@ -646,13 +758,24 @@ static void HandleMidi(MidiEvent e, uint32_t now)
                 SetParam(prm[k], (float)v);
                 dirty = true;
             }
-            else if(c.control_number >= 20 && c.control_number < 20 + P_KNOB_COUNT) // CC 20..38
+            else if(c.control_number == 53) // CC 53 : source de la page NOISE/OTHERS
+            {
+                SetParam(P_SRC, (float)(c.value * SR_COUNT / 128));
+                srcSel = 0;
+                Relock(P_NOISE);
+                dirty = true;
+            }
+            else if(c.control_number == 54 || c.control_number == 55) // CC 54, 55 : 2e et 3e réglages de la source
+            {
+                SetParam(SrcIdx(Src(), c.control_number - 53), c.value / 127.f);
+                dirty = true;
+            }
+            else if(c.control_number >= 20 && c.control_number < 20 + P_KNOB_COUNT) // CC 20..38 (CC 25 : AMOUNT de la source)
             {
                 int i = c.control_number - 20;
-                SetParam(i, c.value / 127.f);
-                potLock[i] = true;
-                potSide[i] = potRaw[i] < cur[i] ? -1 : 1;
-                dirty      = true;
+                SetParam(i == P_NOISE ? SrcIdx(Src(), 0) : i, c.value / 127.f);
+                Relock(i);
+                dirty = true;
             }
             break;
         }
@@ -666,10 +789,11 @@ static void HandleMidi(MidiEvent e, uint32_t now)
 static void PotUpdate(int i, float raw, uint32_t now)
 {
     potRaw[i] = raw;
+    const int t = KTarget(i);
     if(potLock[i])
     {
-        int8_t side = raw < cur[i] ? -1 : 1;
-        if(fabsf(raw - cur[i]) < .02f || side != potSide[i]) potLock[i] = false;
+        int8_t side = raw < cur[t] ? -1 : 1;
+        if(fabsf(raw - cur[t]) < .02f || side != potSide[i]) potLock[i] = false;
         else
         {
             if(fabsf(raw - potLast[i]) > .015f) { potLast[i] = raw; ShowParam(i, now); }
@@ -680,7 +804,7 @@ static void PotUpdate(int i, float raw, uint32_t now)
     {
         bool moved = fabsf(raw - potLast[i]) > .012f || popParam == i;
         potLast[i] = raw;
-        SetParam(i, raw);
+        SetParam(t, raw);
         dirty = true;
         if(moved) ShowParam(i, now);
     }
@@ -723,7 +847,24 @@ static void UiButtons(uint32_t now)
         popUntil = now + 3000;
         return;
     }
-    bool oscPage = now < popUntil && popParam <= P_NOISE;
+    bool srcPage = now < popUntil && popParam == P_NOISE;
+    if(srcPage && (lf || rt || up || dn)) // NOISE/OTHERS : haut / bas la source, gauche / droite le réglage
+    {
+        if(up || dn)
+        {
+            Cycle(P_SRC, SR_COUNT, dn ? 1 : -1);
+            srcSel = 0;
+        }
+        else
+        {
+            int n  = kSrcParams[Src()];
+            srcSel = (srcSel + n + (rt ? 1 : -1)) % n;
+        }
+        Relock(P_NOISE); // le bouton doit rejoindre la valeur du nouveau réglage avant de la changer
+        popUntil = now + 3000;
+        return;
+    }
+    bool oscPage = now < popUntil && popParam < P_NOISE;
     if(oscPage && (lf || rt || up || dn)) // page OSC : gauche / droite choisissent l'oscillateur, haut / bas HARD <-> SOFT
     {
         if(lf || rt) oscSel = rt ? 1 : 0;
@@ -933,6 +1074,12 @@ int main(void)
 
             for(auto &b : btn) b.Debounce();
             UiButtons(now);
+        }
+
+        if(srcSel != 0 && !(popParam == P_NOISE && now < popUntil)) // page NOISE/OTHERS fermée : le bouton revient à AMOUNT
+        {
+            srcSel = 0;
+            Relock(P_NOISE);
         }
 
         if(now - lastDraw >= 33) // ~30 images/s
