@@ -341,6 +341,7 @@ enum Screen { SCR_HOME, SCR_MENU, SCR_SAVE, SCR_PONG };
 static Screen   screen   = SCR_HOME;
 static int      popParam = -1;
 static uint32_t popStart = 0, popUntil = 0;
+static constexpr uint32_t kStay = 0xFFFFFFFF; // la page du dernier paramètre touché reste jusqu'à BACK
 static int      menuSel  = 0;
 static const char *kMenu[] = {"MODE", "OSC A", "OSC B", "FILTER", "LFO1 DEST", "LFO2 DEST", "LFO1 WAVE", "LFO2 WAVE", "MIDI CH", "BEND", "SAVE", "REVERT", "UPDATE"};
 static constexpr int kMenuCount = 13;
@@ -353,13 +354,13 @@ static char     msg[20];
 
 static int oscSel = 0; // oscillateur sélectionné sur la page OSC (0 = A, 1 = B)
 
-static void ShowParam(int i, uint32_t now, uint32_t hold = 2000)
+static void ShowParam(int i, uint32_t now)
 {
     if(i == P_WFA || i == P_OCTA) oscSel = 0;
     if(i == P_WFB || i == P_TUNEB) oscSel = 1;
     if(popParam != i || now >= popUntil) popStart = now; // nouvelle page : elle glisse depuis la droite
     popParam = i;
-    popUntil = now + hold;
+    popUntil = kStay;
 }
 
 static void Flash(const char *t, uint32_t now)
@@ -972,7 +973,7 @@ static void UiButtons(uint32_t now)
         bool l1 = popParam <= P_L1AMT;
         if(lf || rt) Cycle(l1 ? P_L1DST : P_L2DST, DST_COUNT, rt ? 1 : -1);
         else Cycle(l1 ? P_L1WAV : P_L2WAV, LW_COUNT, up ? 1 : -1);
-        popUntil = now + 3000;
+        popUntil = kStay;
         return;
     }
     bool srcPage = now < popUntil && popParam == P_NOISE;
@@ -989,7 +990,7 @@ static void UiButtons(uint32_t now)
             srcSel = (srcSel + n + (rt ? 1 : -1)) % n;
         }
         Relock(P_NOISE); // le bouton doit rejoindre la valeur du nouveau réglage avant de la changer
-        popUntil = now + 3000;
+        popUntil = kStay;
         return;
     }
     bool oscPage = now < popUntil && popParam < P_NOISE;
@@ -998,7 +999,7 @@ static void UiButtons(uint32_t now)
         if(lf || rt) oscSel = rt ? 1 : 0;
         else Cycle(oscSel ? P_OSCB : P_OSCA, 2, 1);
         popParam = oscSel ? P_WFB : P_WFA;
-        popUntil = now + 3000;
+        popUntil = kStay;
         return;
     }
     // Pages des boutons : chaque flèche a un réglage de caractère (ou rien), jamais un changement de preset
@@ -1011,10 +1012,16 @@ static void UiButtons(uint32_t now)
         else if(popParam == P_GLIDE && v) { pp = P_GLMODE; n = GM_COUNT; }
         else if(popParam == P_VOL) { pp = v ? P_AGE : P_OUT; n = v ? AG_COUNT : OS_COUNT; }
         if(pp >= 0) Cycle(pp, n, d);
-        popUntil = now + 3000;
+        popUntil = kStay;
         return;
     }
-    if(bk && now < popUntil) { popUntil = 0; return; } // BACK ferme simplement la page ouverte
+    if(bk && now < popUntil) // BACK ferme la page et ramène toujours à l'écran des presets
+    {
+        if(screen == SCR_MENU) storage.Save();
+        popUntil = 0;
+        screen   = SCR_HOME;
+        return;
+    }
     popUntil = 0; // tout autre bouton ferme la page du potentiomètre
 
     Bank &b = storage.GetSettings();

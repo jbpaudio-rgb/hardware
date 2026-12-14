@@ -39,6 +39,7 @@ interne par-dessus le bootloader. Les presets de la v2 restent à la fin de la f
 
 ## Réglages de caractère (flèches sur les pages des boutons)
 
+La page du dernier bouton touché reste affichée (plus de délai) ; **BACK** la ferme et ramène toujours à l'écran des presets.
 Les flèches ne changent jamais de preset quand une page est ouverte. Tout est enregistré dans les presets.
 
 | Page | Gauche / droite | Haut / bas |

@@ -71,6 +71,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 </div>
 <div class="help">
 <p><b>Clavier d'ordinateur</b> : A W S E D F T G Y H U J K O L P pour les notes, Z et X pour l'octave. Flèches = flèches de la façade, Entrée = OK, Échap = BACK.</p>
+<p><b>Pages des boutons</b> : la page du dernier bouton touché reste affichée ; BACK la ferme et ramène toujours à l'écran des presets.</p>
 <p><b>Accueil</b> (seulement quand aucune page de bouton n'est ouverte) : gauche / droite changent de preset, haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
 <p><b>Page NOISE/OTHERS</b> (quand tu tournes NOISE) : haut / bas choisissent la source (NOISE, SUB OSC, RING MOD, FM, FOLD, BITCRUSH, FEEDBACK, GRANULAR), gauche / droite le réglage, et le bouton NOISE règle ce réglage. Le premier réglage est toujours AMOUNT, et le bouton y revient dès que la page se ferme. Les 8 carrés du bas montrent les sources allumées ; elles peuvent toutes jouer en même temps.</p>
@@ -327,7 +328,7 @@ let screen='home',popParam=-1,popStart=0,popUntil=0,menuSel=0,saveSlot=0,saveCur
 const MENU=["MODE","OSC A","OSC B","FILTER","LFO1 DEST","LFO2 DEST","LFO1 WAVE","LFO2 WAVE","MIDI CH","BEND","SAVE","REVERT","UPDATE"],MN=13;
 const CHARS=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.#&+*";
 let oscSel=0;
-function showParam(i,now,hold=2000){if(i===0||i===2)oscSel=0;if(i===1||i===3)oscSel=1;if(popParam!==i||now>=popUntil)popStart=now;popParam=i;popUntil=now+hold}
+function showParam(i,now){if(i===0||i===2)oscSel=0;if(i===1||i===3)oscSel=1;if(popParam!==i||now>=popUntil)popStart=now;popParam=i;popUntil=Infinity}
 const flash=(t,now)=>{msg=t;msgUntil=now+1200};
 function Header(l,r){Txt(0,0,l);TxtR(127,0,r);for(let x=0;x<128;x+=2)Px(x,9)}
 let rnd=1;
@@ -404,13 +405,13 @@ function draw(now){buf.fill(0);
 const cyc=(p,n,d)=>{setParam(p,((cur[p]+n+d)%n));dirty=true};
 function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='left',rt=b==='right',ok=b==='ok',bk=b==='back';
  if(screen==='pong'){if(bk){send({t:'panic'});pg.on=[];pg.off=0;screen='home';popUntil=0}if(ok){pg.sc=[0,0];pServe(now,-1)}return}
- if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+3000;return}
- if(now<popUntil&&popParam===5&&(lf||rt||up||dn)){if(up||dn){cyc(P_SRC,8,dn?1:-1);srcSel=0}else{const n=SRCP[Src()];srcSel=(srcSel+n+(rt?1:-1))%n}drawKnob(5);popUntil=now+3000;return}
- if(now<popUntil&&popParam<=4&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+3000;return}
- if(bk&&now<popUntil){popUntil=0;return}
+ if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=Infinity;return}
+ if(now<popUntil&&popParam===5&&(lf||rt||up||dn)){if(up||dn){cyc(P_SRC,8,dn?1:-1);srcSel=0}else{const n=SRCP[Src()];srcSel=(srcSel+n+(rt?1:-1))%n}drawKnob(5);popUntil=Infinity;return}
+ if(now<popUntil&&popParam<=4&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=Infinity;return}
+ if(bk&&now<popUntil){if(screen==='menu')saveBank();popUntil=0;screen='home';return}
  if(now<popUntil&&(up||dn||lf||rt)){const d=(up||rt)?1:-1,v=up||dn;let pp=-1,n=0;
   if(popParam>=6&&popParam<=9){pp=v?P_FTYPE:P_DRIVE;n=v?FTN:3}else if(popParam>=10&&popParam<=12){pp=v?P_ECURVE:P_VEL;n=3}else if(popParam===13&&v){pp=P_GLMODE;n=2}else if(popParam===18){pp=v?P_AGE:P_OUT;n=v?3:4}
-  if(pp>=0)cyc(pp,n,d);popUntil=now+3000;return}
+  if(pp>=0)cyc(pp,n,d);popUntil=Infinity;return}
  popUntil=0;
  if(screen==='home'){if(lf)loadSlot(slot-1);if(rt)loadSlot(slot+1);if(up||dn){send({t:'panic'});cyc(P_MODE,3,up?1:-1);flash(MODEN[cur[P_MODE]],now)}if(ok){screen='menu';menuSel=0}if(bk){send({t:'panic'});held.clear();markKeys();flash('ALL OFF',now)}}
  else if(screen==='menu'){if(up)menuSel=(menuSel+MN-1)%MN;if(dn)menuSel=(menuSel+1)%MN;const d=rt?1:lf?-1:0;
