@@ -337,7 +337,7 @@ static void FmtValue(int i, char *s, size_t n)
 }
 
 // ---------------------------------------------------------------- écrans
-enum Screen { SCR_HOME, SCR_MENU, SCR_SAVE };
+enum Screen { SCR_HOME, SCR_MENU, SCR_SAVE, SCR_PONG };
 static Screen   screen   = SCR_HOME;
 static int      popParam = -1;
 static uint32_t popStart = 0, popUntil = 0;
@@ -634,6 +634,94 @@ static void DrawPopup(uint32_t now)
     gDx = 0;
 }
 
+// ---------------------------------------------------------------- PONG (easter egg : BACK maintenu sur l'accueil)
+// Le bouton CUTOFF déplace la palette (et règle toujours le filtre) ; chaque coup de palette joue une note.
+static float    pbx, pby, pvx, pvy, pcy = 31; // balle, vitesse (pixels/s), palette de la machine
+static int      pScore[2], pNote = -1;
+static uint32_t pLast = 0, pServe = 0, pOff = 0;
+static bool     backLong = false;
+static const uint8_t kPent[10] = {0, 3, 5, 7, 10, 12, 15, 17, 19, 22}; // gamme pentatonique
+
+static float PadY() { return 11 + (1 - potRaw[P_CUT]) * 40; } // haut de la palette du joueur (cutoff en haut = palette en haut)
+static void  PongNote(int n, uint32_t now, uint32_t len)
+{
+    if(pNote >= 0) Push(EV_OFF, (uint8_t)pNote);
+    Push(EV_ON, (uint8_t)n, 110);
+    pNote = n;
+    pOff  = now + len;
+}
+static void PongServe(uint32_t now, int dir)
+{
+    pbx    = 63;
+    pby    = 36;
+    pvx    = 70.f * dir;
+    pvy    = (float)((now * 7) % 61) - 30;
+    pServe = now + 700;
+}
+static void PongStart(uint32_t now)
+{
+    Push(EV_PANIC, 0);
+    screen    = SCR_PONG;
+    popUntil  = 0;
+    pScore[0] = pScore[1] = 0;
+    pLast     = now;
+    pcy       = 31;
+    PongServe(now, -1);
+}
+static int PongPitch(float off, int base) // où la balle touche la palette = la note
+{
+    int k = (int)((off + 1) * 5);
+    return base + kPent[k < 0 ? 0 : k > 9 ? 9 : k];
+}
+static void PongStep(uint32_t now)
+{
+    float dt = (now - pLast) * .001f;
+    pLast    = now;
+    if(dt > .05f) dt = .05f;
+    if(pOff && now >= pOff && pNote >= 0) { Push(EV_OFF, (uint8_t)pNote); pNote = -1; pOff = 0; } // fin du gate
+    float d = pby - 5 - pcy, mx = 58 * dt; // la machine suit la balle, pas trop vite
+    pcy += d > mx ? mx : d < -mx ? -mx : d;
+    pcy = pcy < 11 ? 11 : pcy > 51 ? 51 : pcy;
+    if(now < pServe) return;
+    pbx += pvx * dt;
+    pby += pvy * dt;
+    if(pby < 11) { pby = 11; pvy = -pvy; }
+    if(pby > 62) { pby = 62; pvy = -pvy; }
+    float py = PadY();
+    if(pvx < 0 && pbx <= 4 && pbx >= 0 && pby + 2 >= py && pby <= py + 12)
+    {
+        float off = (pby + 1 - (py + 6)) / 7;
+        pvx = -pvx * 1.07f; if(pvx > 220) pvx = 220;
+        pvy = off * 95;
+        pbx = 4;
+        PongNote(PongPitch(off, 57), now, 140);
+    }
+    if(pvx > 0 && pbx >= 122 && pbx <= 126 && pby + 2 >= pcy && pby <= pcy + 12)
+    {
+        float off = (pby + 1 - (pcy + 6)) / 7;
+        pvx = -pvx * 1.07f; if(pvx < -220) pvx = -220;
+        pvy = off * 95;
+        pbx = 122;
+        PongNote(PongPitch(off, 64), now, 140);
+    }
+    if(pbx < -3) { pScore[1]++; PongNote(33, now, 400); PongServe(now, 1); }   // raté : une note grave
+    if(pbx > 129) { pScore[0]++; PongNote(81, now, 250); PongServe(now, -1); } // point : une note aiguë
+}
+static void DrawPong(uint32_t now)
+{
+    char s[8];
+    snprintf(s, sizeof(s), "%d", pScore[0]);
+    TxtR(58, 0, s);
+    snprintf(s, sizeof(s), "%d", pScore[1]);
+    Txt(70, 0, s);
+    Line(0, 9, 127, 9);
+    for(int y = 11; y < 64; y += 4) Fill(64, y, 64, y + 1);
+    int py = (int)PadY(), cy = (int)pcy;
+    Fill(1, py, 2, py + 11);
+    Fill(125, cy, 126, cy + 11);
+    if(now >= pServe || (now / 120) % 2) Fill((int)pbx, (int)pby, (int)pbx + 1, (int)pby + 1); // la balle clignote avant le service
+}
+
 static void MenuValue(int item, char *s, size_t n)
 {
     const Bank &b = storage.GetSettings();
@@ -671,6 +759,13 @@ static void Draw(uint32_t now)
         }
         Txt(0, 56, "OK SAVE");
         TxtR(127, 56, "BACK EXIT");
+        oled.Update();
+        return;
+    }
+
+    if(screen == SCR_PONG)
+    {
+        DrawPong(now);
         oled.Update();
         return;
     }
@@ -796,7 +891,7 @@ static void PotUpdate(int i, float raw, uint32_t now)
         if(fabsf(raw - cur[t]) < .02f || side != potSide[i]) potLock[i] = false;
         else
         {
-            if(fabsf(raw - potLast[i]) > .015f) { potLast[i] = raw; ShowParam(i, now); }
+            if(fabsf(raw - potLast[i]) > .015f) { potLast[i] = raw; if(screen != SCR_PONG) ShowParam(i, now); }
             return;
         }
     }
@@ -806,7 +901,7 @@ static void PotUpdate(int i, float raw, uint32_t now)
         potLast[i] = raw;
         SetParam(t, raw);
         dirty = true;
-        if(moved) ShowParam(i, now);
+        if(moved && screen != SCR_PONG) ShowParam(i, now);
     }
 }
 
@@ -835,6 +930,20 @@ static void UiButtons(uint32_t now)
 {
     bool up = Hit(B_UP, now), dn = Hit(B_DOWN, now), lf = Hit(B_LEFT, now), rt = Hit(B_RIGHT, now);
     bool ok = Hit(B_OK, now), bk = Hit(B_BACK, now);
+    if(bk) backLong = false;
+    if(screen == SCR_PONG)
+    {
+        if(bk) { Push(EV_PANIC, 0); pNote = -1; pOff = 0; screen = SCR_HOME; popUntil = 0; }
+        if(ok) { pScore[0] = pScore[1] = 0; PongServe(now, -1); }
+        return;
+    }
+    // BACK maintenu 1,5 s sur l'accueil : PONG
+    if(!backLong && screen == SCR_HOME && now >= popUntil && btn[B_BACK].Pressed() && btn[B_BACK].TimeHeldMs() > 1500)
+    {
+        backLong = true;
+        PongStart(now);
+        return;
+    }
     if(!(up || dn || lf || rt || ok || bk)) return;
 
     // Page d'un LFO ouverte : gauche / droite changent sa destination
@@ -1081,6 +1190,8 @@ int main(void)
             srcSel = 0;
             Relock(P_NOISE);
         }
+
+        if(screen == SCR_PONG) PongStep(now);
 
         if(now - lastDraw >= 33) // ~30 images/s
         {

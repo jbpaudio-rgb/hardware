@@ -78,6 +78,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 <p><b>Page du filtre</b> (quand tu tournes CUTOFF, RESO, ENV ou HPF) : gauche / droite règlent le DRIVE (CLEAN, WARM, HOT), haut / bas changent le type, LADDER (Moog, 24 dB, gras), SEM (Oberheim, 12 dB, doux et ouvert), MS-20 (Korg, 12 dB, saturé, hurle en résonance), DIODE (303, 18 dB, squelchy, le grave se creuse).</p>
 <p><b>Page ENVELOPE</b> : haut / bas changent la courbe (VINTAGE, PUNCH, SLOW), gauche / droite la vélocité (OFF, SOFT, FULL ; sur le clavier à l'écran, plus tu touches bas sur la touche, plus c'est fort). <b>Page GLIDE</b> : haut / bas, ALWAYS ou LEGATO. <b>Page VOLUME</b> : haut / bas l'âge de la machine (NEW, USED, OLD), gauche / droite la sortie (CLEAN, TAPE, FUZZ, LO-FI).</p>
 <p><b>Page d'un LFO</b> (quand tu tournes RATE ou AMOUNT) : gauche / droite changent sa destination parmi 10, haut / bas changent sa courbe (TRI, SINE, SAW DN, SAW UP, SQUARE, S&amp;H).</p>
+<p><b>Easter egg</b> : maintiens BACK 1,5 seconde sur l'accueil pour jouer à PONG. Le bouton CUTOFF déplace ta palette (à gauche) et règle toujours le filtre, donc le son change pendant que tu joues. Chaque coup de palette joue une note du preset, dont la hauteur dépend de l'endroit où la balle touche la palette. OK remet le score à zéro, BACK ressort.</p>
 <p><b>SAVE</b> : haut / bas changent la lettre ou le numéro du preset, gauche / droite déplacent le curseur, OK enregistre (dans ce navigateur).</p>
 <p><b>MIDI</b> : clavier MIDI branché à l'ordinateur (Chrome), avec les mêmes CC que le firmware : 20 à 38 pour les boutons (25 : AMOUNT de la source affichée), 39 à 52 pour le menu et les réglages des flèches, 53 pour la source, 54 et 55 pour ses autres réglages, 1 pour la modulation.</p>
 </div>
@@ -276,7 +277,7 @@ KN.forEach(([x,y,label,pi,r])=>{
  g.addEventListener('keydown',e=>{const d={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02}[e.key];if(d){e.preventDefault();e.stopPropagation();turn(pi,cur[kt(pi)]+d)}});
 });
 function drawKnob(i){const k=knobs[i],a=-135+cur[kt(i)]*270;k.ind.setAttribute('transform',`rotate(${a} ${k.cx} ${k.cy})`);k.g.setAttribute('aria-valuenow',Math.round(cur[kt(i)]*100))}
-function turn(i,v){v=Math.max(0,Math.min(1,v));const t=kt(i);if(v===cur[t])return;setParam(t,v);if(i===5)drawKnob(5);dirty=true;showParam(i,performance.now())}
+function turn(i,v){v=Math.max(0,Math.min(1,v));const t=kt(i);if(v===cur[t])return;setParam(t,v);if(i===5)drawKnob(5);dirty=true;if(screen!=='pong')showParam(i,performance.now())}
 // boutons de navigation
 const BT=[[65,102,'up'],[65,134,'down'],[48,118,'left'],[82,118,'right'],[50,160,'ok','OK'],[80,160,'back','BACK']];
 const bEls={};
@@ -362,9 +363,32 @@ function PageLfo(){const j=popParam<=15?0:1,rate=cur[j?16:14],amt=cur[j?17:15],c
  for(let x=0;x<128;x++){const u=x/127*cyc+lfo[j],c=(lcyc[j]+Math.floor(u))>>>0,sh=(Math.imul(c,2654435761)>>>8)*(2/16777216)-1,w=Engine.lfoShape(wav,u-Math.floor(u),sh),y=31-Math.round(w*h);if(py>=0)Line(x-1,py,x,y);py=y}
  Fill(0,29,2,33);Txt(0,12,LWNAME[wav]);TxtR(127,12,'UP/DN');TxtC(64,55,'< '+DSTNAME[cur[j?P_L2DST:P_L1DST]]+' >')}
 function PageVol(){Txt(0,12,AGN[cur[P_AGE]]);TxtR(127,12,OSN[cur[P_OUT]]);const w=cur[18]*120|0;for(let x=0;x<120;x+=6){if(x<w)Fill(4+x,20,7+x,50);else Px(5+x,50)}}
+// PONG (easter egg : BACK maintenu 1,5 s sur l'accueil) : CUTOFF déplace la palette, chaque coup joue une note
+const PENT=[0,3,5,7,10,12,15,17,19,22];
+const pg={bx:63,by:36,vx:0,vy:0,cy:31,sc:[0,0],last:0,serve:0,off:0,note:-1};
+const padY=()=>11+(1-cur[6])*40;
+function pNote(n,now,len){if(pg.note>=0)send({t:'off',n:pg.note});send({t:'on',n,v:110/127});pg.note=n;pg.off=now+len}
+function pServe(now,dir){pg.bx=63;pg.by=36;pg.vx=70*dir;pg.vy=(Math.floor(now)*7)%61-30;pg.serve=now+700}
+function pongStart(now){send({t:'panic'});screen='pong';popUntil=0;pg.sc=[0,0];pg.last=now;pg.cy=31;pServe(now,-1)}
+const pPitch=(off,base)=>base+PENT[Math.max(0,Math.min(9,Math.floor((off+1)*5)))];
+function pongStep(now){let dt=(now-pg.last)/1000;pg.last=now;if(dt>.05)dt=.05;
+ if(pg.off&&now>=pg.off&&pg.note>=0){send({t:'off',n:pg.note});pg.note=-1;pg.off=0}
+ const d=pg.by-5-pg.cy,mx=58*dt;pg.cy+=d>mx?mx:d<-mx?-mx:d;pg.cy=Math.max(11,Math.min(51,pg.cy));
+ if(now<pg.serve)return;
+ pg.bx+=pg.vx*dt;pg.by+=pg.vy*dt;if(pg.by<11){pg.by=11;pg.vy=-pg.vy}if(pg.by>62){pg.by=62;pg.vy=-pg.vy}
+ const py=padY();
+ if(pg.vx<0&&pg.bx<=4&&pg.bx>=0&&pg.by+2>=py&&pg.by<=py+12){const off=(pg.by+1-(py+6))/7;pg.vx=Math.min(220,-pg.vx*1.07);pg.vy=off*95;pg.bx=4;pNote(pPitch(off,57),now,140)}
+ if(pg.vx>0&&pg.bx>=122&&pg.bx<=126&&pg.by+2>=pg.cy&&pg.by<=pg.cy+12){const off=(pg.by+1-(pg.cy+6))/7;pg.vx=Math.max(-220,-pg.vx*1.07);pg.vy=off*95;pg.bx=122;pNote(pPitch(off,64),now,140)}
+ if(pg.bx<-3){pg.sc[1]++;pNote(33,now,400);pServe(now,1)}
+ if(pg.bx>129){pg.sc[0]++;pNote(81,now,250);pServe(now,-1)}}
+function drawPong(now){TxtR(58,0,String(pg.sc[0]));Txt(70,0,String(pg.sc[1]));Line(0,9,127,9);for(let y=11;y<64;y+=4)Fill(64,y,64,y+1);
+ const py=padY()|0,cy=pg.cy|0;Fill(1,py,2,py+11);Fill(125,cy,126,cy+11);if(now>=pg.serve||(now/120|0)%2)Fill(pg.bx|0,pg.by|0,(pg.bx|0)+1,(pg.by|0)+1)}
+let backT=null;
+const backDown=()=>{clearTimeout(backT);backT=setTimeout(()=>{if(screen==='home'&&performance.now()>=popUntil)pongStart(performance.now())},1500)},backUp=()=>clearTimeout(backT);
 function menuVal(i){return[MODEN[cur[P_MODE]],OSCN[cur[P_OSCA]],OSCN[cur[P_OSCB]],FTNAME[cur[P_FTYPE]],DSTNAME[cur[P_L1DST]],DSTNAME[cur[P_L2DST]],LWNAME[cur[P_L1WAV]],LWNAME[cur[P_L2WAV]],bank.midiCh?String(bank.midiCh):'OMNI',bank.bendRange+' ST'][i]??'>'}
 function draw(now){buf.fill(0);
- if(screen==='save'){Header('SAVE TO','P'+String(saveSlot+1).padStart(2,'0'));if(saveCur===0)Line(110,8,127,8);Txt(4,22,saveName,2);
+ if(screen==='pong')drawPong(now);
+ else if(screen==='save'){Header('SAVE TO','P'+String(saveSlot+1).padStart(2,'0'));if(saveCur===0)Line(110,8,127,8);Txt(4,22,saveName,2);
   if(saveCur>0&&(now/250|0)%2){const x=4+(saveCur-1)*12;Fill(x,38,x+9,39)}Txt(0,56,'OK SAVE');TxtR(127,56,'BACK EXIT')}
  else if(popParam>=0&&now<popUntil){const el2=now-popStart;gDx=el2<150?Math.round(128*(1-el2/150)**2):0;Header(popParam===5?SRCN[Src()]:PNAME[popParam],fmt(popParam));
   if(popParam<=4)PageOsc();else if(popParam===5)PageSource();else if(popParam<=9)PageFilter();else if(popParam<=13)PageEnv();else if(popParam<=17)PageLfo();else PageVol();gDx=0}
@@ -374,11 +398,12 @@ function draw(now){buf.fill(0);
   for(let v=0;v<6;v++){const h=(envs[v]||0)*20|0,x=2+v*8;Frame(x,42,x+5,63);if(h>0)Fill(x+1,63-h,x+4,62)}
   TxtR(127,56,now<msgUntil?msg:(bank.midiCh?'CH '+bank.midiCh:'CH OMNI'));TxtR(127,45,'A '+OSCN[cur[P_OSCA]]+' B '+OSCN[cur[P_OSCB]])}
  const img=cx2.createImageData(128,64);for(let i=0;i<buf.length;i++){const o=i*4;if(buf[i]){img.data[o]=236;img.data[o+1]=246;img.data[o+2]=255}img.data[o+3]=255}cx2.putImageData(img,0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw=performance.now();if(srcSel&&!(popParam===5&&nw<popUntil)){srcSel=0;drawKnob(5)}draw(nw);requestAnimationFrame(loop)})();
+(function loop(){const nw=performance.now();if(srcSel&&!(popParam===5&&nw<popUntil)){srcSel=0;drawKnob(5)}if(screen==='pong')pongStep(nw);draw(nw);requestAnimationFrame(loop)})();
 
 // ------------------------------------------------ boutons (port de UiButtons)
 const cyc=(p,n,d)=>{setParam(p,((cur[p]+n+d)%n));dirty=true};
 function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='left',rt=b==='right',ok=b==='ok',bk=b==='back';
+ if(screen==='pong'){if(bk){send({t:'panic'});pg.note=-1;pg.off=0;screen='home';popUntil=0}if(ok){pg.sc=[0,0];pServe(now,-1)}return}
  if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=now+3000;return}
  if(now<popUntil&&popParam===5&&(lf||rt||up||dn)){if(up||dn){cyc(P_SRC,8,dn?1:-1);srcSel=0}else{const n=SRCP[Src()];srcSel=(srcSel+n+(rt?1:-1))%n}drawKnob(5);popUntil=now+3000;return}
  if(now<popUntil&&popParam<=4&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=now+3000;return}
@@ -400,8 +425,8 @@ function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='le
   if(ok){bank.slot[saveSlot]={name:saveName,v:cur.slice()};bank.last=saveSlot;saveBank();slot=saveSlot;dirty=false;screen='home';flash('SAVED',now)}
   if(bk)screen='home'}}
 const rep={};
-function press(id){bEls[id].classList.add('dn');act(id);if(['up','down','left','right'].includes(id)){clearTimeout(rep[id]);const go=d=>rep[id]=setTimeout(()=>{act(id);go(80)},d);go(400)}}
-function release(id){bEls[id]?.classList.remove('dn');clearTimeout(rep[id])}
+function press(id){bEls[id].classList.add('dn');act(id);if(id==='back')backDown();if(['up','down','left','right'].includes(id)){clearTimeout(rep[id]);const go=d=>rep[id]=setTimeout(()=>{act(id);go(80)},d);go(400)}}
+function release(id){bEls[id]?.classList.remove('dn');if(id==='back')backUp();clearTimeout(rep[id])}
 
 // ------------------------------------------------ son
 async function power(){if(ctx)return;
@@ -438,9 +463,9 @@ $('odn').onclick=()=>setOct(-1);$('oup').onclick=()=>setOct(1);
 const KEYS='awsedftgyhujkolp;';
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input'))return;
  const nav={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',Escape:'back'}[e.key];
- if(nav){e.preventDefault();if(!e.repeat){bEls[nav].classList.add('dn');act(nav)}else if(['up','down','left','right'].includes(nav))act(nav);return}
+ if(nav){e.preventDefault();if(!e.repeat){bEls[nav].classList.add('dn');act(nav);if(nav==='back')backDown()}else if(['up','down','left','right'].includes(nav))act(nav);return}
  if(e.repeat)return;const k=e.key.toLowerCase();if(k==='z')setOct(-1);if(k==='x')setOct(1);const i=KEYS.indexOf(k);if(i>=0)on(60+i+oct*12)});
-addEventListener('keyup',e=>{const nav={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',Escape:'back'}[e.key];if(nav){bEls[nav].classList.remove('dn');return}const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)off(60+i+oct*12)});
+addEventListener('keyup',e=>{const nav={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',Escape:'back'}[e.key];if(nav){bEls[nav].classList.remove('dn');if(nav==='back')backUp();return}const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)off(60+i+oct*12)});
 $('mod').addEventListener('input',e=>send({t:'mw',v:+e.target.value}));
 const bend=$('bend');bend.addEventListener('input',()=>send({t:'bend',v:+bend.value}));
 ['pointerup','change'].forEach(t=>bend.addEventListener(t,()=>{bend.value=0;send({t:'bend',v:0})}));

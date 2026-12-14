@@ -78,6 +78,14 @@ LFO : la destination NOISE s'appelle maintenant **SOURCE** et module l'AMOUNT de
 MIDI : CC 25 = AMOUNT de la source affichée, **CC 53** = source, **CC 54 et 55** = 2e et 3e réglages.
 Les presets enregistrés avant cette version sont remplacés par les presets d'usine (nouveau format).
 
+## Easter egg : PONG
+
+Sur l'écran des presets, maintenir **BACK 1,5 seconde** lance PONG contre la machine.
+Le bouton **CUTOFF** déplace ta palette (à gauche) et règle toujours le filtre, donc le son change pendant que tu joues.
+Chaque coup de palette envoie un gate (note de 140 ms) au preset en cours. La note sort d'une gamme pentatonique,
+selon l'endroit où la balle touche la palette : tes coups sont plus graves, ceux de la machine une quinte plus haut.
+Un point raté donne une note grave, un point gagné une note aiguë. **OK** remet le score à zéro, **BACK** ressort.
+
 ## Presets d'usine (v2)
 
 1 MONO BASS, 2 ACID BASS, 3 SUB BASS, 4 PUNCH BASS, 5 UNI LEAD, 6 SAW LEAD, 7 BRASS, 8 FUZZ LEAD,
