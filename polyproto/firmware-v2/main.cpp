@@ -622,12 +622,14 @@ static void DrawPopup(uint32_t now)
     gDx         = el < 150 ? (int)(128 * (1 - el / 150.f) * (1 - el / 150.f)) : 0;
     char v[24];
     FmtValue(popParam, v, sizeof(v));
-    Header(popParam == P_NOISE ? kSrcName[Src()] : kParamName[popParam], v);
-    if(popParam < P_KNOB_COUNT && potLock[popParam])
+    if(popParam < P_KNOB_COUNT && potLock[popParam]) // soft takeover : flèche vers la valeur à rejoindre (« 64% > » : tourne à droite)
     {
-        // soft takeover : flèche vers la valeur à rejoindre
-        TxtR(127, 12, potRaw[popParam] < cur[KTarget(popParam)] ? "TURN >" : "< TURN");
+        char h[28];
+        if(potRaw[popParam] < cur[KTarget(popParam)]) snprintf(h, sizeof(h), "%s >", v);
+        else snprintf(h, sizeof(h), "< %s", v);
+        snprintf(v, sizeof(v), "%s", h);
     }
+    Header(popParam == P_NOISE ? kSrcName[Src()] : kParamName[popParam], v);
     switch(popParam)
     {
         case P_WFA: case P_WFB: case P_OCTA: case P_TUNEB: case P_MIX: PageOsc(); break;

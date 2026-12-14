@@ -59,7 +59,7 @@ Les réglages par défaut donnent exactement le son de la v1.
 Le bouton NOISE ouvre une page à 8 sources. **Haut / bas** : la source. **Gauche / droite** : le réglage.
 Le bouton NOISE règle toujours le réglage affiché, et le premier réglage de chaque source est **AMOUNT**.
 Dès que la page se ferme, le bouton revient à l'AMOUNT de la source affichée. Changer de réglage
-demande au bouton de rejoindre la valeur avant de la modifier (« TURN > »), comme au chargement d'un preset.
+demande au bouton de rejoindre la valeur avant de la modifier (flèche dans l’en-tête, « 64% > » : tourne à droite), comme au chargement d'un preset.
 
 Chaque source a son AMOUNT : elles peuvent toutes jouer en même temps. En bas de la page,
 les 8 carrés se remplissent en tramé selon l'AMOUNT de chaque source (vide à 0 %, plein à 100 %), et le cadre épais montre celle qui est affichée.

@@ -64,6 +64,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
  <div id="kb" aria-label="Clavier"></div>
  <div class="ctl">
   <span id="octl">Octave 0</span>
+  <button id="pots" aria-pressed="false">Boutons : ENCODEURS</button>
   <button id="odn">Octave −</button>
   <button id="oup">Octave +</button>
   <span id="midis">MIDI : —</span>
@@ -71,6 +72,7 @@ h1{font-size:34px;line-height:1.05;margin:0 0 4px;font-weight:700}
 </div>
 <div class="help">
 <p><b>Clavier d'ordinateur</b> : A W S E D F T G Y H U J K O L P pour les notes, Z et X pour l'octave. Flèches = flèches de la façade, Entrée = OK, Échap = BACK.</p>
+<p><b>Boutons : ENCODEURS / POTS RÉELS</b> : en ENCODEURS, chaque bouton saute directement à la valeur du preset. En POTS RÉELS, c'est comme sur la machine : le bouton reste où ta main l'a laissé. Après un changement de preset, il ne change rien tant qu'il n'a pas rejoint la valeur enregistrée. Un point orange sur le bouton montre où elle est, et l'écran affiche une flèche vers elle (« 64% > » : tourne à droite). Dès que tu la croises, le bouton reprend le contrôle.</p>
 <p><b>Pages des boutons</b> : la page du dernier bouton touché reste affichée ; BACK la ferme et ramène toujours à l'écran des presets.</p>
 <p><b>Accueil</b> (seulement quand aucune page de bouton n'est ouverte) : gauche / droite changent de preset, haut / bas changent le mode (Poly, Unison, Mono), OK ouvre le menu, BACK coupe toutes les notes.</p>
 <p><b>Menu</b> : MODE, OSC A et B (HARD ou SOFT), FILTER, destinations et courbes des LFO, canal MIDI, plage du bend, SAVE, REVERT. Gauche / droite changent la valeur.</p>
@@ -231,11 +233,14 @@ if(!bank||!Array.isArray(bank.slot)||bank.slot.length!==16)bank={midiCh:0,bendRa
 const saveBank=()=>{try{localStorage.setItem(KEY,JSON.stringify(bank))}catch(e){}};
 
 const cur=new Array(NP).fill(0);let slot=0,dirty=false,srcSel=0;
+let realPots=false;const pos=new Float32Array(19),lock=new Array(19).fill(false),side=new Array(19).fill(1);
+// POTS RÉELS : le bouton garde sa position, il doit rejoindre la valeur avant de la changer (soft takeover, comme main.cpp)
+function relock(i){if(!realPots){lock[i]=false;return}lock[i]=true;side[i]=pos[i]<cur[kt(i)]?-1:1;if(knobs[i])drawKnob(i)}
 const Src=()=>Math.max(0,Math.min(7,cur[P_SRC]|0)),kt=i=>i===5?SI(Src(),srcSel):i;
 let node=null,ctx=null,envs=[0,0,0,0,0,0],lfo=[0,0],lcyc=[0,0];
 const send=m=>{if(node)node.port.postMessage(m)};
 function setParam(i,v){cur[i]=v;send({t:'p',i,v});if(knobs[i])drawKnob(i);if(i>=P_SRC&&knobs[5])drawKnob(5)}
-function loadSlot(s){slot=(s+16)%16;send({t:'panic'});srcSel=0;for(let i=0;i<NP;i++)setParam(i,bank.slot[slot].v[i]??DEF[i]);dirty=false;bank.last=slot;saveBank()}
+function loadSlot(s){slot=(s+16)%16;send({t:'panic'});srcSel=0;for(let i=0;i<NP;i++)setParam(i,bank.slot[slot].v[i]??DEF[i]);for(let i=0;i<19;i++)relock(i);dirty=false;bank.last=slot;saveBank()}
 
 // ------------------------------------------------ façade en SVG (mêmes cotes que la carte KiCad)
 const svg=$('panel');
@@ -269,16 +274,20 @@ KN.forEach(([x,y,label,pi,r])=>{
  el('circle',{class:'cap',cx,cy,r:r*.9,fill:'#1c1c1d',stroke:'#2e2e30','stroke-width':.4},g);
  el('circle',{cx,cy,r:r*.62,fill:'#232325'},g);
  const ind=el('line',{x1:cx,y1:cy-r*.28,x2:cx,y2:cy-r*.86,stroke:'#f2f2ee','stroke-width':r>10?1.1:.8,'stroke-linecap':'round'},g);
- knobs[pi]={g,ind,cx,cy};
+ const tgt=el('circle',{cx,cy:cy-r*1.12,r:r>10?1.1:.85,fill:'#ff8a3d',visibility:'hidden'},g);
+ knobs[pi]={g,ind,tgt,cx,cy};
  let y0=null,v0=0;
- g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);y0=e.clientY+e.clientX*0;v0=cur[kt(pi)];e.preventDefault()});
+ g.addEventListener('pointerdown',e=>{g.setPointerCapture(e.pointerId);y0=e.clientY+e.clientX*0;v0=realPots?pos[pi]:cur[kt(pi)];e.preventDefault()});
  g.addEventListener('pointermove',e=>{if(y0===null)return;const h=svg.getBoundingClientRect().height;turn(pi,v0+(y0-e.clientY)/(h*.45))});
  g.addEventListener('pointerup',()=>y0=null);g.addEventListener('pointercancel',()=>y0=null);
- g.addEventListener('wheel',e=>{e.preventDefault();turn(pi,cur[kt(pi)]-Math.sign(e.deltaY)*.02)},{passive:false});
- g.addEventListener('keydown',e=>{const d={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02}[e.key];if(d){e.preventDefault();e.stopPropagation();turn(pi,cur[kt(pi)]+d)}});
+ g.addEventListener('wheel',e=>{e.preventDefault();turn(pi,(realPots?pos[pi]:cur[kt(pi)])-Math.sign(e.deltaY)*.02)},{passive:false});
+ g.addEventListener('keydown',e=>{const d={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02}[e.key];if(d){e.preventDefault();e.stopPropagation();turn(pi,(realPots?pos[pi]:cur[kt(pi)])+d)}});
 });
-function drawKnob(i){const k=knobs[i],a=-135+cur[kt(i)]*270;k.ind.setAttribute('transform',`rotate(${a} ${k.cx} ${k.cy})`);k.g.setAttribute('aria-valuenow',Math.round(cur[kt(i)]*100))}
-function turn(i,v){v=Math.max(0,Math.min(1,v));const t=kt(i);if(v===cur[t])return;setParam(t,v);if(i===5)drawKnob(5);dirty=true;if(screen!=='pong')showParam(i,performance.now())}
+function drawKnob(i){const k=knobs[i],a=-135+(realPots?pos[i]:cur[kt(i)])*270;k.ind.setAttribute('transform',`rotate(${a} ${k.cx} ${k.cy})`);
+ k.tgt.setAttribute('visibility',realPots&&lock[i]?'visible':'hidden');k.tgt.setAttribute('transform',`rotate(${-135+cur[kt(i)]*270} ${k.cx} ${k.cy})`);k.g.setAttribute('aria-valuenow',Math.round(cur[kt(i)]*100))}
+function turn(i,v){v=Math.max(0,Math.min(1,v));const t=kt(i);
+ if(realPots){pos[i]=v;if(lock[i]){const sd=v<cur[t]?-1:1;if(Math.abs(v-cur[t])<.02||sd!==side[i])lock[i]=false;else{drawKnob(i);if(screen!=='pong')showParam(i,performance.now());return}}}
+ if(v===cur[t]){drawKnob(i);return}setParam(t,v);if(i===5)drawKnob(5);dirty=true;if(screen!=='pong')showParam(i,performance.now())}
 // boutons de navigation
 const BT=[[65,102,'up'],[65,134,'down'],[48,118,'left'],[82,118,'right'],[50,160,'ok','OK'],[80,160,'back','BACK']];
 const bEls={};
@@ -368,7 +377,7 @@ function PageVol(){Txt(0,12,AGN[cur[P_AGE]]);TxtR(127,12,OSN[cur[P_OUT]]);const 
 // PONG (easter egg : BACK maintenu 1,5 s sur l'accueil) : CUTOFF déplace la palette, chaque coup joue une note
 let lastNote=48;
 const pg={bx:63,by:36,vx:0,vy:0,cy:31,sc:[0,0],last:0,serve:0,off:0,on:[]};
-const padY=()=>11+(1-cur[6])*40;
+const padY=()=>11+(1-(realPots?pos[6]:cur[6]))*40;
 function pRel(){for(const n of pg.on)send({t:'off',n});pg.on=[];pg.off=0}
 function pHit(now){pRel();pg.on=held.size?[...held]:[lastNote];for(const n of pg.on)send({t:'on',n,v:110/127});pg.off=now+140}
 function pServe(now,dir){pg.bx=63;pg.by=36;pg.vx=70*dir;pg.vy=(Math.floor(now)*7)%61-30;pg.serve=now+700}
@@ -392,7 +401,7 @@ function draw(now){buf.fill(0);
  if(screen==='pong')drawPong(now);
  else if(screen==='save'){Header('SAVE TO','P'+String(saveSlot+1).padStart(2,'0'));if(saveCur===0)Line(110,8,127,8);Txt(4,22,saveName,2);
   if(saveCur>0&&(now/250|0)%2){const x=4+(saveCur-1)*12;Fill(x,38,x+9,39)}Txt(0,56,'OK SAVE');TxtR(127,56,'BACK EXIT')}
- else if(popParam>=0&&now<popUntil){const el2=now-popStart;gDx=el2<150?Math.round(128*(1-el2/150)**2):0;Header(popParam===5?SRCN[Src()]:PNAME[popParam],fmt(popParam));
+ else if(popParam>=0&&now<popUntil){const el2=now-popStart;gDx=el2<150?Math.round(128*(1-el2/150)**2):0;{const v=fmt(popParam),lk=realPots&&popParam<19&&lock[popParam];Header(popParam===5?SRCN[Src()]:PNAME[popParam],lk?(pos[popParam]<cur[kt(popParam)]?v+' >':'< '+v):v)}
   if(popParam<=4)PageOsc();else if(popParam===5)PageSource();else if(popParam<=9)PageFilter();else if(popParam<=13)PageEnv();else if(popParam<=17)PageLfo();else PageVol();gDx=0}
  else if(screen==='menu'){Header('MENU','');const first=menuSel>4?menuSel-4:0;
   for(let r=0;r<5&&first+r<MN;r++){const it=first+r,y=13+r*10,sel=it===menuSel;if(sel)Fill(0,y-2,127,y+8);Txt(3,y,MENU[it],1,!sel);const s=menuVal(it);Txt(124-TxtW(s,1)+1,y,s,1,!sel)}}
@@ -400,14 +409,14 @@ function draw(now){buf.fill(0);
   for(let v=0;v<6;v++){const h=(envs[v]||0)*20|0,x=2+v*8;Frame(x,42,x+5,63);if(h>0)Fill(x+1,63-h,x+4,62)}
   TxtR(127,56,now<msgUntil?msg:(bank.midiCh?'CH '+bank.midiCh:'CH OMNI'));TxtR(127,45,'A '+OSCN[cur[P_OSCA]]+' B '+OSCN[cur[P_OSCB]])}
  const img=cx2.createImageData(128,64);for(let i=0;i<buf.length;i++){const o=i*4;if(buf[i]){img.data[o]=236;img.data[o+1]=246;img.data[o+2]=255}img.data[o+3]=255}cx2.putImageData(img,0,0);bx.putImageData(img,0,0)}
-(function loop(){const nw=performance.now();if(srcSel&&!(popParam===5&&nw<popUntil)){srcSel=0;drawKnob(5)}if(screen==='pong')pongStep(nw);draw(nw);requestAnimationFrame(loop)})();
+(function loop(){const nw=performance.now();if(srcSel&&!(popParam===5&&nw<popUntil)){srcSel=0;relock(5);drawKnob(5)}if(screen==='pong')pongStep(nw);draw(nw);requestAnimationFrame(loop)})();
 
 // ------------------------------------------------ boutons (port de UiButtons)
 const cyc=(p,n,d)=>{setParam(p,((cur[p]+n+d)%n));dirty=true};
 function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='left',rt=b==='right',ok=b==='ok',bk=b==='back';
  if(screen==='pong'){if(bk){send({t:'panic'});pg.on=[];pg.off=0;screen='home';popUntil=0}if(ok){pg.sc=[0,0];pServe(now,-1)}return}
  if(now<popUntil&&popParam>=14&&popParam<=17&&(lf||rt||up||dn)){const l1=popParam<=15;if(lf||rt)cyc(l1?P_L1DST:P_L2DST,DSTN,rt?1:-1);else cyc(l1?P_L1WAV:P_L2WAV,LWN,up?1:-1);popUntil=Infinity;return}
- if(now<popUntil&&popParam===5&&(lf||rt||up||dn)){if(up||dn){cyc(P_SRC,8,dn?1:-1);srcSel=0}else{const n=SRCP[Src()];srcSel=(srcSel+n+(rt?1:-1))%n}drawKnob(5);popUntil=Infinity;return}
+ if(now<popUntil&&popParam===5&&(lf||rt||up||dn)){if(up||dn){cyc(P_SRC,8,dn?1:-1);srcSel=0}else{const n=SRCP[Src()];srcSel=(srcSel+n+(rt?1:-1))%n}relock(5);drawKnob(5);popUntil=Infinity;return}
  if(now<popUntil&&popParam<=4&&(lf||rt||up||dn)){if(lf||rt)oscSel=rt?1:0;else cyc(oscSel?P_OSCB:P_OSCA,2,1);popParam=oscSel?1:0;popUntil=Infinity;return}
  if(bk&&now<popUntil){if(screen==='menu')saveBank();popUntil=0;screen='home';return}
  if(now<popUntil&&(up||dn||lf||rt)){const d=(up||rt)?1:-1,v=up||dn;let pp=-1,n=0;
@@ -461,7 +470,9 @@ kb.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const k=do
 const up=e=>{if(ptr.has(e.pointerId)){off(ptr.get(e.pointerId));ptr.delete(e.pointerId)}};
 kb.addEventListener('pointerup',up);kb.addEventListener('pointercancel',up);
 const setOct=d=>{oct=Math.max(-3,Math.min(3,oct+d));$('octl').textContent='Octave '+(oct>0?'+':'')+oct;buildKb()};
-$('odn').onclick=()=>setOct(-1);$('oup').onclick=()=>setOct(1);
+$('odn').onclick=()=>setOct(-1);
+$('pots').onclick=()=>{realPots=!realPots;const b=$('pots');b.textContent='Boutons : '+(realPots?'POTS RÉELS':'ENCODEURS');b.setAttribute('aria-pressed',realPots);
+ for(let i=0;i<19;i++){pos[i]=cur[kt(i)];lock[i]=false;drawKnob(i)}};$('oup').onclick=()=>setOct(1);
 const KEYS='awsedftgyhujkolp;';
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input'))return;
  const nav={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'ok',Escape:'back'}[e.key];
@@ -482,9 +493,9 @@ function msgIn(e){const[s,a,b]=e.data,t=s&0xf0,ch=s&15;if(bank.midiCh&&ch!==bank
  else if(t===0xc0)loadSlot(a%16);
  else if(t===0xb0){if(a===1){send({t:'mw',v:b/127});$('mod').value=b/127}else if(a===123){send({t:'panic'});held.clear();markKeys()}
   else if(a>=39&&a<=52){const prm=[P_MODE,P_OSCA,P_OSCB,P_L1DST,P_L2DST,P_L1WAV,P_L2WAV,P_FTYPE,P_DRIVE,P_ECURVE,P_VEL,P_AGE,P_OUT,P_GLMODE][a-39],cnt=[3,2,2,10,10,6,6,4,3,3,3,3,4,2][a-39],v=Math.floor(b*cnt/128);if(a===39&&v!==cur[P_MODE])send({t:'panic'});setParam(prm,v);dirty=true}
-  else if(a===53){setParam(P_SRC,Math.floor(b*8/128));srcSel=0;dirty=true;showParam(5,performance.now())}
+  else if(a===53){setParam(P_SRC,Math.floor(b*8/128));srcSel=0;relock(5);dirty=true;showParam(5,performance.now())}
   else if(a===54||a===55){setParam(SI(Src(),a-53),b/127);dirty=true}
-  else if(a>=20&&a<20+P_KNOB){setParam(a===25?SI(Src(),0):a-20,b/127);dirty=true;showParam(a-20,performance.now())}}}
+  else if(a>=20&&a<20+P_KNOB){setParam(a===25?SI(Src(),0):a-20,b/127);relock(a-20);dirty=true;showParam(a-20,performance.now())}}}
 
 buildKb();loadSlot(bank.last||0);
 }
