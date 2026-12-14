@@ -82,9 +82,9 @@ Les presets enregistrés avant cette version sont remplacés par les presets d'u
 
 Sur l'écran des presets, maintenir **BACK 1,5 seconde** lance PONG contre la machine.
 Le bouton **CUTOFF** déplace ta palette (à gauche) et règle toujours le filtre, donc le son change pendant que tu joues.
-Chaque coup de palette envoie un gate (note de 140 ms) au preset en cours. La note sort d'une gamme pentatonique,
-selon l'endroit où la balle touche la palette : tes coups sont plus graves, ceux de la machine une quinte plus haut.
-Un point raté donne une note grave, un point gagné une note aiguë. **OK** remet le score à zéro, **BACK** ressort.
+Pendant le jeu, le clavier MIDI ne joue plus directement : il choisit les notes. Chaque coup de palette
+(le tien ou celui de la machine) envoie un gate de 140 ms au preset en cours, sur **les notes tenues**
+(en accord si plusieurs), ou sur **la dernière note jouée** si plus rien n'est tenu (do grave par défaut). **OK** remet le score à zéro, **BACK** ressort.
 
 ## Presets d'usine (v2)
 

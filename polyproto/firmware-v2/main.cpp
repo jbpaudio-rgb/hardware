@@ -635,20 +635,37 @@ static void DrawPopup(uint32_t now)
 }
 
 // ---------------------------------------------------------------- PONG (easter egg : BACK maintenu sur l'accueil)
-// Le bouton CUTOFF déplace la palette (et règle toujours le filtre) ; chaque coup de palette joue une note.
+// Le bouton CUTOFF déplace la palette (et règle toujours le filtre) ; chaque coup de palette rejoue la dernière note jouée.
 static float    pbx, pby, pvx, pvy, pcy = 31; // balle, vitesse (pixels/s), palette de la machine
-static int      pScore[2], pNote = -1;
+static int      pScore[2];
+static uint8_t  pOn[16], pOnN = 0;     // notes du gate en cours
+static uint8_t  pHeld[16], pHeldN = 0; // notes tenues au clavier pendant le jeu
 static uint32_t pLast = 0, pServe = 0, pOff = 0;
 static bool     backLong = false;
-static const uint8_t kPent[10] = {0, 3, 5, 7, 10, 12, 15, 17, 19, 22}; // gamme pentatonique
+static int      lastNote = 48; // dernière note jouée (MIDI)
 
 static float PadY() { return 11 + (1 - potRaw[P_CUT]) * 40; } // haut de la palette du joueur (cutoff en haut = palette en haut)
-static void  PongNote(int n, uint32_t now, uint32_t len)
+static void PongRelease()
 {
-    if(pNote >= 0) Push(EV_OFF, (uint8_t)pNote);
-    Push(EV_ON, (uint8_t)n, 110);
-    pNote = n;
-    pOff  = now + len;
+    for(int i = 0; i < pOnN; i++) Push(EV_OFF, pOn[i]);
+    pOnN = 0;
+    pOff = 0;
+}
+// Un coup de palette : les notes tenues au clavier (en accord), sinon la dernière note jouée
+static void PongHit(uint32_t now)
+{
+    PongRelease();
+    if(pHeldN) { memcpy(pOn, pHeld, pHeldN); pOnN = pHeldN; }
+    else { pOn[0] = (uint8_t)lastNote; pOnN = 1; }
+    for(int i = 0; i < pOnN; i++) Push(EV_ON, pOn[i], 110);
+    pOff = now + 140;
+}
+static void PongKey(uint8_t n, bool on)
+{
+    int j = 0;
+    for(int i = 0; i < pHeldN; i++) if(pHeld[i] != n) pHeld[j++] = pHeld[i];
+    pHeldN = j;
+    if(on && pHeldN < 16) pHeld[pHeldN++] = n;
 }
 static void PongServe(uint32_t now, int dir)
 {
@@ -661,6 +678,8 @@ static void PongServe(uint32_t now, int dir)
 static void PongStart(uint32_t now)
 {
     Push(EV_PANIC, 0);
+    pOnN = pHeldN = 0;
+    pOff = 0;
     screen    = SCR_PONG;
     popUntil  = 0;
     pScore[0] = pScore[1] = 0;
@@ -668,17 +687,12 @@ static void PongStart(uint32_t now)
     pcy       = 31;
     PongServe(now, -1);
 }
-static int PongPitch(float off, int base) // où la balle touche la palette = la note
-{
-    int k = (int)((off + 1) * 5);
-    return base + kPent[k < 0 ? 0 : k > 9 ? 9 : k];
-}
 static void PongStep(uint32_t now)
 {
     float dt = (now - pLast) * .001f;
     pLast    = now;
     if(dt > .05f) dt = .05f;
-    if(pOff && now >= pOff && pNote >= 0) { Push(EV_OFF, (uint8_t)pNote); pNote = -1; pOff = 0; } // fin du gate
+    if(pOff && now >= pOff) PongRelease(); // fin du gate
     float d = pby - 5 - pcy, mx = 58 * dt; // la machine suit la balle, pas trop vite
     pcy += d > mx ? mx : d < -mx ? -mx : d;
     pcy = pcy < 11 ? 11 : pcy > 51 ? 51 : pcy;
@@ -694,7 +708,7 @@ static void PongStep(uint32_t now)
         pvx = -pvx * 1.07f; if(pvx > 220) pvx = 220;
         pvy = off * 95;
         pbx = 4;
-        PongNote(PongPitch(off, 57), now, 140);
+        PongHit(now);
     }
     if(pvx > 0 && pbx >= 122 && pbx <= 126 && pby + 2 >= pcy && pby <= pcy + 12)
     {
@@ -702,10 +716,10 @@ static void PongStep(uint32_t now)
         pvx = -pvx * 1.07f; if(pvx < -220) pvx = -220;
         pvy = off * 95;
         pbx = 122;
-        PongNote(PongPitch(off, 64), now, 140);
+        PongHit(now);
     }
-    if(pbx < -3) { pScore[1]++; PongNote(33, now, 400); PongServe(now, 1); }   // raté : une note grave
-    if(pbx > 129) { pScore[0]++; PongNote(81, now, 250); PongServe(now, -1); } // point : une note aiguë
+    if(pbx < -3) { pScore[1]++; PongServe(now, 1); }
+    if(pbx > 129) { pScore[0]++; PongServe(now, -1); }
 }
 static void DrawPong(uint32_t now)
 {
@@ -831,10 +845,15 @@ static void HandleMidi(MidiEvent e, uint32_t now)
         case NoteOn:
         {
             auto n = e.AsNoteOn();
+            if(n.velocity) lastNote = n.note;
+            if(screen == SCR_PONG) { PongKey(n.note, n.velocity != 0); break; } // en jeu, le clavier choisit les notes
             Push(n.velocity ? EV_ON : EV_OFF, n.note, n.velocity);
             break;
         }
-        case NoteOff: Push(EV_OFF, e.AsNoteOff().note); break;
+        case NoteOff:
+            if(screen == SCR_PONG) PongKey(e.AsNoteOff().note, false);
+            else Push(EV_OFF, e.AsNoteOff().note);
+            break;
         case PitchBend: eng.bend = e.AsPitchBend().value / 8192.f; break;
         case ProgramChange: LoadSlot(e.AsProgramChange().program % kSlots); break;
         case ControlChange:
@@ -933,7 +952,7 @@ static void UiButtons(uint32_t now)
     if(bk) backLong = false;
     if(screen == SCR_PONG)
     {
-        if(bk) { Push(EV_PANIC, 0); pNote = -1; pOff = 0; screen = SCR_HOME; popUntil = 0; }
+        if(bk) { Push(EV_PANIC, 0); pOnN = pHeldN = 0; pOff = 0; screen = SCR_HOME; popUntil = 0; }
         if(ok) { pScore[0] = pScore[1] = 0; PongServe(now, -1); }
         return;
     }
