@@ -352,7 +352,7 @@ function act(b){const now=performance.now(),up=b==='up',dn=b==='down',lf=b==='le
  else{if(lf)saveCur=Math.max(0,saveCur-1);if(rt)saveCur=Math.min(10,saveCur+1);const d=up?1:dn?-1:0;
   if(d){if(saveCur===0)saveSlot=(saveSlot+16+d)%16;else{const n=CHARS.length,a=[...saveName],ci=(Math.max(0,CHARS.indexOf(a[saveCur-1]))+n+d)%n;a[saveCur-1]=CHARS[ci];saveName=a.join('')}}
   if(ok){bank.slot[saveSlot]={name:saveName,v:cur.slice()};bank.last=saveSlot;saveBank();slot=saveSlot;dirty=false;screen='home';flash('SAVED',now)}
-  if(bk)screen='menu'}}
+  if(bk)screen='home'}}
 const rep={};
 function press(id){bEls[id].classList.add('dn');act(id);if(['up','down','left','right'].includes(id)){clearTimeout(rep[id]);const go=d=>rep[id]=setTimeout(()=>{act(id);go(80)},d);go(400)}}
 function release(id){bEls[id]?.classList.remove('dn');clearTimeout(rep[id])}

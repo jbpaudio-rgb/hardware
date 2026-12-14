@@ -843,7 +843,7 @@ static void UiButtons(uint32_t now)
                 screen = SCR_HOME;
                 Flash("SAVED", now);
             }
-            if(bk) screen = SCR_MENU;
+            if(bk) screen = SCR_HOME; // BACK ramène toujours à l'écran des presets
             break;
         }
     }
