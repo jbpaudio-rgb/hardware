@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PolyProto, vue 3D</title>
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.3.1/files/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#f2f2ee;--dim:#a4a39d;--line:#34332f;--acc:#ff8a3d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d0d0e;color:var(--ink);font:500 16px/1.4 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 35%,#26251f 0%,#121212 55%,#0a0a0a 100%);touch-action:none}
+canvas{display:block}
+header{position:fixed;top:0;left:0;right:0;padding:16px 20px 0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{margin:0;font:700 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em}
+.sub{color:var(--dim);font-size:15px;margin-top:4px}
+.dims{text-align:right;color:var(--dim);font-size:15px;font-variant-numeric:tabular-nums}
+.dims b{color:var(--ink);font-weight:700}
+nav{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:min(96vw,640px)}
+nav button,nav a{min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:rgba(28,28,27,.86);color:var(--ink);font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;backdrop-filter:blur(6px)}
+nav button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+nav button:focus-visible,nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hint{position:fixed;left:0;right:0;bottom:calc(72px + env(safe-area-inset-bottom));text-align:center;color:var(--dim);font-size:14px;pointer-events:none;padding:0 12px}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--dim);font-size:18px;pointer-events:none}
+@media (max-width:560px){h1{font-size:22px}.sub{display:none}.dims{font-size:13px}.hint{bottom:calc(120px + env(safe-area-inset-bottom))}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app" aria-label="Vue 3D du PolyProto"></div>
+<header>
+ <div><h1>POLYPROTO</h1><div class="sub">Boîtier résine Imagine Black, façade noire sérigraphie blanche</div></div>
+ <div class="dims"><b>212 × 155 × 50 mm</b><br>8,4 × 6,1 × 2,0 po<br>28 mm (1,1 po) devant, pente de 8°</div>
+</header>
+<div id="msg">Chargement du boîtier…</div>
+<p class="hint">Glisse pour tourner, pince ou molette pour zoomer. Les boutons tournent, les flèches changent de preset.</p>
+<nav>
+ <button data-v="trois">3/4</button>
+ <button data-v="face">Face</button>
+ <button data-v="dessus">Dessus</button>
+ <button data-v="cote">Côté</button>
+ <button data-v="arriere">Arrière</button>
+ <button id="rot" aria-pressed="false">Rotation</button>
+</nav>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------------------------------------------------- cotes (polyproto-boitier.scad)
+const ANGLE=8*Math.PI/180,HF=28,WALL=4,CLR=.4,PW=204,PD=147.6,PCB=1.6,RIM=2,LEDGE=2;
+const W=PW+CLR+2*WALL,LS=PD+CLR+2*WALL,D=LS*Math.cos(ANGLE),HB=HF+D*Math.tan(ANGLE);
+const USB_X=WALL+CLR/2+44.6,USB_Z=24.6,MIDI_X=88,MIDI_Z=22,OUT_X=118,OUT_Z=22;
+const MOUNT=[[5.4,5.4],[198.6,5.4],[5.4,142.2],[198.6,142.2]];
+// façade (mêmes cotes que la carte KiCad et le simulateur) : x depuis la gauche, y depuis le haut (= l'arrière)
+const mx=p=>(p-20)*.6,mz=p=>(p-10)*.6;
+const R1=46,R2=104,R3=162,R4=220;
+const KN=[[130,R1,"WAVE A",0,8],[172,R1,"OCT A",2,8],[214,R1,"WAVE B",1,8],[256,R1,"TUNE B",3,8],[298,R1,"MIX",4,8],[340,R1,"NOISE",5,8],
+ [130,R2,"RESO",7,8],[186,R2,"ENV",8,8],[242,R2,"HPF",9,8],[322,R2,"CUTOFF",6,13],
+ [130,R3,"ATTACK",10,8],[200,R3,"DECAY",11,8],[270,R3,"SUSTAIN",12,8],[340,R3,"GLIDE",13,8],
+ [130,R4,"RATE",14,8],[200,R4,"AMOUNT",15,8],[270,R4,"RATE",16,8],[340,R4,"AMOUNT",17,8],[65,223,"VOLUME",18,8]];
+const PNAME=["WAVE A","WAVE B","OCT A","TUNE B","MIX","NOISE","CUTOFF","RESO","ENV AMT","HPF","ATTACK","DECAY","SUSTAIN","GLIDE","LFO1 RATE","LFO1 AMT","LFO2 RATE","LFO2 AMT","VOLUME"];
+const DEF=[.4,.4,.5,.4,.5,0,.6,.3,.4,0,.05,.4,.7,0,.4,0,.3,0,.7];
+const BT=[[65,102,'up'],[65,134,'down'],[48,118,'left'],[82,118,'right'],[50,160,'ok','OK'],[80,160,'back','BACK']];
+const PRESETS=["MONO BASS","ACID BASS","SUB BASS","PUNCH BASS","UNI LEAD","SAW LEAD","BRASS","FUZZ LEAD","PAD","STRINGS","SOFT SWEEP","OLD STRINGS","SOFT KEYS","PLUCK","RANDOMIZER","INIT"];
+const MODES=["POLY","UNISON","MONO"];
+const PIXC=" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-+.:/%#&_<>*";
+const PIX=[[0,0,0,0,0],[62,81,73,69,62],[0,66,127,64,0],[66,97,81,73,70],[65,73,73,73,54],[24,20,18,127,16],[39,69,69,69,57],[62,73,73,73,48],[1,113,9,5,3],[54,73,73,73,54],[6,73,73,73,62],[126,9,9,9,126],[127,73,73,73,54],[62,65,65,65,65],[127,65,65,65,62],[127,73,73,73,65],[127,9,9,9,1],[62,65,65,73,57],[127,8,8,8,127],[0,65,127,65,0],[32,64,65,63,1],[127,8,20,34,65],[127,64,64,64,64],[127,2,12,2,127],[127,2,4,8,127],[62,65,65,65,62],[127,9,9,9,6],[62,65,81,33,94],[127,9,25,41,70],[70,73,73,73,49],[1,1,127,1,1],[63,64,64,64,63],[31,32,64,32,31],[127,32,24,32,127],[99,20,8,20,99],[3,4,120,4,3],[97,81,73,69,67],[8,8,8,8,8],[8,8,62,8,8],[0,96,96,0,0],[0,54,54,0,0],[96,16,8,4,3],[99,19,8,100,99],[20,127,20,127,20],[54,73,85,34,80],[64,64,64,64,64],[8,20,34,65,0],[0,65,34,20,8],[42,28,62,28,42]];
+
+// ---------------------------------------------------- scène
+const app=document.getElementById('app'),msg=document.getElementById('msg');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+app.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(renderer),.04).texture;
+const camera=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,5,5000);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.minDistance=120;controls.maxDistance=1100;controls.maxPolarAngle=Math.PI*.495;controls.autoRotateSpeed=1.2;
+
+const key=new THREE.DirectionalLight(0xfff4e6,2.2);key.position.set(-180,420,260);key.castShadow=true;
+Object.assign(key.shadow.camera,{left:-220,right:220,top:220,bottom:-220,near:50,far:1200});key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.radius=6;
+scene.add(key,new THREE.HemisphereLight(0xe8eef5,0x1a1815,.35));
+const rim=new THREE.DirectionalLight(0xbcd2ff,.9);rim.position.set(260,160,-320);scene.add(rim);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.42}));
+ground.rotation.x=-Math.PI/2;ground.position.y=-2;ground.receiveShadow=true;scene.add(ground);
+
+// repère du .scad (x à droite, y vers l'arrière, z vers le haut), centré
+const S=new THREE.Group();S.rotation.x=-Math.PI/2;S.position.set(-W/2,0,D/2-4);scene.add(S);
+const top=new THREE.Group();top.position.set(0,0,HF);top.rotation.x=ANGLE;S.add(top);
+const P=(x,y,w=0)=>new THREE.Vector3(WALL+CLR/2+x,WALL+CLR/2+(PD-y),-RIM+w); // point de la façade
+
+const resin=new THREE.MeshStandardMaterial({color:0x121212,roughness:.52,metalness:0,envMapIntensity:.7});
+const knobMat=new THREE.MeshStandardMaterial({color:0x19191a,roughness:.38,metalness:.05,envMapIntensity:.9});
+const white=new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:.5});
+const steel=new THREE.MeshStandardMaterial({color:0x9a9a96,roughness:.32,metalness:1});
+const darkSteel=new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.35,metalness:.9});
+const nickel=new THREE.MeshStandardMaterial({color:0xc9c9c4,roughness:.22,metalness:1});
+const hole=new THREE.MeshBasicMaterial({color:0x050505});
+const shadowAll=o=>o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
+
+// ---------------------------------------------------- texture de la façade
+const PX_MM=8,cv=document.createElement('canvas');cv.width=Math.round(PW*PX_MM);cv.height=Math.round(PD*PX_MM);
+const panelTex=new THREE.CanvasTexture(cv);panelTex.colorSpace=THREE.SRGBColorSpace;panelTex.anisotropy=8;
+function drawPanel(){const g=cv.getContext('2d');g.setTransform(PX_MM,0,0,PX_MM,0,0);
+ g.fillStyle='#0f0f10';g.fillRect(0,0,PW,PD);
+ const ink='#f2f2ee';g.fillStyle=ink;g.strokeStyle=ink;g.textBaseline='middle';
+ const t=(x,y,s,size,al='center')=>{g.font=`700 ${size}px "Barlow Condensed","Arial Narrow",sans-serif`;g.textAlign=al;g.fillText(s,x,y)};
+ KN.forEach(([x,y,label,,r])=>t(mx(x),mz(y)+(label==="CUTOFF"?19.2:r+4.6),label,3.5));
+ [[118,R1,"OSC","left"],[118,R2,"FILTER","left"],[118,R3,"ENVELOPE","left"],[118,R4,"LFO 1","left"],[258,R4,"LFO 2","left"],[65,223,"MASTER","center"]].forEach(([x,y,s,a])=>t(mx(x),mz(y)-13.5,s,3.3,a));
+ g.lineWidth=.3;g.beginPath();g.moveTo(mx(110),mz(26));g.lineTo(mx(110),mz(240));g.stroke();
+ const c=KN.find(k=>k[2]==="CUTOFF");g.lineWidth=.6;g.beginPath();g.arc(mx(c[0]),mz(c[1]),14,0,7);g.stroke();
+ g.lineWidth=.8;[[29,19],[351,19],[29,247],[351,247]].forEach(([x,y])=>{g.beginPath();g.arc(mx(x),mz(y),2.2,0,7);g.stroke()});
+ {const s="POLYPROTO",px=.75,w=s.length*6*px-px,x0=27-w/2,y0=18-3.5*px;[...s].forEach((ch,i)=>{const gl=PIX[PIXC.indexOf(ch)];for(let cx=0;cx<5;cx++)for(let cy=0;cy<7;cy++)if(gl[cx]>>cy&1)g.fillRect(x0+(i*6+cx)*px,y0+cy*px,px+.02,px+.02)})}
+ BT.forEach(([x,y,,label])=>{if(label)t(mx(x),mz(y)+9,label,3.5)});
+ BT.slice(0,4).forEach(([x,y],i)=>{const a=[90,-90,180,0][i]*Math.PI/180,cx=mx(x),cy=mz(y),tip=[cx+5.6*Math.cos(a),cy-5.6*Math.sin(a)],b=[cx+4.6*Math.cos(a),cy-4.6*Math.sin(a)],nx=-Math.sin(a)*.7,ny=-Math.cos(a)*.7;
+  g.beginPath();g.moveTo(...tip);g.lineTo(b[0]+nx,b[1]+ny);g.lineTo(b[0]-nx,b[1]-ny);g.fill()});
+ g.fillStyle='#000';g.beginPath();g.roundRect(27-12.5,33.6-7,25,14,1);g.fill();
+ panelTex.needsUpdate=true}
+drawPanel();
+document.fonts.load('700 10px "Barlow Condensed"').then(drawPanel).catch(()=>{});
+
+const fr4=new THREE.MeshStandardMaterial({color:0x1b1d17,roughness:.8});
+const panel=new THREE.Mesh(new THREE.BoxGeometry(PW,PD,PCB),[fr4,fr4,fr4,fr4,new THREE.MeshPhysicalMaterial({map:panelTex,roughness:.42,clearcoat:.35,clearcoatRoughness:.4,envMapIntensity:.6}),fr4]);
+panel.position.set(WALL+CLR/2+PW/2,WALL+CLR/2+PD/2,-RIM-PCB/2);panel.receiveShadow=true;top.add(panel);
+
+// ---------------------------------------------------- écran OLED (128 x 64, police pixel du firmware)
+const sc=document.createElement('canvas');sc.width=128;sc.height=64;const sg=sc.getContext('2d');
+const screenTex=new THREE.CanvasTexture(sc);screenTex.magFilter=THREE.NearestFilter;screenTex.minFilter=THREE.LinearFilter;screenTex.colorSpace=THREE.SRGBColorSpace;
+const ST={slot:0,mode:0,pop:-1,popT:0};
+function txt(x,y,s,k=1){sg.fillStyle='#e9f4ff';for(const ch of s){const f=PIXC.indexOf(ch);if(f>0){const gl=PIX[f];for(let cx=0;cx<5;cx++)for(let cy=0;cy<7;cy++)if(gl[cx]>>cy&1)sg.fillRect(x+cx*k,y+cy*k,k,k)}x+=6*k}}
+const tw=(s,k=1)=>s.length*6*k-k;
+function drawScreen(){sg.fillStyle='#000';sg.fillRect(0,0,128,64);sg.fillStyle='#e9f4ff';
+ const head=(l,r)=>{txt(0,0,l);txt(128-tw(r),0,r);for(let x=0;x<128;x+=2)sg.fillRect(x,9,1,1)};
+ if(ST.pop>=0&&performance.now()<ST.popT){const v=knobs[ST.pop].v;head(PNAME[ST.pop],Math.round(v*100)+'%');
+  const w=Math.round(v*120);for(let x=0;x<120;x+=6){if(x<w)sg.fillRect(4+x,20,4,31);else sg.fillRect(5+x,50,1,1)}}
+ else{head('P'+String(ST.slot+1).padStart(2,'0'),MODES[ST.mode]);const n=PRESETS[ST.slot];txt(64-(tw(n,2)>>1),18,n,2);
+  for(let v=0;v<6;v++){const x=2+v*8;sg.strokeStyle='#e9f4ff';sg.lineWidth=1;sg.strokeRect(x+.5,42.5,5,21)}
+  const s='A HARD B HARD';txt(128-tw(s),45,s);txt(128-tw('CH OMNI'),56,'CH OMNI')}
+ screenTex.needsUpdate=true}
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(23.8,11.9),new THREE.MeshBasicMaterial({map:screenTex,toneMapped:false}));
+scr.position.copy(P(27,33.6,.04));top.add(scr);
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(25,14),new THREE.MeshPhysicalMaterial({color:0x000000,roughness:.06,metalness:0,transparent:true,opacity:.22,clearcoat:1,envMapIntensity:1.4}));
+glass.position.copy(P(27,33.6,.08));top.add(glass);
+
+// ---------------------------------------------------- boutons rotatifs
+const knobs=[];
+function knobGeo(s,h){const p=[[0,0],[7.5,0],[7.65,.35],[7.65,1.9],[6.75,2.5],[6.6,h-1.1],[6.15,h],[0,h]].map(([r,y])=>new THREE.Vector2(r*s,y));
+ const g=new THREE.LatheGeometry(p,64);g.rotateX(Math.PI/2);return g}
+const ridgeGeo=new THREE.BoxGeometry(.5,.5,1);
+KN.forEach(([x,y,label,pi,r])=>{const big=label==="CUTOFF",s=big?1.55:1,h=big?17:14.5;
+ const k=new THREE.Group();k.position.copy(P(mx(x),mz(y),1.4));
+ const body=new THREE.Mesh(knobGeo(s,h),knobMat);k.add(body);
+ const n=big?44:30,rr=6.62*s;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,m=new THREE.Mesh(ridgeGeo,knobMat);m.scale.z=h-4.2;m.position.set(Math.cos(a)*rr,Math.sin(a)*rr,2.6+(h-4.2)/2);m.rotation.z=a;k.add(m)} // stries
+ const ind=new THREE.Mesh(new THREE.BoxGeometry(.9,(6.1*s)-1.6,.12),white);ind.position.set(0,1.6+((6.1*s)-1.6)/2,h+.05);k.add(ind);
+ const ind2=new THREE.Mesh(new THREE.BoxGeometry(.9,.12,2),white);ind2.position.set(0,7.66*s,1);k.add(ind2);
+ const kn={g:k,v:DEF[pi],pi};k.rotation.z=-(kn.v-.5)*1.5*Math.PI;k.traverse(m=>m.userData.knob=kn);
+ knobs[pi]=kn;shadowAll(k);top.add(k)});
+
+// ---------------------------------------------------- boutons-poussoirs et vis
+const btns={};
+BT.forEach(([x,y,id])=>{const g=new THREE.Group();g.position.copy(P(mx(x),mz(y),0));
+ const collar=new THREE.Mesh(new THREE.CylinderGeometry(3.75,3.75,.2,40).rotateX(Math.PI/2),hole);collar.position.z=.1;g.add(collar);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.4,3,40).rotateX(Math.PI/2),knobMat);cap.position.z=1.6;g.add(cap);
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(3.3,40,12,0,Math.PI*2,0,.45).rotateX(Math.PI/2),knobMat);dome.position.z=3.1-3.3*Math.cos(.45);dome.scale.z=.6;g.add(dome);
+ g.traverse(m=>m.userData.btn=id);btns[id]=cap;shadowAll(g);top.add(g)});
+MOUNT.forEach(([x,y])=>{const g=new THREE.Group();g.position.copy(P(x,y,0));
+ const head=new THREE.Mesh(new THREE.CylinderGeometry(2.75,2.75,1.7,32).rotateX(Math.PI/2),darkSteel);head.position.z=.85;g.add(head);
+ for(const a of [0,Math.PI/2]){const sl=new THREE.Mesh(new THREE.BoxGeometry(3,.5,.5),hole);sl.position.z=1.5;sl.rotation.z=a;g.add(sl)}
+ shadowAll(g);top.add(g)});
+
+// ---------------------------------------------------- arrière : prises et pieds
+function nut(x,z,rNut,rThread,rBore,label){const g=new THREE.Group();g.position.set(x,D,z);
+ const n=new THREE.Mesh(new THREE.CylinderGeometry(rNut,rNut,1.8,6),nickel);n.position.y=.9;n.rotation.y=Math.PI/6;g.add(n);
+ const th=new THREE.Mesh(new THREE.CylinderGeometry(rThread,rThread,3,32),steel);th.position.y=1.5;g.add(th);
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(rBore,rBore,.2,32),hole);b.position.y=3.02;g.add(b);
+ shadowAll(g);S.add(g)}
+nut(OUT_X,OUT_Z,7.3,4.75,3.3);   // LINE OUT, Switchcraft 11 (filetage 3/8")
+nut(MIDI_X,MIDI_Z,4.6,3,1.8);    // MIDI IN, Amphenol ACJS-MV35-3 (M6)
+{const g=new THREE.Group();g.position.set(USB_X,D-8.9,USB_Z); // USB-C de la Seed, au fond de la découpe
+ const pill=(w,h,r)=>{const sh=new THREE.Shape(),x=w/2-r,y=h/2-r;sh.moveTo(-x,-h/2);sh.lineTo(x,-h/2);sh.absarc(x,-y,r,-Math.PI/2,0);sh.lineTo(w/2,y);sh.absarc(x,y,r,0,Math.PI/2);sh.lineTo(-x,h/2);sh.absarc(-x,y,r,Math.PI/2,Math.PI);sh.lineTo(-w/2,-y);sh.absarc(-x,-y,r,Math.PI,Math.PI*1.5);return sh};
+ const shell=new THREE.Mesh(new THREE.ExtrudeGeometry(pill(8.94,3.26,1.63),{depth:6,bevelEnabled:false,curveSegments:16}),nickel);shell.rotation.x=-Math.PI/2;shell.position.y=-3;g.add(shell);
+ const mouth=new THREE.Mesh(new THREE.ShapeGeometry(pill(8.2,2.56,1.28),16),hole);mouth.rotation.x=-Math.PI/2;mouth.position.y=3.02;g.add(mouth);
+ const tg=new THREE.Mesh(new THREE.BoxGeometry(5.6,.3,.7),new THREE.MeshStandardMaterial({color:0x2a2a2a,roughness:.6}));tg.position.y=2.9;g.add(tg);
+ S.add(g)}
+const footMat=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.95});
+for(const x of [16,W-16])for(const y of [16,D-16]){const f=new THREE.Mesh(new THREE.CylinderGeometry(5,5,3,32).rotateX(Math.PI/2),footMat);f.position.set(x,y,-.5);S.add(f)}
+
+// ---------------------------------------------------- boîtier (le vrai STL envoyé à JLC3DP, converti en module)
+import('./boitier.js').then(({P:pb,I:ib,I32})=>{const bin=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer;
+ let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bin(pb)),3));geo.setIndex(new THREE.BufferAttribute(I32?new Uint32Array(bin(ib)):new Uint16Array(bin(ib)),1));
+ geo=geo.toNonIndexed();geo.computeVertexNormals(); // arêtes vives, comme la pièce imprimée
+ const m=new THREE.Mesh(geo,resin);m.castShadow=true;m.receiveShadow=true;S.add(m);msg.remove()}).catch(()=>{msg.textContent='Le boîtier n’a pas pu être chargé.'});
+
+// ---------------------------------------------------- vues
+const target=new THREE.Vector3(0,26,0);controls.target.copy(target);
+const VIEWS={trois:[175,190,270],face:[0,300,170],dessus:[0,430,12],cote:[400,120,10],arriere:[-150,130,-300]};
+let anim=null;
+function view(name,instant){const to=new THREE.Vector3(...VIEWS[name]),narrow=innerWidth<innerHeight;if(narrow)to.multiplyScalar(1.55);
+ if(instant){camera.position.copy(to);controls.target.copy(target);controls.update();return}
+ anim={from:camera.position.clone(),to,t0:performance.now(),tf:controls.target.clone()}}
+document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>{rot(false);view(b.dataset.v)});
+const rotB=document.getElementById('rot');
+function rot(on){controls.autoRotate=on;rotB.setAttribute('aria-pressed',on)}
+rotB.onclick=()=>rot(!controls.autoRotate);
+view('trois',true);
+
+// ---------------------------------------------------- interaction : tourner les boutons, appuyer sur les flèches
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let drag=null;
+function pick(e){const r=renderer.domElement.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+ return ray.intersectObjects(top.children,true).find(h=>h.object.userData.knob||h.object.userData.btn)}
+app.addEventListener('pointerdown',e=>{const h=pick(e);if(!h)return;e.stopPropagation();rot(false);
+ if(h.object.userData.knob){drag={k:h.object.userData.knob,y:e.clientY,id:e.pointerId};app.setPointerCapture(e.pointerId)}
+ else press(h.object.userData.btn)},true);
+app.addEventListener('pointermove',e=>{if(drag&&e.pointerId===drag.id){const k=drag.k;k.v=Math.max(0,Math.min(1,k.v+(drag.y-e.clientY)/260));drag.y=e.clientY;k.g.rotation.z=-(k.v-.5)*1.5*Math.PI;ST.pop=k.pi;ST.popT=performance.now()+2000}
+ else{renderer.domElement.style.cursor=pick(e)?'pointer':''}},true);
+const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+app.addEventListener('pointerup',endDrag,true);app.addEventListener('pointercancel',endDrag,true);
+app.addEventListener('wheel',e=>{const h=pick(e);if(h&&h.object.userData.knob){e.preventDefault();e.stopPropagation();const k=h.object.userData.knob;k.v=Math.max(0,Math.min(1,k.v-Math.sign(e.deltaY)*.03));k.g.rotation.z=-(k.v-.5)*1.5*Math.PI;ST.pop=k.pi;ST.popT=performance.now()+2000}},{capture:true,passive:false});
+function press(id){const c=btns[id];c.position.z=.9;setTimeout(()=>c.position.z=1.6,140);
+ const now=performance.now();if(ST.pop>=0&&now<ST.popT){ST.popT=0;if(id!=='back')return}
+ if(id==='left')ST.slot=(ST.slot+15)%16;if(id==='right')ST.slot=(ST.slot+1)%16;
+ if(id==='up')ST.mode=(ST.mode+1)%3;if(id==='down')ST.mode=(ST.mode+2)%3}
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+renderer.setAnimationLoop(()=>{if(anim){const t=Math.min(1,(performance.now()-anim.t0)/700),e=t<.5?2*t*t:1-(-2*t+2)**2/2;camera.position.lerpVectors(anim.from,anim.to,e);controls.target.lerpVectors(anim.tf,target,e);if(t>=1)anim=null}
+ controls.update();drawScreen();renderer.render(scene,camera)});
+</script>
+</body>
+</html>
