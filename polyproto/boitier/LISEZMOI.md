@@ -21,3 +21,8 @@ Une seule pièce, 212 × 155 × 50 mm, 28 mm de haut à l'avant, pente de 8°. L
 Tout est réglable en haut de `polyproto-boitier.scad` (OpenSCAD) : angle, hauteur avant, épaisseurs, positions et diamètres des prises.
 
 **À contrôler sur la première carte montée** : la hauteur de la prise USB-C (`USB_Z = 24.6`, calculée pour le corps des potentiomètres de 7,45 mm et des barrettes femelles de 8,5 mm). Si elle tombe un peu à côté, change `USB_Z` et réexporte.
+
+## Révision après la vérification de JLC3DP (décembre 2026)
+
+- **Mur trop mince sous « MIDI IN » :** le creux intérieur rond de 20 mm derrière le jack MIDI passait sous l'inscription gravée de 0,6 mm : il ne restait que 0,4 mm (minimum SLA : 0,8 mm). Le creux est maintenant un carré de 14,5 mm (le corps carré de l'ACJS-MV35-3 + jeu) et l'inscription est descendue de 1,5 mm. Plus aucun mur sous 1,0 mm (le mur de 1 mm voulu devant le jack).
+- **Coins arrondis :** les 4 coins verticaux du boîtier ont un rayon de 4 mm (`CORNER_R`), l'épaisseur du mur : il garde ses 4 mm dans les coins.
