@@ -33,7 +33,7 @@ Jack LINE OUT : jack mono 6,35 mm de panneau déjà en stock (filetage 3/8" ou M
 
 | Pièce | Où | Qté |
 |---|---|---|
-| Electrosmith Daisy Seed 3, 65 Mo, avec broches | Moog Audio ou Electrosmith | 2 |
+| Electrosmith Daisy Seed 3, 65 Mo, avec broches | Moog Audio ou Electrosmith (payé 118 $ US pour 3, soit ~39 $ chacune) | 2 |
 | Écran OLED 0,96" I2C blanc SSD1306, 128 × 64, 4 broches **GND, VCC, SCL, SDA** (ordre de J1) | [Amazon.ca, IZOKEE, lot de 3](https://www.amazon.ca/dp/B076PDVFQD) (commandé) | 2 (+1 de rechange) |
 
 ## Encore à acheter
