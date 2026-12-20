@@ -19,6 +19,7 @@ Synthé virtual analog polyphonique 4 voix, volontairement simple, sur **Daisy S
 | [`boitier/`](boitier/LISEZMOI.md) | Boîtier imprimé d'une pièce : STL et source OpenSCAD |
 | [`simulateur/`](simulateur/index.html) | Simulateur web jouable : même moteur et mêmes écrans que le firmware, façade aux vraies cotes (`v1.html` : copie figée de la v1, `index.html` : suit la v2) |
 | [`vue-3d/`](vue-3d/) | Vue 3D de la machine (three.js) : le vrai boîtier (STL converti en `boitier.js`), la façade, les boutons, l'écran et les prises arrière aux cotes du .scad. Ouvrir `index.html` avec un petit serveur local |
+| [`vue-3d-led/`](vue-3d-led/) | Essai de vue 3D : encodeurs façon Sinecraft (18 mm, 26 mm pour le CUTOFF) et arcs de LED sous la façade (11 LED sur 270°, 15 autour du CUTOFF), qui éclairent par des trous de 1,5 mm. La version originale reste dans `vue-3d/` |
 | [`COMMANDE.md`](COMMANDE.md) | Ce qui a été commandé pour le premier prototype (JLCPCB, JLC3DP, DigiKey avec liens), ce qui reste à acheter, câblage des JST |
 
 Statut : **prototype v1 commandé le 13 décembre 2026** (2 appareils), pas encore monté. Les connexions, le contrôle de KiCad et le firmware sont vérifiés ; le son, le MIDI et la mécanique restent à confirmer sur la première carte.
