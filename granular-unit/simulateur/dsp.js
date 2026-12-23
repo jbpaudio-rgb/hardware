@@ -7,9 +7,6 @@ const DEF=[.75,0,1,.6,0,0,0,.95, .6,.62,.12,.5,0,0,.5,0, .4,.15,.6,.4,.12,.5,.1,
 const SLN=[1,2,3,4,6,8,12,16,24,32];
 const GCH=[[12,-12],[7,12,-5],[4,7,12],[3,7,12],[5,7,12]];
 const RCH=[[0,0,12,12,-12,24],[0,7,12,19,-12,24],[0,3,7,12,15,-12],[0,4,7,12,16,-12],[0,5,7,12,17,-5],[0,3,7,10,14,-12],[0,4,7,11,14,-12],[0,2,7,9,14,-12],[0,1,6,7,13,-12],[0,6,11,17,22,-13]];
-// horloge : divisions en temps (1 = une noire)
-const DIVM=[32,16,8,4,3,2,1.5,1,.75,.5,1/3,.25,1/6,.125],DIVT=[1/8,1/6,1/4,1/3,3/8,1/2,2/3,3/4,1,1.5,2],DIVG=[1/8,1/6,1/4,1/3,1/2,1,2];
-const pres=(L,x)=>L.reduce((a,b)=>Math.abs(Math.log(b/x))<Math.abs(Math.log(a/x))?b:a);
 const at=(L,v)=>L[Math.min(L.length-1,v*L.length|0)];
 class GrainDSP{
  constructor(sr){
@@ -22,15 +19,10 @@ class GrainDSP{
   this.hc=1;this.hl=0;this.hr=0;this.rp=0;this.gt=0;this.go=1;this.gs=1;this.tl=[0,0];
   this.dn=Math.ceil(sr*1.3);this.eL=new Float32Array(this.dn);this.eR=new Float32Array(this.dn);this.ei=0;this.et=sr*.3;this.sh=0;this.el=0;this.er=0;
   const k=sr/48000;this.dl=[2473,3109,3677,4421].map(n=>new Float32Array(Math.round(n*k)));this.di=[0,0,0,0];this.df=[0,0,0,0];this.ap=[347,563].map(n=>new Float32Array(Math.round(n*k)));this.ai=[0,0];
-  this.bt=0;this.arm=0;this.kp=0;this.kn=0;this.p={sync:0,bpm:120,smod:1,srec:1,tst:0,on:0,vol:.5,v:[...DEF],D:[[],[],[],[]],mr:[.4,.5,.3,.5],ms:[0,3,4,6],by:[0,0,0,0,0],freeze:0,play:1,scat:0,stut:0,touch:-1,env:0,gch:0,gam:0,mute:0};
+  this.p={on:0,vol:.5,v:[...DEF],D:[[],[],[],[]],mr:[.4,.5,.3,.5],ms:[0,3,4,6],by:[0,0,0,0,0],freeze:0,play:1,scat:0,stut:0,touch:-1,env:0,gch:0,gam:0,mute:0};
  }
  cmd(m){if((m.load||m.c==='undo'||m.c==='wipe')&&this.st>1&&this.p.on)this.pend=m;else this.exec(m)}
  exec(m){
-  if(m.c==='start'){this.bt=0;this.gn=-1;if(this.st>1){this.u=0;this.sl=-1;if(this.st===2)this.w=0}return}
-  if(m.c==='beat'){let d=m.b-this.bt;d-=Math.round(d/4)*4;if(Math.abs(d)>.12)this.bt+=d;else this.bt+=d*.25;if(this.bt<0)this.bt+=4;return}
-  // cale sur la mesure : REC attend le prochain premier temps
-  if(m.c==='rec'&&!m.now&&this.p.sync&&this.p.srec&&(this.st===0||this.st===1)){this.arm^=1;return}
-  if(m.c==='wipe'||m.c==='undo'||m.load)this.arm=0;
   if(m.load){const [a,b]=m.load,n=Math.min(a.length,this.max);this.B.fill(0);this.C.fill(0);this.B.set(a.subarray(0,n));this.C.set((b||a).subarray(0,n));this.len=n;this.st=2;this.w=this.u=this.r=0;this.uN=0;this.seam();this.peaks()}
   else if(m.c==='rec'){
    if(this.st===0){this.len=0;this.w=0;this.pk.fill(0);this.uN=0;this.st=1}else if(this.st===1)this.close();
@@ -45,7 +37,7 @@ class GrainDSP{
  // tous les 32 echantillons : modulateurs, puis valeur reelle des 40 reglages
  ctl(){
   const p=this.p,sr=this.sr,R=Math.random;
-  for(let i=0;i<4;i++){const f=.02*Math.pow(1500,p.mr[i]);let q,nw=0;if(p.sync&&p.smod){q=this.bt/at(DIVM,p.mr[i]);q-=Math.floor(q);nw=q<this.mp[i]?1:0}else{q=this.mp[i]+f*CT/sr;if(q>=1){q-=1;nw=1}}this.mp[i]=q;const s=p.ms[i];let y;
+  for(let i=0;i<4;i++){const f=.02*Math.pow(1500,p.mr[i]);let q=this.mp[i]+f*CT/sr,nw=0;if(q>=1){q-=1;nw=1}this.mp[i]=q;const s=p.ms[i];let y;
    if(nw){this.mh[i]=this.mt[i];this.mt[i]=R()*2-1;this.mx[i]=3.93*this.mx[i]*(1-this.mx[i])}
    if(s===0)y=Math.sin(TAU*q);else if(s===1)y=1-2*q;else if(s===2)y=q<.5?1:-1;else if(s===3)y=this.mt[i];
    else if(s===4){const c=.5-.5*Math.cos(Math.PI*q);y=this.mh[i]+(this.mt[i]-this.mh[i])*c}else if(s===5)y=this.mx[i]*2-1;else y=Math.min(1,this.env*3.2);
@@ -55,13 +47,13 @@ class GrainDSP{
   // detentes : -1, 0 et +1 restent justes
   const d=(e[X.SPEED]-.5)*4;this.sp=Math.abs(d-1)<.05?1:Math.abs(d+1)<.05?-1:Math.abs(d)<.05?0:d;
   this.wt+=(this.wn-this.wt)*.02;if(R()<.01)this.wn=R()*2-1;this.wp+=CT/sr*TAU*5.3;const w=e[X.WOW]*e[X.WOW];this.wow=1+w*(.35*this.wt+.06*Math.sin(this.wp));
-  this.size=sr*.006*Math.pow(110,e[X.SIZE]);const ov=.12*Math.pow(100,e[X.DENS]);this.gap=this.size/ov;this.gq=0;if(p.sync&&!p.scat){const z=this.gap/sr*p.bpm/60;if(z>.09){this.gq=pres(DIVG,z);this.gap=Math.max(32,this.gq*60/p.bpm*sr)}}if(p.scat)this.gap=Math.min(this.gap,sr*.012);this.gG=p.scat?.6:ov<2?1:Math.pow(2/ov,.6);
-  if(!this.gq&&this.next>1e8)this.next=0;const n=24+Math.round(e[X.NOTE]*48),C=at(RCH,e[X.CHORD]);this.cg=Math.pow(.001,1/(.6+Math.pow(e[X.DECAY],2)*40));
+  this.size=sr*.006*Math.pow(110,e[X.SIZE]);const ov=.12*Math.pow(100,e[X.DENS]);this.gap=this.size/ov;if(p.scat)this.gap=Math.min(this.gap,sr*.012);this.gG=p.scat?.6:ov<2?1:Math.pow(2/ov,.6);
+  const n=24+Math.round(e[X.NOTE]*48),C=at(RCH,e[X.CHORD]);this.cg=Math.pow(.001,1/(.6+Math.pow(e[X.DECAY],2)*40));
   for(let j=0;j<6;j++){const f=440*Math.pow(2,(n+12+C[j]-69+(j%2?1:-1)*e[X.DETUN]*e[X.DETUN]*(.2+j*.12))/12);this.cd[j]+=(cl(sr/f,8,4000)-this.cd[j])*(this.cd[j]?.25:1)}
   this.dmp=.04+.9*Math.pow(1-e[X.DAMP],1.5);const cu=e[X.CUT]-.5;this.hp=cu>.02;this.ff=2*Math.sin(Math.PI*Math.min(.16,(cu>0?20*Math.pow(300,cu*2):Math.abs(cu)<.02?9000:9000*Math.pow(.008,-cu*2))/sr));this.fq=1-.93*e[X.RESO];
   this.lv=Math.pow(2,1+15*Math.pow(1-e[X.CRUSH],1.6));this.hz=1+Math.pow(e[X.RATE],2)*60;this.rf=e[X.RING]<.01?0:12*Math.pow(300,e[X.RING])/sr;
   if((this.gt-=CT)<=0){this.gt=sr*(.03+R()*.12);this.go=R()<e[X.GATE]*.85?0:1}
-  this.eT=sr*.008*Math.pow(150,e[X.TIME]);if(p.sync&&this.eT>sr*.045){const q=60/p.bpm*sr;let d=pres(DIVT,this.eT/q)*q;while(d>sr*1.25)d/=2;this.eT=d}this.fb=.55+.44*e[X.TAIL];this.tc=1-Math.exp(-TAU*(250*Math.pow(60,e[X.TONE]))/sr)}
+  this.eT=sr*.008*Math.pow(150,e[X.TIME]);this.fb=.55+.44*e[X.TAIL];this.tc=1-Math.exp(-TAU*(250*Math.pow(60,e[X.TONE]))/sr)}
  grain(){
   const p=this.p,e=this.e,v=this.v.find(q=>!q.on),R=Math.random;if(!v)return;const L=this.len;
   let s=this.semi,spr=Math.pow(e[X.SPRAY],2.5)*L*.5,pan=(R()*2-1)*cl(e[X.SPRAY]*1.6+e[X.STACK]*.5),n=this.size*(1+(R()-.5)*e[X.SPRAY]),d=R()<e[X.BACK]?-1:1,wr=(e[X.WARP]-.5)*2;
@@ -75,9 +67,6 @@ class GrainDSP{
   for(let k=0;k<N;k++){
    const x=I?I[k]:0,x2=p.mono||!J?x:J[k];this.g+=((p.on?p.vol*p.vol*1.7:0)-this.g)*.001;
    if(!p.on&&this.g<1e-5){OL[k]=OR[k]=0;continue}
-   if(p.sync){const o=this.bt;this.bt+=p.bpm/60/sr;const n=Math.floor(this.bt);
-    if(n!==Math.floor(o)){if(n%4===0&&this.arm){this.arm=0;this.exec({c:'rec',now:1});if(this.st===1)this.u=0}if(n>=256)this.bt-=256;this.kp=1;this.kf=0}
-    if(this.gq){const g=Math.floor(this.bt/this.gq);if(g!==this.gn){this.gn=g;this.next=0}}}else this.arm=0;
    if(--this.c<=0){this.c=CT;this.ctl()}
    // --- enregistrement
    if(this.st===1){this.recG+=(1-this.recG)*.004;B[this.w]=x*this.recG;C[this.w]=x2*this.recG;const a=Math.max(Math.abs(x),Math.abs(x2)),q=this.w>>10;if(a>this.pk[q])this.pk[q]=a;if(++this.w>=this.max)this.close()}
@@ -97,13 +86,13 @@ class GrainDSP{
      const n=by[0]?1:at(SLN,e[X.SLICE]),z=wL/n,s=Math.min(n-1,this.u/z|0);
      if(s!==this.sl){this.sl=s;const R=Math.random;this.to=R()<e[X.SHUF]&&!by[0]?(R()*n|0)-s:0;this.rep=R()<e[X.STUT]&&!by[0]?[2,3,4,8,16][R()*5|0]:1}
      let q=this.u-s*z;if(this.rep>1)q%=z/this.rep;nr=wA+(s+this.to)*z+q;
-     if(p.stut){const K=this.sk||(this.sk={o:this.r,q:0,n:0,L:p.sync?sr*30/p.bpm:Math.max(sr*.03,Math.min(sr*.5,wL/8))});nr=K.o+K.q;K.q+=this.spd<0?-1:1;if(Math.abs(K.q)>=K.L){K.q=0;if(++K.n%4===0)K.L=Math.max(sr*.012,K.L/2)}}else this.sk=null;
+     if(p.stut){const K=this.sk||(this.sk={o:this.r,q:0,n:0,L:Math.max(sr*.03,Math.min(sr*.5,wL/8))});nr=K.o+K.q;K.q+=this.spd<0?-1:1;if(Math.abs(K.q)>=K.L){K.q=0;if(++K.n%4===0)K.L=Math.max(sr*.012,K.L/2)}}else this.sk=null;
      if(Math.abs(nr-this.r-this.spd)>48){this.ro=this.r;this.xf=1}}
     this.r=nr;let t=this.rd(nr),t2=this.yr;if(this.xf>0){this.ro+=this.spd;const z=this.rd(this.ro);t=t*(1-this.xf)+z*this.xf;t2=t2*(1-this.xf)+this.yr*this.xf;this.xf-=1/200}
     const mo=Math.min(1,Math.abs(this.spd)*6);if(p.touch<0){t*=mo;t2*=mo}
     // --- GRAIN
     let gl=0,gr=0;const gw=by[1]&&!p.scat?0:p.scat?1:Math.max(e[X.MIX],p.freeze||p.touch>=0||Math.abs(this.sp)<.1?.85:0);this.gm+=(gw-this.gm)*.002;
-    if(go&&--this.next<=0){if(this.gm>.002||gw>0)this.grain();if(this.gq)this.next=1e9;else this.next=this.gap*(1+(Math.random()-.5)*Math.min(1.6,e[X.SPRAY]*2.4+(p.scat?1.4:0)))}
+    if(go&&--this.next<=0){if(this.gm>.002||gw>0)this.grain();this.next=this.gap*(1+(Math.random()-.5)*Math.min(1.6,e[X.SPRAY]*2.4+(p.scat?1.4:0)))}
     for(const v of this.v){if(!v.on)continue;const t=v.i/v.n;let a;
      if(v.e===0)a=.5-.5*Math.cos(TAU*t);else if(v.e===1)a=Math.min(1,t*40)*Math.exp(-5*t)*(1-t)*1.5;else if(v.e===2){const u=1-t;a=Math.min(1,u*40)*Math.exp(-5*u)*(1-u)*1.5}else a=Math.min(1,t*16,(1-t)*16)*.7;
      const s=this.rd(v.x)*a;gl+=s*v.gl;gr+=this.yr*a*v.gr;v.x+=v.d;v.d*=v.k;if(++v.i>=v.n)v.on=0}
@@ -140,19 +129,16 @@ class GrainDSP{
     for(let j=0;j<4;j++){const h=(j===0?s+c:j===1?u+d:j===2?s-c:u-d)*.5*this.fb;df[j]+=(h-df[j])*Math.min(.9,this.tc*1.3);D[j][di[j]]=df[j]+m*.6+1e-20;if(++di[j]>=D[j].length)di[j]=0}
     const dk=1-e[X.DUCK]*Math.min(1,this.env*5);l=l*(1-w*w*.8)+(a*(1-ro*.7)+(a0+a2*.7)*ro)*w*dk;r=r*(1-w*w*.8)+(b*(1-ro*.7)+(a1+a3*.7)*ro)*w*dk}
    this.dry+=((p.mute?0:p.mon===1||(this.st&1)&&p.mon!==2?.7:0)-this.dry)*.002;
-   l=Math.tanh((l+x*this.dry)*this.g*1.15);r=Math.tanh((r+x2*this.dry)*this.g*1.15);if(p.sync&&p.tst){// boite a rythmes d'essai, dans l'air et jamais dans IN
-    this.kp*=.99985;this.kf+=(45+140*Math.pow(this.kp,9))/sr;const h=(this.bt+.5)%1/(p.bpm/60),y=(Math.sin(TAU*this.kf)*this.kp*this.kp*.5+(Math.random()-.5)*Math.exp(-h*70)*.35)*this.g;l+=y;r+=y}
-   if(l!==l||r!==r){l=r=0;this.heal()}
+   l=Math.tanh((l+x*this.dry)*this.g*1.15);r=Math.tanh((r+x2*this.dry)*this.g*1.15);if(l!==l||r!==r){l=r=0;this.heal()}
    OL[k]=l;OR[k]=r;const a=Math.max(Math.abs(l),Math.abs(r));if(a>mx)mx=a}
   this.lvl=Math.max(mx,this.lvl*.92)}
  heal(){for(const A of [...this.cb,...this.dl,...this.ap,this.eL,this.eR,this.cl,this.f,this.df,this.tl])A.fill(0);this.el=this.er=this.env=0}
  report(){
   const n=this.st===1?this.w:this.len,w=new Float32Array(128),K=Math.max(1,Math.ceil(n/NB)),f=v=>((v/n)%1+1)%1;
   if(n)for(let x=0;x<128;x++){let a=Math.floor(x*K/128),b=Math.max(a+1,Math.floor((x+1)*K/128)),m=0;for(;a<b;a++)if(this.pk[a]>m)m=this.pk[a];w[x]=m}
-  return{st:this.st,bt:this.bt,arm:this.arm,t:n/this.sr,r:n?f(this.r):0,w:n?this.w/n:0,lvl:this.lvl,wave:w,e:Array.from(this.e),m:[...this.m],g:this.v.filter(v=>v.on).map(v=>[f(v.x),v.i/v.n,v.s,v.y])}}
+  return{st:this.st,t:n/this.sr,r:n?f(this.r):0,w:n?this.w/n:0,lvl:this.lvl,wave:w,e:Array.from(this.e),m:[...this.m],g:this.v.filter(v=>v.on).map(v=>[f(v.x),v.i/v.n,v.s,v.y])}}
 }
-globalThis.GrainDSP=GrainDSP;const DIVN=['8 MES','4 MES','2 MES','1 MES','3/4','1/2','1/4.','1/4','1/8.','1/8','1/8T','1/16','1/16T','1/32'],tim=(v,b)=>{const t=.008*Math.pow(150,v),q=60/b;if(t<=.045)return'';let d=pres(DIVT,t/q);while(d*q>1.25)d/=2;return['1/32','1/16T','1/16','1/8T','1/16.','1/8','1/4T','1/8.','1/4','1/4.','1/2'][DIVT.indexOf(d)]};
-globalThis.MIET={IDS,X,DEF,SLN,DIVN,at,tim};
+globalThis.GrainDSP=GrainDSP;globalThis.MIET={IDS,X,DEF,SLN};
 if(typeof registerProcessor==='function')registerProcessor('miettes',class extends AudioWorkletProcessor{
  constructor(){super();this.d=new GrainDSP(sampleRate);this.n=0;this.port.onmessage=e=>e.data.p?this.d.p=e.data.p:this.d.cmd(e.data)}
  process(i,o){const a=i[0];this.d.process(a&&a[0],a&&a[1],o[0][0],o[0][1]||new Float32Array(128));if((this.n+=128)>1700){this.n=0;this.port.postMessage(this.d.report())}return true}});

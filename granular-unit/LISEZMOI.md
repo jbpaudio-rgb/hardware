@@ -7,8 +7,7 @@ Looper granulaire stéréo sur **Daisy Seed3 65 MB** : un anneau tactile autour 
 - Son : TAPE → GRAIN → RESON → BREAK → SPACE, 40 réglages, 4 modulateurs
 - Jeu : REC, PLAY, FREEZE, STUTTER, SCATTER, MUTATE, SNAP, UNDO
 - MORPH : 4 scènes A, B, C, D sur l'anneau ; tenir SNAP et toucher une lettre y range le son en cours
-- MIDI IN 3,5 mm (TRS type A, isolé) : la machine suit l'horloge, START et STOP. STUTTER, écho, modulateurs et grains espacés tombent sur le temps ; REC se ferme sur une mesure complète
-- Prises : MIDI IN, IN L, IN R, OUT L, OUT R (jacks mono 6,35 mm), USB-C de la Daisy, interrupteur POWER
+- Prises : IN L, IN R, OUT L, OUT R (jacks mono 6,35 mm), USB-C de la Daisy, interrupteur POWER
 - Écran OLED 2,42" 128 × 64, 9 encodeurs, 1 potentiomètre de volume, 27 touches tactiles, aucune LED
 
 | Dossier | Contenu |
@@ -25,6 +24,6 @@ Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son e
 Avant de commander les cartes :
 
 1. Mesurer l'épaisseur de l'écran et la longueur de sa prise (si elle fait 14 mm, il reste environ 1,4 mm avec un support).
-2. Mesurer un jack 6,35 mm et un jack MIDI 3,5 mm reçus.
+2. Mesurer un jack reçu.
 3. Essayer la Daisy avec l'écran.
 4. Ensuite seulement, exporter les fichiers de fabrication JLCPCB.

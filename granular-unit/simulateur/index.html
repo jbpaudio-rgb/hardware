@@ -42,38 +42,36 @@ svg.a{display:block;overflow:visible;touch-action:none;cursor:pointer;border-rad
 .in{margin-top:40px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .in h2{font-size:21px;margin:0 8px 0 0;font-weight:800}
 .in button{min-height:48px;padding:0 18px;border-radius:24px;border:2px solid var(--ink);background:none;font-weight:700}
-.tp{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700}.tp span{min-width:88px}.tp input{width:150px;height:48px;accent-color:var(--ink)}
 .in button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin-top:34px}
 .notes h2{font-size:21px;line-height:1.2;margin:0 0 6px;font-weight:800}.notes p{margin:0}
 </style>
-<section class="in"><h2>Donner un son</h2><button id="sP" aria-pressed="false">Guitare d'essai dans IN</button><button id="sM" aria-pressed="false">Micro dans IN</button><button id="sB" aria-pressed="false">Boîte à rythmes dans MIDI IN</button><label class="tp"><span id="bpmT">Tempo 120</span><input type="range" id="bpm" min="60" max="180" value="120"></label><button id="sF">Mettre un fichier dans la boucle</button><input type="file" id="file" accept="audio/*" hidden></section>
+<section class="in"><h2>Donner un son</h2><button id="sP" aria-pressed="false">Guitare d'essai dans IN</button><button id="sM" aria-pressed="false">Micro dans IN</button><button id="sF">Mettre un fichier dans la boucle</button><input type="file" id="file" accept="audio/*" hidden></section>
 <section class="notes">
 <div><h2>L'anneau</h2><p>Un tour, c'est la boucle au complet. Un doigt gratte le son comme une bande. Deux doigts choisissent le morceau qui joue. Deux petits coups ramènent la boucle entière. À la souris, tiens Maj et glisse pour choisir le morceau.</p></div>
 <div><h2>MORPH</h2><p>Allumé, l'anneau fond quatre scènes l'une dans l'autre : A en haut, B à droite, C en bas, D à gauche. Pour y mettre ton propre son, tiens SNAP et touche une lettre. Chaque lettre accroche un peu, donc tu retombes pile dessus.</p></div>
 <div><h2>Les cinq blocs</h2><p>Le son passe par TAPE, GRAIN, RESON, BREAK, puis SPACE. Touche un bloc et les huit encodeurs de gauche deviennent ses réglages, placés à l'écran comme sur la machine. Le même bloc une deuxième fois montre la boucle en grand. Tiens un bloc pour le couper. Appuie sur un encodeur pour le remettre à zéro.</p></div>
 <div><h2>MOD</h2><p>Quatre modulateurs peuvent bouger n'importe lequel des 40 réglages. Touche MOD pour régler leur vitesse (en haut) et leur forme (en bas). Ensuite touche un bloc et tourne : tu règles la force du modulateur. MENU choisit lequel, de M1 à M4. MOD encore pour sortir.</p></div>
 <div><h2>Les gestes</h2><p>FREEZE, STUTTER, SCATTER et SNAP : un petit coup les laisse allumés, tenus ils lâchent avec ton doigt. SNAP prend une photo de la machine : va aussi loin que tu veux, elle revient d'un coup. Tiens SNAP et touche A, B, C ou D sur l'anneau pour ranger ton son sur cette lettre. MUTATE dérègle le bloc choisi, et tenu, il dérègle tout.</p></div>
-<div><h2>MIDI IN</h2><p>Branche une boîte à rythmes ou un séquenceur et Miettes suit son tempo. STUTTER, l'écho, les modulateurs et les grains espacés tombent sur le temps. START relance la boucle au début, STOP l'arrête. REC attend le début de la mesure et se ferme sur une mesure complète. Pas de machine sous la main ? Touche « Boîte à rythmes dans MIDI IN ». Les réglages sont dans MENU, SYNC, avec un tempo interne.</p></div>
 <div><h2>Enregistrer</h2><p>REC part, REC encore ferme la boucle, et les suivants ajoutent une couche. UNDO enlève la dernière couche ou la remet. Tenu une seconde, il vide la mémoire. Un instrument mono va dans IN L : choisis alors ENTREE MONO L dans MENU, SYSTEME. Au clavier : R, P, F, T, S, M, N et U pour les huit touches rondes, 1 à 5 pour les blocs, 6 pour MOD.</p></div>
 </section></main>
 <script src="dsp.js"></script><script src="presets.js"></script>
 <script>{
-const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,R=Math.random,{IDS,X,DEF,SLN,DIVN,at,tim}=MIET;
-const BLK=['TAPE','GRAIN','RESON','BREAK','SPACE'],SHP=['ONDE','RAMPE','CARRE','HASAR','DERIV','CHAOS','SUIVI'],PAGES=['MAIN','TEXTURES','SONS','SCENES','GRAINS','SYNC','SYSTEME'],SYN=['OFF','INTERNE','MIDI'];
+const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,R=Math.random,{IDS,X,DEF,SLN}=MIET;
+const BLK=['TAPE','GRAIN','RESON','BREAK','SPACE'],SHP=['ONDE','RAMPE','CARRE','HASAR','DERIV','CHAOS','SUIVI'],PAGES=['MAIN','TEXTURES','SONS','SCENES','GRAINS','SYSTEME'];
 const ENV=['DOUX','PERCU','ENVERS','CARRE'],CH=['OCTAVES','QUINTES','MAJEUR','MINEUR','SUS'],GAM=['DEMI-TONS','QUINTES','OCTAVES','LIBRE'],ECO=['AUTO','ON','OFF'],SONS=['BOITE MUSIQUE','VOIX','GUITARE','TAMBOURS'];
 const zero=()=>[0,1,2,3].map(()=>Array(40).fill(0));
 const tex=i=>{const T=TEX[i],v=[...DEF],D=zero();for(const k in T[3])v[X[k]]=T[3][k];for(const [m,k,f] of T[6])D[m][X[k]]=f;return{v,D,mr:[...T[4]],ms:[...T[5]],env:T[1],gch:T[2]}};
 let used=0;const cp=q=>({v:[...q.v],D:q.D.map(d=>[...d]),mr:[...q.mr],ms:[...q.ms],env:q.env,gch:q.gch});
-const S={...tex(1),tex:1,vol:.5,gam:0,mon:0,mono:0,son:0,sync:0,bpm:120,smod:1,srec:1,tst:0,sc:[0,1,10,3].map(tex),by:[0,0,0,0,0],play:1,fz:0,scat:0,stut:0,touch:-1,on:0,mor:0,mpos:-1};
-const KEEP=['v','D','mr','ms','env','gch','tex','vol','gam','mon','mono','son','sc','by','bpm','smod','srec'];
+const S={...tex(1),tex:1,vol:.5,gam:0,mon:0,mono:0,son:0,sc:[0,1,10,3].map(tex),by:[0,0,0,0,0],play:1,fz:0,scat:0,stut:0,touch:-1,on:0,mor:0,mpos:-1};
+const KEEP=['v','D','mr','ms','env','gch','tex','vol','gam','mon','mono','son','sc','by'];
 try{const o=JSON.parse(localStorage.getItem('miettes-2')||'null');if(o&&o.v?.length===40&&o.D?.length===4&&o.sc?.length===4)for(const k of KEEP)if(k in o)S[k]=o[k]}catch(e){}
 let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('miettes-2',JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))}catch(e){}},400)};
 
 /* ---------- audio ---------- */
 let ac,node,local,src,mic,rep={st:2,t:8,r:0,w:0,lvl:0,wave:new Float32Array(128),g:[],e:[...S.v],m:[0,0,0,0]},mode='';
 const send=(m,t)=>{if(local)m.p?local.p=m.p:local.cmd(m);else if(node)node.port.postMessage(m,t||[])};
-const push=()=>{send({p:{on:S.on,vol:S.vol,v:S.v,D:S.D,mr:S.mr,ms:S.ms,by:S.by,freeze:S.fz,play:S.play,scat:S.scat,stut:S.stut,touch:S.touch,env:S.env,gch:S.gch,gam:S.gam,mon:S.mon,mono:S.mono,sync:S.sync?1:0,bpm:S.bpm,smod:S.smod,srec:S.srec,tst:S.tst,mute:mode==='mic'}});save()};
+const push=()=>{send({p:{on:S.on,vol:S.vol,v:S.v,D:S.D,mr:S.mr,ms:S.ms,by:S.by,freeze:S.fz,play:S.play,scat:S.scat,stut:S.stut,touch:S.touch,env:S.env,gch:S.gch,gam:S.gam,mon:S.mon,mono:S.mono,mute:mode==='mic'}});save()};
 function demo(n,sr){const L=Math.round(sr*8);let pn=0;const b=new Float32Array(L),c=new Float32Array(L),hz=m=>440*2**((m-69)/12),PN=[.5,-.5,.2,-.7,.7,-.2],at=(t,f,dur)=>{const o=t*sr|0,N=dur*sr|0,p=n===3?0:PN[pn++%6],gl=Math.min(1,1-p),gr=Math.min(1,1+p);for(let i=0;i<N;i++){const y=f(i/sr,i),j=(o+i)%L;b[j]+=y*gl;c[j]+=y*gr}};
  if(n===0)[76,83,79,86,88,83,81,74,76,79,83,91,88,86,79,81].forEach((m,i)=>at(i*.5+(i%3===2?.03:0),t=>{const w=6.2832*hz(m)*t;return .2*Math.min(1,t*400)*(Math.sin(w)*Math.exp(-2.2*t)+.45*Math.sin(w*2.76)*Math.exp(-6*t)+.2*Math.sin(w*5.4)*Math.exp(-14*t))},2.6));
  else if(n===1)[[50,57,62],[53,60,65],[48,55,64],[50,57,65]].forEach((c,i)=>{const V=[[700,1150,2600],[320,850,2400],[420,2000,2700],[600,1000,2500]][i],y=[[0,0],[0,0],[0,0]];
@@ -104,7 +102,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 
 /* ---------- facade ---------- */
 const st=(o)=>Object.entries(o).map(([k,v])=>`--${k}:${v}`).join(';');
-let H='';[['USB',8,14],['MIDI',45.5,28],['IN L',62,42],['IN R',70,56],['OUT L',82,70],['OUT R',90,84]].forEach(([n,x,m])=>H+=`<div class="a io" ${n==='MIDI'?'id="jM"':n[0]==='I'?`id="j${n[3]}"`:''} style="${st({x:x-3,w:6,mx:m-7,mw:14})}">${n}</div>`);
+let H='';[['USB',8,14],['IN L',62,42],['IN R',70,56],['OUT L',82,70],['OUT R',90,84]].forEach(([n,x,m])=>H+=`<div class="a io" ${n[0]==='I'?`id="j${n[3]}"`:''} style="${st({x:x-3,w:6,mx:m-7,mw:14})}">${n}</div>`);
 // anneau : 12 zones en virgule, comme une helice
 const pol=(r,a)=>[50+r*Math.sin(a),50-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' '),TW=6.28319,NZ=12;
 const seg=i=>{const a=(i-.5)/NZ*TW+.018,b=(i+.5)/NZ*TW-.018,t=.2;return `M${pol(35.5,a-t)}Q${pol(43,a-t*.15)} ${pol(49.5,a)}A49.5 49.5 0 0 1 ${pol(49.5,b)}Q${pol(43,b-t*.15)} ${pol(35.5,b-t)}A35.5 35.5 0 0 0 ${pol(35.5,a-t)}Z`};
@@ -153,21 +151,9 @@ const loadTex=i=>{Object.assign(S,tex(i),{tex:i,by:[0,0,0,0,0]});S.mpos=-1;say(T
 const items=()=>[[],TEX.map((t,i)=>[t[0],i===S.tex?'<':'',null,()=>loadTex(i)]),SONS.map((t,i)=>[t,i===S.son?'<':'',null,()=>loadSon(i)]),
  [...'ABCD'].map((c,i)=>['RANGER EN '+c,'',null,()=>{S.sc[i]=cp(S);say('SCENE '+c)}]).concat([['HASARD x4'.toUpperCase(),'',null,()=>{const q=TEX.map((_,i)=>i).sort(()=>R()-.5);S.sc=q.slice(0,4).map(tex);say('4 SCENES')}]]),
  [['FORME',ENV[S.env],cyc('env',4)],['STACK',CH[S.gch],cyc('gch',5)],['PITCH',GAM[S.gam],cyc('gam',4)]],
- [['SYNC',SYN[S.sync],d=>{S.tst=0;S.sync=(S.sync+d+3)%3;syncUI();if(S.sync===2)midi();if(S.sync)send({c:'start'})}],['TEMPO',(S.sync===2&&!S.tst&&!mt?'--':Math.round(S.bpm)+''),d=>{if(S.sync!==2||S.tst)S.bpm=clamp(Math.round(S.bpm)+d,40,240);syncUI()}],['MODS',S.smod?'CALES':'LIBRES',cyc('smod',2)],['REC',S.srec?'MESURE':'LIBRE',cyc('srec',2)]],
  [['ENTREE',S.mono?'MONO L':'STEREO',cyc('mono',2)],['ECOUTE IN',ECO[S.mon],cyc('mon',3)],['VIDER','',null,()=>{send({c:'wipe'});say('VIDE')}]]][page];
 const press=()=>{tT=-1e9;if(modOn){M=(M+1)%4;return}const L=items();if(!inP){if(L.length){inP=1;edit=0;row=page===1?S.tex:page===2?S.son:0}}else if(L[row][3])L[row][3]();else edit^=1;push()};
-enc('kM','MENU',d=>{tT=-1e9;const q=Math.sign(d);if(modOn){M=(M+q+4)%4;return}for(let n=Math.abs(d);n--;){if(!inP)page=(page+q+7)%7;else{const L=items();if(edit)L[row][2](q);else row=clamp(row+q,0,L.length-1)}}push()},press,()=>{if(edit)edit=0;else{inP=0;page=0}},16);
-
-/* ---------- horloge MIDI ---------- */
-let mt=0,mn=0,ml=0,mAsk=0;
-const syncUI=()=>{$('sB').setAttribute('aria-pressed',!!S.tst);$('jM').classList.toggle('lit',S.sync===2&&(!!S.tst||!!mt));$('bpm').value=S.bpm;$('bpmT').textContent='Tempo '+Math.round(S.bpm)};
-// vraie horloge, si le navigateur donne acces au MIDI
-const midi=async()=>{if(mAsk)return;mAsk=1;try{const a=await navigator.requestMIDIAccess(),h=e=>{const c=e.data[0],n=e.timeStamp;if(S.sync!==2||S.tst)return;
-  if(c===0xFA){mn=0;ml=0;S.play=1;push();send({c:'start'});paint()}else if(c===0xFB){S.play=1;push();paint()}else if(c===0xFC){S.play=0;push();paint()}
-  else if(c===0xF8){mt=n;if(mn%24===0){if(ml){const b=60000/(n-ml);if(b>30&&b<300){S.bpm=Math.abs(b-S.bpm)>8?b:S.bpm+(b-S.bpm)*.25;push()}send({c:'beat',b:mn/24%4})}ml=n;syncUI()}mn++}};
-  const br=()=>{for(const i of a.inputs.values())i.onmidimessage=h};br();a.onstatechange=br}catch(e){mAsk=0;tell("Ce navigateur ne laisse pas entrer le MIDI. Essaie la boîte à rythmes d'essai, plus bas.")}};
-$('sB').onclick=()=>{if(!S.on)return tell("Allume d'abord l'instrument.");S.tst^=1;S.sync=S.tst?2:0;S.play=1;push();if(S.tst){send({c:'start'});tell('La machine suit la batterie. Change le tempo, ou tiens STUTTER.')}say(S.tst?'SYNC MIDI':'SYNC OFF');syncUI();paint()};
-$('bpm').oninput=e=>{S.bpm=+e.target.value;if(!S.sync)say('TEMPO '+S.bpm);push();syncUI()};syncUI();
+enc('kM','MENU',d=>{tT=-1e9;const q=Math.sign(d);if(modOn){M=(M+q+4)%4;return}for(let n=Math.abs(d);n--;){if(!inP)page=(page+q+6)%6;else{const L=items();if(edit)L[row][2](q);else row=clamp(row+q,0,L.length-1)}}push()},press,()=>{if(edit)edit=0;else{inP=0;page=0}},16);
 
 /* ---------- touches ---------- */
 const need=()=>S.on?1:(tell("Allume d'abord l'instrument."),0);
@@ -224,7 +210,7 @@ function wave(now,y0,h,full){
  for(let x=0;x<128;x++){const q=Math.round(Math.sqrt(wv[x])*(h/2-1)),n=inn(x);for(let y=-q;y<=q;y++)if(n?((x+y)&1)||Math.abs(y)===q:y===0&&x%3===0||Math.abs(y)===q&&x%3===0)px(x,c+y)}
  if(rep.st===1)return;const hx=rep.r*127|0;box(hx-1,y0,3,h,0);box(hx,y0,1,h);if(rep.st===3)box(rep.w*127,y0,1,h);
  for(const [x,t,s,y] of rep.g){const z=Math.sin(Math.PI*t)>.6?3:2,Y=clamp(c-s*h/64+(y-.5)*h*.7,y0,y0+h-3);box(x*127-2,Y-1,z+2,z+2,0);box(x*127-1,Y,z,z)}}
-const val=(k,v)=>{const n=IDS[k];if(n==='SPEED'){const d=(v-.5)*4;return 'X'+(Math.abs(Math.abs(d)-1)<.05?Math.sign(d):Math.abs(d)<.05?0:d).toFixed(2)}if(n==='PITCH'){const s=Math.round((v-.5)*48);return(s>0?'+':'')+s}if(n==='SLICE')return''+SLN[Math.min(9,v*10|0)];if(n==='SIZE')return Math.round(6*110**v)+' MS';if(n==='NOTE')return['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][Math.round(v*48)%12]+(1+Math.floor(Math.round(v*48)/12));if(n==='TIME')return S.sync&&tim(v,S.bpm)||Math.round(8*150**v)+' MS';if(n==='CUT')return Math.abs(v-.5)<.02?'OUVERT':v<.5?'LP '+pct((.5-v)*2):'HP '+pct((v-.5)*2);if(n==='WARP'||n==='TILT')return(v>.5?'+':'')+Math.round((v-.5)*200);return pct(v)};
+const val=(k,v)=>{const n=IDS[k];if(n==='SPEED'){const d=(v-.5)*4;return 'X'+(Math.abs(Math.abs(d)-1)<.05?Math.sign(d):Math.abs(d)<.05?0:d).toFixed(2)}if(n==='PITCH'){const s=Math.round((v-.5)*48);return(s>0?'+':'')+s}if(n==='SLICE')return''+SLN[Math.min(9,v*10|0)];if(n==='SIZE')return Math.round(6*110**v)+' MS';if(n==='NOTE')return['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][Math.round(v*48)%12]+(1+Math.floor(Math.round(v*48)/12));if(n==='TIME')return Math.round(8*150**v)+' MS';if(n==='CUT')return Math.abs(v-.5)<.02?'OUVERT':v<.5?'LP '+pct((.5-v)*2):'HP '+pct((v-.5)*2);if(n==='WARP'||n==='TILT')return(v>.5?'+':'')+Math.round((v-.5)*200);return pct(v)};
 // un dessin par famille de reglage
 let ph=0;const wv2=f=>{let o;for(let x=0;x<128;x++){const y=clamp(26-f(x),0,51);if(x)line(x-1,o,x,y);o=y}};
 const DR={fleche(v){ph+=(v-.5)*10;for(let x=-24;x<150;x+=24){const X0=x+((ph%24)+24)%24;for(let y=8;y<46;y++)box(X0+Math.abs(y-27)*(v<.5?.5:-.5),y,5,1)}},
@@ -236,7 +222,7 @@ const DR={fleche(v){ph+=(v-.5)*10;for(let x=-24;x<150;x+=24){const X0=x+((ph%24)
  corde(v,t){for(let j=0;j<6;j++){let o;for(let x=0;x<128;x++){const y=7+j*8+Math.sin(x/128*3.1416*(1+j))*Math.sin(t*20+j)*v*7;if(x)line(x-1,o,x,y);o=y}}},pente(v,t){wv2(x=>{const c=v<.5?v*2*128:(v-.5)*2*128;return(v<.5?x<c:x>c)?14:Math.max(-24,14-Math.abs(x-c)*.9)})},trous(v,t){for(let k=0;k<16;k++)if(Math.abs(Math.sin(k*12.9+Math.floor(t*6)))>v*.85)box(k*8,12,7,30)},derive(v,t){wv2(x=>Math.sin(x*.15+Math.sin(x*.03+t*3)*v*9)*(17-v*6)+Math.sin(t*2+x*.02)*v*8)}};
 const DM='fleche fleche blocs tranches melange trous derive barres blocs points eclate onde pile melange derive barres corde pile corde pente derive pente onde barres pli pli gros gros onde trous pente barres echos echos onde ronds ronds pente barres ronds'.split(' ');
 function gest(i,now){const t=now/1000;let n,q;
- if(i===8){DR.barres(S.vol,t);n='VOLUME';q=pct(S.vol)}else if(sel===5){const m=i%4;let o;for(let x=0;x<128;x++)hist[m][x]!==undefined&&(x&&line(x-1,26-(o||0)*20,x,26-hist[m][x]*20),o=hist[m][x]);n='M'+(m+1)+(i<4?' VITESSE':' FORME');q=i<4?(S.sync&&S.smod?at(DIVN,S.mr[m]):(.02*1500**S.mr[m]).toFixed(2)+'HZ'):SHP[S.ms[m]]}
+ if(i===8){DR.barres(S.vol,t);n='VOLUME';q=pct(S.vol)}else if(sel===5){const m=i%4;let o;for(let x=0;x<128;x++)hist[m][x]!==undefined&&(x&&line(x-1,26-(o||0)*20,x,26-hist[m][x]*20),o=hist[m][x]);n='M'+(m+1)+(i<4?' VITESSE':' FORME');q=i<4?(.02*1500**S.mr[m]).toFixed(2)+'HZ':SHP[S.ms[m]]}
  else{const k=sel*8+i;if(modOn){const d=S.D[M][k];DR[DM[k]](clamp(rep.e[k]),t);n='M'+(M+1)+'>'+NM[k];q=(d>0?'+':'')+Math.round(d*100)}else{DR[DM[k]](S.v[k],t);n=NM[k];q=val(k,S.v[k])}}
  box(0,53,128,11,0);txt(n,2,55);txt(q,126-q.length*6,55)}
 const hist=[[],[],[],[]];
@@ -254,10 +240,8 @@ function oled(now){
  else if(now-tT<1000&&tI>=0)gest(tI,now);
  else if(held.n&&!used&&now-held.n.t>280){noteT=-1e9;txt('SNAP SUR ?',34,28);for(let i=0;i<4;i++){const X0=[61,114,61,8][i],Y0=[8,28,49,28][i];box(X0-3,Y0-3,12,13);txt('ABCD'[i],X0,Y0,0)}}
  else if(page===0&&S.mor&&fing.size){for(let i=0;i<4;i++){const d=Math.abs(((S.mpos*4-i)%4+4)%4),w=Math.max(0,1-Math.min(d,4-d)),X0=[64,104,64,24][i],Y0=[10,32,54,32][i],r=2+w*8;for(let a=0;a<6.28;a+=.1)px(X0+Math.cos(a)*r*1.6,Y0+Math.sin(a)*r);txt('ABCD'[i],X0-2,Y0-3)}const a=S.mpos*TW;line(64,32,64+Math.sin(a)*26,32-Math.cos(a)*13)}
- else if(page===0){if(big&&!modOn){wave(now,10,46,1);const t=rep.st===1||rep.st===3?'REC':!S.play?'STOP':val(0,S.v[0]);txt(t,2,1);if(rep.st)txt(tm(rep.t),90,1);box(0,60,clamp(rep.lvl)*128,3)}else if(rep.st===1){wave(now,12,50);box(0,0,128,10);txt('REC '+tm(rep.t),2,1,0)}else grid(now);if(rep.st===3)box(120,2,5,5,now%600<300?1:0);
-  if(S.sync&&S.play){const X0=big&&!modOn?60:sel===5&&!modOn?2:rep.st===1?64:92,Y0=sel===5&&modOn?13:2,q=Math.floor(rep.bt||0)%4;box(X0-1,Y0-1,24,7,rep.st===1?1:0);for(let i=0;i<4;i++)box(X0+i*6,Y0+(i===q?0:2),i===q?5:2,i===q?5:2,rep.st===1?0:1)}
-  if(rep.arm&&now%500<330){const t=rep.st===1?'FIN A LA MESURE':'REC A LA MESURE';box(64-t.length*3-3,24,t.length*6+6,13,0);box(64-t.length*3-2,25,t.length*6+4,11);txt(t,64-t.length*3,27,0)}}
- else{box(0,0,128,10);txt(PAGES[page],2,1,0);txt(inP?(edit?'EDIT':'>'):page+'/6',inP?(edit?102:120):108,1,0);const L=items(),top=clamp(row-2,0,Math.max(0,L.length-5));
+ else if(page===0){if(big&&!modOn){wave(now,10,46,1);const t=rep.st===1||rep.st===3?'REC':!S.play?'STOP':val(0,S.v[0]);txt(t,2,1);if(rep.st)txt(tm(rep.t),90,1);box(0,60,clamp(rep.lvl)*128,3)}else if(rep.st===1){wave(now,12,50);box(0,0,128,10);txt('REC '+tm(rep.t),2,1,0)}else grid(now);if(rep.st===3)box(120,2,5,5,now%600<300?1:0)}
+ else{box(0,0,128,10);txt(PAGES[page],2,1,0);txt(inP?(edit?'EDIT':'>'):page+'/5',inP?(edit?102:120):108,1,0);const L=items(),top=clamp(row-2,0,Math.max(0,L.length-5));
   L.slice(top,top+5).forEach((it,i)=>{const y=13+i*10,s=inP&&top+i===row;if(s&&!edit)box(0,y-1,128,9);const c=s&&!edit?0:1;txt(it[0],2,y,c);const X0=126-it[1].length*6;if(s&&edit)box(X0-2,y-1,128,9);txt(it[1],X0,y,s&&edit?0:c)})}
  if(S.on&&now-noteT<800&&now-bootT>700){const w=Math.min(128,note.length*6+10);box(64-w/2,22,w,19,0);box(65-w/2,23,w-2,17);txt(note,69-w/2,28,0)}
  for(let i=0;i<8192;i++){const v=fb[i],k=i*4;im.data[k]=v?235:4;im.data[k+1]=v?245:5;im.data[k+2]=v?255:7;im.data[k+3]=255}ox.putImageData(im,0,0)}

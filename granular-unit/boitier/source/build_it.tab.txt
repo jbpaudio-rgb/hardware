@@ -30,13 +30,13 @@
   },
   {
    "name": "Connecteur JST PH 2 broches, traversant",
-   "note": "4 jacks, MIDI et POWER",
-   "count": 6
+   "note": "4 jacks et POWER",
+   "count": 5
   },
   {
    "name": "Câble JST PH 2 broches, environ 15 cm",
    "note": "Une fiche à un bout, fils nus à l'autre",
-   "count": 6
+   "count": 5
   },
   {
    "name": "Patin collant de 12 mm",
@@ -57,7 +57,7 @@
   "Imprimante 3D, plateau de 235 mm ou plus",
   "Fer à souder",
   "Tournevis cruciforme PH1",
-  "Clé pour les écrous des 5 jacks",
+  "Clé pour les écrous des jacks",
   "Petite pince coupante",
   "Multimètre",
   "Règle ou pied à coulisse"
@@ -65,7 +65,7 @@
  "before": [
   {
    "title": "Essaie la Daisy avant de commander",
-   "note": "Les deux cartes sont dessinées (façade v0.3, carte principale v0.5), mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware de Miettes n'est pas encore écrit.\nD'ici là, imprime le boîtier et les capuchons."
+   "note": "Les deux cartes sont dessinées (façade v0.2, carte principale v0.6), mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware de Miettes n'est pas encore écrit.\nD'ici là, imprime le boîtier et les capuchons."
   },
   {
    "title": "Vérifie ton imprimante",
@@ -73,7 +73,7 @@
   },
   {
    "title": "Mesure l'écran, la switch et un jack",
-   "note": "L'écran : 6 mm d'épais au plus, sans compter le connecteur ni les colonnes.\nLe filetage du jack doit passer dans un trou de {coque.jack_d as length:1}, et celui du jack MIDI dans {coque.midi_d as length:1}.\nLa switch doit entrer dans un creux de {porte_switch.pocket_w as length:1} x {porte_switch.pocket_h as length:1}.\nSi une mesure ne va pas, change la cote avant d'imprimer."
+   "note": "L'écran : 6 mm d'épais au plus, sans compter le connecteur ni les colonnes.\nLe filetage du jack doit passer dans un trou de {coque.jack_d as length:1}.\nLa switch doit entrer dans un creux de {porte_switch.pocket_w as length:1} x {porte_switch.pocket_h as length:1}.\nSi une mesure ne va pas, change la cote avant d'imprimer."
   },
   {
    "title": "Imprime d'abord les petites pièces",
@@ -211,14 +211,13 @@
    ]
   },
   {
-   "title": "Soude les fils des cinq jacks",
-   "note": "Un fil à la patte de la pointe, l'autre à la masse.\nVérifie au multimètre lequel va où sur la fiche : les couleurs changent d'une marque à l'autre.\nMets de la gaine sur chaque soudure.\nMIDI, le petit jack 3,5 mm : la bague va à la broche 1 du connecteur J9, la pointe à la broche 2. Le corps reste libre, sans fil.",
+   "title": "Soude les fils des quatre jacks",
+   "note": "Un fil à la patte de la pointe, l'autre à la masse.\nVérifie au multimètre lequel va où sur la fiche : les couleurs changent d'une marque à l'autre.\nMets de la gaine sur chaque soudure.",
    "show": [
     "jack_in_l",
     "jack_in_r",
     "jack_out_l",
-    "jack_out_r",
-    "jack_midi"
+    "jack_out_r"
    ]
   },
   {
@@ -260,16 +259,15 @@
    ]
   },
   {
-   "title": "Visse les cinq jacks au mur",
-   "note": "Enlève l'écrou, passe le jack par l'intérieur, puis remets l'écrou dehors.\nSuis les noms gravés : MIDI, IN L, IN R, OUT L, OUT R.\nSerre sans forcer, c'est du plastique.",
+   "title": "Visse les quatre jacks au mur",
+   "note": "Enlève l'écrou, passe le jack par l'intérieur, puis remets l'écrou dehors.\nSuis les noms gravés : IN L, IN R, OUT L, OUT R.\nSerre sans forcer, c'est du plastique.",
    "moves": [
     {
      "add": [
       "jack_in_l",
       "jack_in_r",
       "jack_out_l",
-      "jack_out_r",
-      "jack_midi"
+      "jack_out_r"
      ],
      "on": "coque",
      "from": "+z",
@@ -373,15 +371,14 @@
   },
   {
    "title": "Branche les jacks et la switch",
-   "note": "Sous la carte, au bord arrière : POWER, MIDI, IN L, IN R, OUT L et OUT R.",
+   "note": "Sous la carte, au bord arrière : POWER, IN L, IN R, OUT L et OUT R.",
    "show": [
     "carte",
     "porte_switch",
     "jack_in_l",
     "jack_in_r",
     "jack_out_l",
-    "jack_out_r",
-    "jack_midi"
+    "jack_out_r"
    ]
   },
   {
@@ -465,7 +462,6 @@
   "jack_in_r",
   "jack_out_l",
   "jack_out_r",
-  "jack_midi",
   "petit_cable"
  ]
 }

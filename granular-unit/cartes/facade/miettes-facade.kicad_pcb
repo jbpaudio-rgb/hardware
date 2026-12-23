@@ -3182,32 +3182,6 @@
     (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp 0b160017-b226-446f-8f69-ce1d4b97348b))
   (gr_poly
     (pts
-      (xy 138.360044 54.508597)
-      (xy 138.787276 53.254464)
-      (xy 139.201562 53.254464)
-      (xy 139.541294 55.2)
-      (xy 139.081473 55.2)
-      (xy 138.95558 54.351339)
-      (xy 138.933147 54.185714)
-      (xy 138.914596 54.044537)
-      (xy 138.87779 54.180691)
-      (xy 138.827008 54.342857)
-      (xy 138.541294 55.183035)
-      (xy 138.178348 55.183035)
-      (xy 137.889955 54.342857)
-      (xy 137.838727 54.180691)
-      (xy 137.802843 54.051922)
-      (xy 137.785714 54.185714)
-      (xy 137.761383 54.351339)
-      (xy 137.635491 55.2)
-      (xy 137.175669 55.2)
-      (xy 137.515848 53.254464)
-      (xy 137.932812 53.254464)
-    )
-
-    (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp 0bf617f1-0eb5-4708-a812-0c51eede87e4))
-  (gr_poly
-    (pts
       (xy 174.446941 132.8)
       (xy 173.670424 132.8)
       (xy 172.890424 131.847934)
@@ -7934,37 +7908,6 @@
     (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp 8887c3cd-6eaf-40f9-9922-9c2bf442649f))
   (gr_poly
     (pts
-      (xy 141.712723 53.370089)
-      (xy 141.907031 53.51116)
-      (xy 142.049776 53.703125)
-      (xy 142.137834 53.942299)
-      (xy 142.167187 54.225892)
-      (xy 142.1375 54.511607)
-      (xy 142.048437 54.751785)
-      (xy 141.904687 54.943415)
-      (xy 141.710044 55.084375)
-      (xy 141.467857 55.171093)
-      (xy 141.22429 55.195678)
-      (xy 141.22429 54.745028)
-      (xy 141.304799 54.738169)
-      (xy 141.437276 54.69866)
-      (xy 141.545089 54.629575)
-      (xy 141.625669 54.528571)
-      (xy 141.676227 54.394419)
-      (xy 141.69308 54.225892)
-      (xy 141.676562 54.059709)
-      (xy 141.627008 53.927232)
-      (xy 141.547433 53.826897)
-      (xy 141.439955 53.757142)
-      (xy 141.307477 53.716294)
-      (xy 141.22429 53.708966)
-      (xy 141.22429 53.258472)
-      (xy 141.47087 53.28337)
-    )
-
-    (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp 890a3463-80d3-4684-b5bb-9c2854182af1))
-  (gr_poly
-    (pts
       (xy 204.64741 130.270803)
       (xy 205.479642 132.8)
       (xy 204.87375 132.8)
@@ -8769,15 +8712,6 @@
     )
 
     (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp a2875d4b-442e-42c4-8c34-1ec0bfadb43e))
-  (gr_poly
-    (pts
-      (xy 140.195758 53.254464)
-      (xy 140.195758 55.2)
-      (xy 139.732812 55.2)
-      (xy 139.732812 53.254464)
-    )
-
-    (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp a38f11ca-94f3-4253-877d-24f62b71a1bf))
   (gr_poly
     (pts
       (xy 167.417946 149.261607)
@@ -9668,25 +9602,6 @@
     )
 
     (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp b21155ed-5ea4-4e7d-9450-fb1b090e9719))
-  (gr_poly
-    (pts
-      (xy 141.181473 55.2)
-      (xy 140.489955 55.2)
-      (xy 140.489955 53.254464)
-      (xy 141.184598 53.254464)
-      (xy 141.34429 53.270589)
-      (xy 141.34429 53.727645)
-      (xy 141.307477 53.716294)
-      (xy 141.152901 53.702678)
-      (xy 140.952901 53.702678)
-      (xy 140.952901 54.751339)
-      (xy 141.150223 54.751339)
-      (xy 141.304799 54.738169)
-      (xy 141.34429 54.726392)
-      (xy 141.34429 55.183566)
-    )
-
-    (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp b2a3dafc-e114-4a9b-b701-ff68369e1de9))
   (gr_poly
     (pts
       (xy 139.990583 93.107377)
@@ -12102,15 +12017,6 @@
     (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp f1f63787-9f19-4049-bed4-c37dc2a67d67))
   (gr_poly
     (pts
-      (xy 142.82433 53.254464)
-      (xy 142.82433 55.2)
-      (xy 142.361383 55.2)
-      (xy 142.361383 53.254464)
-    )
-
-    (stroke (width 0) (type default)) (fill solid) (layer "F.SilkS") (tstamp f21c6ce6-0dfa-457a-9a6b-8d28651cfd08))
-  (gr_poly
-    (pts
       (xy 52.622751 184.586368)
       (xy 52.363665 184.524839)
       (xy 52.106166 184.45697)
@@ -12708,7 +12614,7 @@
     (stroke (width 0.1) (type default)) (layer "Edge.Cuts") (tstamp f87c0d59-4d9a-4ba6-af70-27364a86fbcc))
   (gr_arc (start 261.5 181.5) (mid 259.010408 187.510408) (end 253 190)
     (stroke (width 0.1) (type default)) (layer "Edge.Cuts") (tstamp fa563e91-5242-465a-a418-3ab01b88bf2d))
-  (gr_text "MIETTES facade v0.3   ocTavio 2026" (at 94 182.5) (layer "B.SilkS") (tstamp 752b6dad-64ec-41bc-b1c7-ef4814ea9582)
+  (gr_text "MIETTES facade v0.2   ocTavio 2026" (at 94 182.5) (layer "B.SilkS") (tstamp 752b6dad-64ec-41bc-b1c7-ef4814ea9582)
     (effects (font (size 1.4 1.4) (thickness 0.196)) (justify mirror))
   )
   (gr_text "VERS CARTE PRINCIPALE" (at 172 151) (layer "B.SilkS") (tstamp 7c5c882d-7ae7-4846-9a45-565d3907e759)
@@ -13045,6 +12951,7 @@
         (xy 254.360722 189.146282)
         (xy 253.844209 189.231558)
         (xy 253.323225 189.282871)
+        (xy 252.8 189.3)
       )
     )
     (filled_polygon
