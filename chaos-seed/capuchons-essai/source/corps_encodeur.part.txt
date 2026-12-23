@@ -1,0 +1,17 @@
+partdown 2
+part "Encodeur Alps EC11E" {
+  material "1018 steel"
+  color "#9aa0a8"
+  mass 5 g
+  bought
+  designation "Alps EC11E18244AU"
+
+  // Le corps, puis le manchon de 7 mm où tourne l'axe.
+  sketch case_plan on xy { case = rect(11.7, 12) }
+  case = extrude(case_plan, 4.5)
+  sketch sleeve_plan on xy(4.5) { sleeve = circle(d: 7) }
+  sleeve = extrude(sleeve_plan, 7)
+  sketch hole_plan on xy(11.5) { room = circle(d: 6.2) }
+  room = cut(hole_plan, depth: 9)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,171 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "2.126",
+ "physics": 6,
+ "result": "simulated",
+ "place": "workbench",
+ "design": {
+  "fixed": true
+ },
+ "joints": {
+  "tour1": {
+   "friction": "0.012 N·m"
+  },
+  "tour2": {
+   "friction": "0.012 N·m"
+  },
+  "tour3": {
+   "friction": "0.012 N·m"
+  },
+  "tour1.z": {
+   "spring": "8 N/mm",
+   "rest": 0,
+   "damping": "0.01 N·s/mm"
+  },
+  "tour2.z": {
+   "spring": "8 N/mm",
+   "rest": 0,
+   "damping": "0.01 N·s/mm"
+  },
+  "tour3.z": {
+   "spring": "8 N/mm",
+   "rest": 0,
+   "damping": "0.01 N·s/mm"
+  },
+  "volume_tour": {
+   "friction": "0.01 N·m"
+  }
+ },
+ "grips": {
+  "essai1": {
+   "kind": "claw",
+   "at": [
+    0,
+    0,
+    8
+   ],
+   "from": [
+    0,
+    -0.5,
+    1
+   ]
+  },
+  "essai2": {
+   "kind": "claw",
+   "at": [
+    0,
+    0,
+    8
+   ],
+   "from": [
+    0,
+    -0.5,
+    1
+   ]
+  },
+  "essai3": {
+   "kind": "claw",
+   "at": [
+    0,
+    0,
+    8
+   ],
+   "from": [
+    0,
+    -0.5,
+    1
+   ]
+  },
+  "bouton_volume": {
+   "kind": "claw",
+   "at": [
+    0,
+    0,
+    8
+   ],
+   "from": [
+    0,
+    -0.5,
+    1
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   15,
+   28
+  ],
+  "at": [
+   0,
+   0,
+   14
+  ],
+  "span": 190
+ },
+ "scenes": [
+  {
+   "title": "Tourner",
+   "seconds": 7,
+   "expect": [
+    "joint of tour1 over 150",
+    "joint of volume_tour over 100"
+   ],
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 1.6,
+     "drive": "tour1",
+     "to": 180,
+     "grip": "essai1",
+     "button": "Tourner l'encodeur"
+    },
+    {
+     "t": 3.6,
+     "for": 1.8,
+     "drive": "volume_tour",
+     "to": 120,
+     "grip": "bouton_volume",
+     "button": "Monter le volume"
+    }
+   ]
+  },
+  {
+   "title": "Peser",
+   "seconds": 4,
+   "expect": [
+    "design stays upright"
+   ],
+   "camera": {
+    "from": [
+     8,
+     8
+    ],
+    "at": [
+     -13,
+     0,
+     15
+    ],
+    "span": 80
+   },
+   "steps": [
+    {
+     "t": 0.6,
+     "for": 0.8,
+     "push": [
+      "essai2",
+      0,
+      0,
+      15.6
+     ],
+     "force": [
+      0,
+      0,
+      "-8 N"
+     ],
+     "button": "Peser"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+partdown 2
+assembly "Capuchons d'essai Chaos Seed" {
+  use facade = part("facade.part")
+  use corps1 = part("corps_encodeur.part")
+  use axe1 = part("axe_encodeur.part")
+  use corps2 = part("corps_encodeur.part")
+  use axe2 = part("axe_encodeur.part")
+  use corps3 = part("corps_encodeur.part")
+  use axe3 = part("axe_encodeur.part")
+  use corps_pot = part("corps_potentiometre.part")
+  use axe_pot = part("axe_potentiometre.part")
+
+  // Un point : serré. Deux : moyen. Trois : libre.
+  use essai1 = part("capuchon.part", bore: 5.9, dots: 1)
+  use essai2 = part("capuchon.part", bore: 6, dots: 2)
+  use essai3 = part("capuchon.part", bore: 6.1, dots: 3)
+  use bouton_volume = part("volume.part", bore: 6)
+
+  joint pose1 = fixed(facade.spots, corps1.foot, same_way: true)
+  joint pose2 = fixed(facade.spot2, corps2.foot, same_way: true)
+  joint pose3 = fixed(facade.spot3, corps3.foot, same_way: true)
+  joint pose4 = fixed(facade.spot4, corps_pot.foot, same_way: true)
+
+  // Les encodeurs tournent sans fin et s'enfoncent de 0,5 mm.
+  joint tour1 = cylindrical(corps1.foot, axe1.foot, same_way: true, limit_z: -0.5..0)
+  joint tour2 = cylindrical(corps2.foot, axe2.foot, same_way: true, limit_z: -0.5..0)
+  joint tour3 = cylindrical(corps3.foot, axe3.foot, same_way: true, limit_z: -0.5..0)
+  // Le potentiomètre fait 300 degrés, d'une butée à l'autre.
+  joint volume_tour = revolute(corps_pot.foot, axe_pot.foot, same_way: true, limit: -150..150 deg)
+
+  joint cap1 = fixed(axe1.tip, essai1.seat, same_way: true)
+  joint cap2 = fixed(axe2.tip, essai2.seat, same_way: true)
+  joint cap3 = fixed(axe3.tip, essai3.seat, same_way: true)
+  joint cap4 = fixed(axe_pot.tip, bouton_volume.seat, same_way: true)
+
+  fit serre1 = pressed(axe1, essai1, by: 0.1)
+  fit serre2 = pressed(axe2, essai2, by: 0.1)
+  fit serre3 = pressed(axe3, essai3, by: 0.1)
+  fit serre4 = pressed(axe_pot, bouton_volume, by: 0.1)
+}

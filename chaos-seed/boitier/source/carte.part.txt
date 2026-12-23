@@ -1,0 +1,19 @@
+partdown 2
+part "Carte principale" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#2f6b4d"
+  bought
+  designation "PCB 198 x 116,2 x 1,6 mm assemblé"
+  sketch plan on xy(-9.6) { outline = rect(198.1, 116.3, center: [0, -0.4], corner: 2) - repeat(circle(d: 3.2), at: [[-95.5, 54.3], [95.5, 54.3], [-95.5, -55.5], [95.5, -55.5]]) }
+  board = extrude(plan, 1.6, down: true)
+  // Les deux barrettes qui portent le Daisy, dessous.
+  sketch header_plan on xy(-11.2) { rows = rect(2.5, 51, center: [-56.9, 30.4]) + rect(2.5, 51, center: [-72.14, 30.4]) }
+  headers = extrude(header_plan, 11, down: true)
+  // Les connecteurs JST avec leur fiche : POWER, IN, OUT L, OUT R.
+  sketch jst_plan on xy(-11.2) { plugs = repeat(rect(6, 4.6), at: [[-43, 52.5], [43, 52.5], [52, 52.5], [61, 52.5]]) }
+  plugs = extrude(jst_plan, 8, down: true)
+  // Les pattes soudées des encodeurs dépassent de 2 mm.
+  sketch pins_plan on xy(-11.2) { pins = repeat(rect(14, 6), at: [[-19, 42.84], [5.6, 27.37], [29, 44.03], [-15, 5.95], [54, 32.13], [82, 42.84], [31, 8.33], [73, 7.73], [-47.8, 5.36]]) }
+  pins = extrude(pins_plan, 2, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,14 @@
+partdown 2
+part "Bout de façade" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#5a5f66"
+  bought
+  designation "PCB 1,6 mm"
+  // Le circuit de façade, à 8 mm de la carte principale.
+  sketch plan on xy(8) { outline = rect(108, 32, center: [-1, 0], corner: 3) - repeat(circle(d: 7.6), at: [[-39, 0], [-13, 0], [13, 0], [38, 0]]) }
+  plate = extrude(plan, 1.6)
+  frame spots = place(origin: [-39, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spot2 = place(origin: [-13, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spot3 = place(origin: [13, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame spot4 = place(origin: [38, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

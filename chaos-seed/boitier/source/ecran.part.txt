@@ -1,0 +1,11 @@
+partdown 2
+part "Écran OLED" {
+  material "Verre" (density: 0.0025 g/mm3)
+  color "#46506a"
+  bought
+  designation "Waveshare 2.42inch OLED Module blanc"
+  // rough: épaisseur jamais publiée, estimée à 4,5 mm.
+  sketch plan on xy(-1.7) { module = move(turn(rect(61.5, 39.5, corner: 1), 4 deg), by: [-60, 34.5]) }
+  module = extrude(plan, 4.5, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

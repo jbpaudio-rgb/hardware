@@ -1,0 +1,14 @@
+partdown 2
+part "Axe du potentiomètre (vient avec)" {
+  material "PA12"
+  color "#7fa9c4"
+  bought
+
+  // L'axe de 6 mm, coupé à 15 mm de la carte.
+  sketch shaft_plan on xy(1) { shaft = circle(d: 6) }
+  shaft = extrude(shaft_plan, 14)
+  sketch flat_plan on xy(15) { flat = rect(8, 4, center: [0, 3.5]) }
+  flat = cut(flat_plan, depth: 6)
+  frame tip = place(origin: [0, 0, 15], z: [0, 0, 1], x: [1, 0, 0])
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
