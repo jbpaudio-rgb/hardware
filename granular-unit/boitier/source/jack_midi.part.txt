@@ -1,0 +1,17 @@
+partdown 2
+part "Jack MIDI 3,5 mm" {
+  material "ABS"
+  color "#2f2f35"
+  bought
+  designation "Jack stéréo 3,5 mm de panneau, filetage M6"
+  // rough: corps 9 x 9 x 13 mm, à comparer avec le vrai jack.
+  sketch body_plan on xz(0.1) { body = rect(9, 9, corner: 1) }
+  body = extrude(body_plan, 13)
+  sketch thread_plan on xz(1) { thread = circle(d: 5.8) }
+  neck = extrude(thread_plan, 5.5, down: true)
+  sketch nut_plan on xz(-2.2) { nut = circle(d: 8) }
+  nut = extrude(nut_plan, 1.8, down: true)
+  sketch bore_plan on xz(11) { bore = circle(d: 3.6) }
+  bore = cut(bore_plan, depth: 20)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

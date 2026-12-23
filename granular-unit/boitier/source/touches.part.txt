@@ -54,6 +54,7 @@ part "Zones tactiles blanches" {
     menu = text("MENU", height: 2.6, font: bold, at: [98.5, 34], align: center)
     volume = text("VOLUME", height: 2.6, font: bold, at: [98.5, 8.6], align: center)
     usb = text("USB", height: 2.6, font: bold, at: [-86, 64.5], align: center)
+    midi = text("MIDI", height: 2.6, font: bold, at: [-10, 64.5], align: center)
     w0 = text("IN L", height: 2.6, font: bold, at: [24, 64.5], align: center)
     w1 = text("IN R", height: 2.6, font: bold, at: [45, 64.5], align: center)
     w2 = text("OUT L", height: 2.6, font: bold, at: [71, 64.5], align: center)

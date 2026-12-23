@@ -15,6 +15,8 @@ part "Boîtier" {
   param corner_r: length = 12 in 9..14 "Rayon des coins"
   param floor_t: length = 2.4 in 1.6..4 "Épaisseur du fond"
   param jack_d: length = 9.8 in 9..12.5 "Trous des jacks"
+  // rough: filetage M6 du jack 3,5 mm, à comparer avec le vrai.
+  param midi_d: length = 6.2 in 5.8..8.5 "Trou du jack MIDI"
   param screw_d: length = 2.8 in 2.5..4.2 "Trous des vis M3"
   param logo_w: length = 70 in 40..90 "Largeur du logo"
   // rough: diamètre des patins collants à acheter.
@@ -82,6 +84,13 @@ part "Boîtier" {
   sketch jack_plan on xz(-60) { holes = repeat(circle(d: jack_d), at: [[24, row_z], [45, row_z], [71, row_z], [92, row_z]]) }
   jack_holes = cut(jack_plan, depth: 20)
 
+  // MIDI IN 3,5 mm : le mur est aminci dedans, car son filetage est court.
+  let midi_x = -10
+  sketch midi_plan on xz(-60) { hole = circle(d: midi_d, center: [midi_x, row_z]) }
+  midi_hole = cut(midi_plan, depth: 20)
+  sketch midi_pocket_plan on xz(-60) { room = rect(13, 13, center: [midi_x, row_z], corner: 1) }
+  midi_pocket = cut(midi_pocket_plan, depth: 10.9)
+
   // La fenêtre de la glissière POWER.
   sketch power_plan on xz(-68.5) { window = rect(14, 8.2, center: [power_x, row_z], corner: 1.4) }
   power_window = cut(power_plan, depth: 10)
@@ -96,6 +105,7 @@ part "Boîtier" {
   sketch label_plan on body.back {
     t_usb = text("USB", height: 4.2, font: bold, at: [86, 3.4], align: center)
     t_power = text("POWER", height: 4.2, font: bold, at: [48, 3.4], align: center)
+    t_midi = text("MIDI", height: 4.2, font: bold, at: [10, 3.4], align: center)
     t_in_l = text("IN L", height: 4.2, font: bold, at: [-24, 3.4], align: center)
     t_in_r = text("IN R", height: 4.2, font: bold, at: [-45, 3.4], align: center)
     t_out_l = text("OUT L", height: 4.2, font: bold, at: [-71, 3.4], align: center)
@@ -116,6 +126,7 @@ part "Boîtier" {
   frame print_bed = place(base.bottom, at: [0, 0])
   frame slider_axis = place(origin: [power_x, 69.8, row_z], z: [1, 0, 0], x: [0, 1, 0])
   frame holder_seat = place(origin: [power_x, 65.4, floor_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat_midi = place(origin: [midi_x, 70.9, row_z], z: [0, 0, 1], x: [1, 0, 0])
   frame seat_in_l = place(origin: [24, 69.8, row_z], z: [0, 0, 1], x: [1, 0, 0])
   frame seat_in_r = place(origin: [45, 69.8, row_z], z: [0, 0, 1], x: [1, 0, 0])
   frame seat_out_l = place(origin: [71, 69.8, row_z], z: [0, 0, 1], x: [1, 0, 0])

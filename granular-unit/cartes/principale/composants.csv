@@ -11,7 +11,7 @@ Quantité,Repères,Valeur,Empreinte,LCSC,Description
 1,J2,Jack IN R,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,C131337,Connecteur JST PH 2 broches
 32,R9 R10 R11 R12 R18 R21 R22 R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36 R37 R38 R39 R40 R41 R42 R43 R44 R45 R46 R47,10k,R_0603_1608Metric,C25804,Résistance 0603
 4,C5 C6 C10 C12,10uF,C_0805_2012Metric,C15850,Condensateur
-8,C7 C8 C9 C11 C13 C14 C15 C16,100nF,C_0603_1608Metric,C14663,Condensateur
+9,C7 C8 C9 C11 C13 C14 C15 C16 C17,100nF,C_0603_1608Metric,C14663,Condensateur
 1,J3,Jack OUT L,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,C131337,Connecteur JST PH 2 broches
 1,J4,Jack OUT R,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,C131337,Connecteur JST PH 2 broches
 1,RV1,VOLUME 10k lin.,Potentiometer_Alps_RK09K_Single_Vertical,C209770,"Alps RK09K1130A6S, axe plat"
@@ -30,3 +30,8 @@ Quantité,Repères,Valeur,Empreinte,LCSC,Description
 1,SW7,E7,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,C202365,Alps EC11E18244AU
 1,SW8,E8,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,C202365,Alps EC11E18244AU
 1,SW9,MENU,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,C202365,Alps EC11E18244AU
+1,J9,Jack MIDI IN,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,C131337,Connecteur JST PH 2 broches
+1,R48,220R,R_0603_1608Metric,C22962,Résistance 0603
+1,D1,1N4148W,D_SOD-123,C81598,Diode de protection
+1,U6,H11L1SR2M,SMDIP-6_W9.53mm,C20082,Optocoupleur MIDI
+1,R49,470R,R_0603_1608Metric,C23179,Résistance 0603

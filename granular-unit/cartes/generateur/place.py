@@ -17,7 +17,7 @@ for n in range(1,41):
 for a,b in(((-9,25.6),(9,25.6)),((9,25.6),(9,-25.6)),((9,-25.6),(-9,-25.6)),((-9,-25.6),(-9,25.6)),((-4.5,27.2),(4.5,27.2)),((-4.5,27.2),(-4.5,25.6)),((4.5,27.2),(4.5,25.6))):
     e=K.FP_SHAPE(f);e.SetShape(K.SHAPE_T_SEGMENT);e.SetLayer(F);e.SetWidth(mm(.15));e.SetStart(V(-86+a[0],41.25+a[1]));e.SetEnd(V(-86+b[0],41.25+b[1]));e.SetStart0(K.VECTOR2I(mm(a[0]),mm(-a[1])));e.SetEnd0(K.VECTOR2I(mm(b[0]),mm(-b[1])));f.Add(e)
 m.b.Add(f);f.Flip(V(-86,41.25),True);m.add('A1',f);f.Reference().SetVisible(False)
-for r,x,y in(('J1',24,60),('J2',45,60),('J3',71,60),('J4',92,60),('J5',-48,56)):m.put(r,x-1,y,0,1)
+for r,x,y in(('J1',24,60),('J2',45,60),('J3',71,60),('J4',92,60),('J5',-48,56),('J9',-10,60)):m.put(r,x-1,y,0,1)
 for ch,x,q in((0,29,(1,1,2,2,3,4)),(1,50,(5,3,6,4,7,8))):
     a,c,b2,c2,d,e=q
     m.put(f'R{a}',x,62.2);m.put(f'C{c}',x+3.8,62.2);m.put(f'R{b2}',x+7.6,62.2);m.put(f'C{c2}',x,58.6);m.put(f'R{d}',x+3.8,58.6);m.put(f'R{e}',x+7.6,58.6)
@@ -29,13 +29,15 @@ m.put('R17',-43,58.6);m.put('R18',-43,56);m.put('C9',-43,53.4)
 m.put('J6',-24,-14,0);m.put('C10',-32,-17,90);m.put('C11',-32,-22,90)
 m.put('J7',22,-42,0);m.put('R19',29,-40);m.put('R20',29,-43)
 m.put('J8',-30,58,90)
+# midi : optocoupleur et ses trois pieces, juste devant la prise
+m.put('U6',-9.4,50.6);m.put('R48',-4.4,62.4);m.put('D1',-4.4,59.6);m.put('R49',-13.6,43.6);m.put('C17',-9.4,43.6)
 def t(b,s,x,y,h=1.2,l=F,j=0):
     e=K.PCB_TEXT(b.b);e.SetText(s);e.SetPosition(V(x,y));e.SetLayer(l);e.SetTextSize(K.VECTOR2I(mm(h),mm(h)));e.SetTextThickness(mm(h*.14));e.SetMirrored(l==B);b.b.Add(e)
-t(m,'MIETTES principale v0.3',-50,-55,2.2);t(m,'ocTavio 2026',-50,-59,1.4)
-for n,x,y in(('IN L',24,54.6),('IN R',45,54.6),('OUT L',71,54.6),('OUT R',92,54.6),('POWER',-48,51)):t(m,n,x,y,1.4,B)
+t(m,'MIETTES principale v0.4',-50,-55,2.2);t(m,'ocTavio 2026',-50,-59,1.4)
+for n,x,y in(('IN L',24,54.6),('IN R',45,54.6),('OUT L',71,54.6),('OUT R',92,54.6),('POWER',-48,51),('MIDI',-10,54.6)):t(m,n,x,y,1.4,B)
 t(m,'DAISY : USB vers ce bord',-62,63,1.2,B)
 for i,n in enumerate('3V3 GND DIN CLK CS DC RST'.split()):t(m,n,-26.8,-14-2.54*i,.9)
-for i,n in enumerate('3V3 GND TX RX D0 D1'.split()):t(m,n,-30+2.54*i,55.6,.8)
+for i,n in enumerate('3V3 GND TX D16 D0 D1'.split()):t(m,n,-30+2.54*i,55.6,.8)
 t(m,'ECRAN',-20,-11,1.2);t(m,'VERS FACADE',22,-36.5,1.1)
 
 if not(len(sys.argv)>1 and sys.argv[1]=='f'):m.save()
@@ -46,7 +48,7 @@ f=Carte('miettes-facade','facade.net');f.cut(0,0,223,140,8.5);f.cut(-56,13.5,57,
 for i,p in enumerate(VIS):f.hole(f'H{i+1}',*p,3.2)
 for i,p in enumerate(ENC):f.hole(f'E{i+1}',*p,7.4)
 f.hole('E10',*VOL,7)
-con=json.load(open('contacts.json'))   # centre de chaque touche de l'anneau
+con=json.load(open('contacts.json'))   # centre de chaque touche
 bl=blades();BLO=[(19,2),(54.5,2),(90,2),(19,-11.5),(54.5,-11.5),(90,-11.5),(90,-28)];PAD=[(-95+27.143*i,-54) for i in range(8)]
 G=[(b,con[i]) for i,b in enumerate(bl)]+[(Point(p).buffer(11,48),p) for p in PAD]+[(pill(*p,33,10.5),p) for p in BLO]
 assert all(g.contains(Point(c)) for g,c in G)
@@ -73,6 +75,6 @@ for g,c in zip(bl,range(12)):
 for p,n in zip(PAD,'REC PLAY FREEZE STUTTER SCATTER MUTATE SNAP UNDO'.split()):f.poly(Point(p).buffer(10.85,64).difference(txt(n,2.5,p[0],p[1]-1.25)),F)
 for i,(p,n) in enumerate(zip(BLO,'TAPE GRAIN RESON BREAK SPACE MOD MORPH'.split())):
     T=txt(n,2.6,p[0],p[1]-1.3);o=pill(*p,32.7,10.2);f.poly(o.difference(T) if i>4 else unary_union([o.difference(pill(*p,31.3,8.8)),T]),F)
-for n,h,x,y,a in(('miettes',7.6,3,-30.5,'l'),('MENU',2.1,98.5,34,'c'),('VOLUME',2.1,98.5,8.8,'c'),('USB',2,-86,64.8,'c'),('IN L',2,24,64.8,'c'),('IN R',2,45,64.8,'c'),('OUT L',2,71,64.8,'c'),('OUT R',2,92,64.8,'c')):f.poly(txt(n,h,x,y,a),F)
-t(f,'MIETTES facade v0.2   ocTavio 2026',-56,-62.5,1.4,B);t(f,'VERS CARTE PRINCIPALE',22,-31,1.1,B)
+for n,h,x,y,a in(('miettes',7.6,3,-30.5,'l'),('MENU',2.1,98.5,34,'c'),('VOLUME',2.1,98.5,8.8,'c'),('USB',2,-86,64.8,'c'),('MIDI',2,-10,64.8,'c'),('IN L',2,24,64.8,'c'),('IN R',2,45,64.8,'c'),('OUT L',2,71,64.8,'c'),('OUT R',2,92,64.8,'c')):f.poly(txt(n,h,x,y,a),F)
+t(f,'MIETTES facade v0.3   ocTavio 2026',-56,-62.5,1.4,B);t(f,'VERS CARTE PRINCIPALE',22,-31,1.1,B)
 f.save()

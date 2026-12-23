@@ -4,20 +4,22 @@ Encodeur EC11E18244AU,9,2.22,19.98
 Potentiomètre RK09K1130A6S (volume),1,0.6,0.6
 74HC165,8,0.14,1.12
 TLV9062,5,0.122,0.61
+Optocoupleur MIDI H11L1SR2M,2,0.5,1.0
 Connecteur Qwiic,5,0.26,1.3
 Résistances et condensateurs,200,0.01,2.0
 Barrette femelle 1x20,2,0.4,0.8
-Connecteur JST PH,5,0.1,0.5
-Câble JST PH,5,0.6,3.0
+Connecteur JST PH,6,0.1,0.6
+Câble JST PH,6,0.6,3.6
 Câble Qwiic 4 fils,1,1.5,1.5
 Barrette coudée (écran),1,0.2,0.2
 Switch SS-12D00-G4,1,0.3,0.3
 "Écran OLED Waveshare 2,42 po SPI",1,22.46,22.46
 "Jack 6,35 mm mono",4,1.5,6.0
+"Jack stéréo 3,5 mm de panneau, filetage M6 (MIDI IN)",1,1.0,1.0
 Daisy Seed3 65 MB,1,34.99,34.99
 PCB façade,1,25,25
 PCB carte principale,1,25,25
 Assemblage (par carte),2,9.71,19.42
-Frais de pièces spéciales,5,3.07,15.35
+Frais de pièces spéciales,6,3.07,18.42
 Joints,1,3,3
-Total sans livraison ni taxes,,,199.39
+Total sans livraison ni taxes,,,205.16

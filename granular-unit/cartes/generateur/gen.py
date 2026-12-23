@@ -1,6 +1,6 @@
 from kisch import *
 R6='Resistor_SMD:R_0603_1608Metric';C6='Capacitor_SMD:C_0603_1608Metric';C8='Capacitor_SMD:C_0805_2012Metric'
-RL={'10k':'C25804','1k':'C21190','100R':'C22775','47k':'C25819','100k':'C25803','75k 1%':'C23242','2k2':'C4190','1M':'C22935'}
+RL={'10k':'C25804','1k':'C21190','100R':'C22775','47k':'C25819','100k':'C25803','75k 1%':'C23242','2k2':'C4190','1M':'C22935','220R':'C22962','470R':'C23179'}
 CL={'100nF':'C14663','1uF':'C15849','10uF':'C15850','22pF':'C1653'}
 JST='Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical';QW='Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal'
 class S(Sch):
@@ -15,11 +15,12 @@ class S(Sch):
         x,y=g(x),g(y);s.power('FLAG',x,y);s.wire((x,y),(x,y+2.54));s.power(n,x,y+2.54) if n=='GND' else (s.wire((x,y+2.54),(x+5.08,y+2.54)),s.power(n,x+5.08,y+2.54))
 
 # ================= CARTE PRINCIPALE =================
-m=S('miettes-principale','MIETTES - carte principale','A2')
+m=S('miettes-principale','MIETTES - carte principale','A1')
 m.text('MIETTES - carte principale',20,20,6,1);m.text('Daisy Seed3 enfichée. Aucune LED, aucune CV. Une étiquette du même nom = un fil.',20,28,2.5)
 NC=None
-D={1:('D0','EXT_D0'),2:('D1','EXT_D1'),3:('D2','ENC_CLK'),4:('D3','ENC_LATCH'),5:('D4','ENC_DATA'),6:('D5','OLED_RST'),7:('D6','POWER_SW'),8:('D7','OLED_CS'),9:('D8','OLED_CLK'),10:('D9','OLED_DC'),11:('D10','OLED_DIN'),12:('D11 / SCL','I2C_SCL'),13:('D12 / SDA','I2C_SDA'),14:('D13 / TX','EXT_TX'),15:('D14 / RX','EXT_RX'),16:('AUDIO IN L','AUDIO_IN_L'),17:('AUDIO IN R','AUDIO_IN_R'),18:('AUDIO OUT L','AUDIO_OUT_L'),19:('AUDIO OUT R','AUDIO_OUT_R'),20:('AGND','GND'),21:('3V3 ANALOG','+3V3A'),22:('D15 / A0','VOLUME'),38:('3V3 DIGITAL','+3V3'),39:('VIN',NC),40:('DGND','GND')}
+D={1:('D0','EXT_D0'),2:('D1','EXT_D1'),3:('D2','ENC_CLK'),4:('D3','ENC_LATCH'),5:('D4','ENC_DATA'),6:('D5','OLED_RST'),7:('D6','POWER_SW'),8:('D7','OLED_CS'),9:('D8','OLED_CLK'),10:('D9','OLED_DC'),11:('D10','OLED_DIN'),12:('D11 / SCL','I2C_SCL'),13:('D12 / SDA','I2C_SDA'),14:('D13 / TX','EXT_TX'),15:('D14 / RX','MIDI_RX'),16:('AUDIO IN L','AUDIO_IN_L'),17:('AUDIO IN R','AUDIO_IN_R'),18:('AUDIO OUT L','AUDIO_OUT_L'),19:('AUDIO OUT R','AUDIO_OUT_R'),20:('AGND','GND'),21:('3V3 ANALOG','+3V3A'),22:('D15 / A0','VOLUME'),38:('3V3 DIGITAL','+3V3'),39:('VIN',NC),40:('DGND','GND')}
 for i in range(23,38):D[i]=(f'D{i-7}'+(f' / A{i-22}' if i<33 else ''),NC)
+D[23]=('D16 / A1','EXT_D16')
 ty=lambda i:'power_out' if i in(21,38) else 'power_in' if i in(20,39,40) else 'bidirectional'
 dz=custom('Daisy_Seed3',[(i,D[i][0],ty(i)) for i in range(1,21)],[(i,D[i][0],ty(i)) for i in range(40,20,-1)],45.72,5.08)
 m.frame('1. Daisy Seed3 65 MB, sur deux barrettes 1x20',15,35,140,140)
@@ -67,8 +68,8 @@ m.place('Connector_Generic','Conn_01x07','J6','Écran OLED 2,42 po',65,217,dict(
 m.C('10uF',90,217,'+3V3','GND');m.C('100nF',105,217,'+3V3','GND')
 m.place('Connector_Generic','Conn_01x04','J7','Façade (câble Qwiic)',140,217,{'1':'GND','2':'+3V3','3':'I2C_SDA','4':'I2C_SCL','MP':'GND'} if 0 else {'1':'GND','2':'+3V3','3':'I2C_SDA','4':'I2C_SCL'},fp=QW,lcsc='C160404',tr=(2,-7.5),tv=(10,-5.3),desc='Connecteur JST SH 4 broches (Qwiic)')
 m.R('2k2',165,217,'+3V3','I2C_SDA');m.R('2k2',185,217,'+3V3','I2C_SCL')
-m.place('Connector_Generic','Conn_01x06','J8','Extension (MIDI plus tard)',65,250,dict(zip('123456',['+3V3','GND','EXT_TX','EXT_RX','EXT_D0','EXT_D1'])),fp='Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical',tr=(2,-10),tv=(12,-7.8),desc='Trous vides, rien à acheter',bom=0)
-m.text('J8 : seulement des trous. Rien à souder, sauf si on ajoute un MIDI un jour.',90,262,2)
+m.place('Connector_Generic','Conn_01x06','J8','Extension',65,250,dict(zip('123456',['+3V3','GND','EXT_TX','EXT_D16','EXT_D0','EXT_D1'])),fp='Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical',tr=(2,-10),tv=(12,-7.8),desc='Trous vides, rien à acheter',bom=0)
+m.text('J8 : seulement des trous. Rien à souder, sauf pour un ajout un jour (TX donne un MIDI OUT).',90,262,2)
 m.flag('GND',150,245);m.C('10uF',185,247,'+3V3A','GND')
 # registres
 NAMES=[f'E{i}' for i in range(1,9)]+['MENU'];sig=[f'{n}_{k}' for n in NAMES for k in('A','B','SW')]+['GND']*5
@@ -85,7 +86,15 @@ for i,n in enumerate(NAMES):
     x=50+i*61.5
     m.place('Device','RotaryEncoder_Switch',f'SW{i+1}',n,x,355,{'A':n+'_A','B':n+'_B','C':'GND','S1':n+'_SW','S2':'GND'},fp='Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm',lcsc='C202365',tr=(0,-8.5),tv=(0,8),desc='Alps EC11E18244AU')
     for k,q in enumerate(('A','B','SW')):m.R('10k',x-18+k*16,310,'+3V3',f'{n}_{q}')
-m.save('0.2')
+# midi in : toujours a la fin, pour ne pas changer les numeros des autres pieces
+m.frame('8. MIDI IN 3,5 mm (TRS type A), isolé',595,35,230,110)
+m.place('Connector','Conn_01x02_Pin','J9','Jack MIDI IN',620,75,{'1':'MIDI_BAGUE','2':'MIDI_POINTE'},fp=JST,lcsc='C131337',tr=(0,-5.5),tv=(0,-3.2),desc='Connecteur JST PH 2 broches')
+m.R('220R',662,75,'MIDI_BAGUE','MIDI_A',rot=90)
+m.place('Diode','1N4148W','D1','1N4148W',690,90,{'1':'MIDI_A','2':'MIDI_POINTE'},rot=270,fp='Diode_SMD:D_SOD-123',lcsc='C81598',tr=(3,-1),tv=(3,1.5),j='left',desc='Diode de protection')
+m.place('Isolator','H11L1','U6','H11L1SR2M',735,90,{'1':'MIDI_A','2':'MIDI_POINTE','3':NC,'4':'MIDI_RX','5':'GND','6':'+3V3'},fp='Package_DIP:SMDIP-6_W9.53mm',lcsc='C20082',tr=(0,-10),tv=(0,-7.8),desc='Optocoupleur MIDI')
+m.R('470R',775,75,'+3V3','MIDI_RX');m.C('100nF',800,75,'+3V3','GND')
+m.text('Le courant MIDI allume l\'optocoupleur : aucun fil commun avec l\'autre machine, donc pas de ronflement dans l\'audio.\\nPointe et bague seulement. Le corps du jack reste libre, comme le veut la norme pour une entrée.',602,138,2.2)
+m.save('0.4')
 
 # ================= FACADE =================
 f=S('miettes-facade','MIETTES - facade tactile','A2');f.r=100;f.c=100
