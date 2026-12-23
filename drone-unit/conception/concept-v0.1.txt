@@ -1,0 +1,483 @@
+NOCTURNE
+Document de conception — Version 0.1
+
+Projet : Synthétiseur expérimental spécialisé dans le drone, l'ambient et la musique cinématographique.
+
+Plateforme : Electrosmith Daisy Seed (STM32H750)
+
+Philosophie : Un instrument vivant, expressif et semi-autonome, conçu pour manipuler des paysages sonores plutôt que jouer des notes de manière traditionnelle.
+
+Statut : Concept général défini — architecture technique à développer.
+
+Vision du projet
+
+
+NOCTURNE est un synthétiseur expérimental consacré à la création de drones, de textures atmosphériques et de paysages sonores cinématographiques.
+
+L'instrument doit pouvoir générer des environnements sonores complexes et évolutifs, sans nécessiter une intervention constante de l'utilisateur.
+
+Sa personnalité sonore se situe entre :
+
+Dark ambient.
+Drone organique.
+Musique cinématographique.
+Textures expérimentales.
+Sound design abstrait.
+Paysages sonores évolutifs.
+Principes fondamentaux
+L'instrument doit être intéressant même sans intervention humaine.
+Les contrôles physiques doivent influencer profondément le comportement sonore.
+L'imprévisibilité doit être musicale et contrôlable.
+L'interface doit privilégier l'écoute et le toucher plutôt que la visualisation des paramètres.
+L'instrument doit rester intuitif malgré une architecture sonore complexe.
+
+NOCTURNE doit être un instrument qu'on explore, pas une machine qu'on programme.
+
+Architecture sonore
+
+
+Le moteur sonore sera organisé autour de quatre modules indépendants pouvant interagir entre eux.
+
+2.1 THE FOUNDATION
+
+Générateur de matière harmonique.
+
+Fonctions envisagées :
+
+Plusieurs oscillateurs indépendants.
+Accumulation de partiels harmoniques.
+Désaccordage subtil.
+Battements de fréquences.
+Sous-oscillateur grave.
+Relations harmoniques évolutives.
+
+Objectif : produire des drones profonds, riches et continuellement mouvants.
+
+2.2 THE RESONATOR
+
+Moteur de résonances physiques virtuelles.
+
+Fonctions envisagées :
+
+Résonances métalliques.
+Cordes imaginaires.
+Membranes virtuelles.
+Structures vibrantes.
+Excitation par les autres moteurs sonores.
+
+Objectif : créer des textures mécaniques, organiques et métalliques.
+
+2.3 THE PARTICLES
+
+Moteur granulaire.
+
+Fonctions envisagées :
+
+Capture d'une source audio interne.
+Micro-fragments sonores.
+Nuages de grains.
+Transpositions.
+Déplacements temporels.
+Désintégration progressive des textures.
+
+Objectif : transformer les drones en matières sonores évolutives.
+
+2.4 THE ABYSS
+
+Moteur de feedback et de distorsion.
+
+Fonctions envisagées :
+
+Feedback numérique contrôlé.
+Saturation progressive.
+Modulation de phase.
+Bruit filtré.
+Instabilité harmonique.
+
+Objectif : créer des transformations sombres, des tensions et des textures imprévisibles.
+
+2.5 Interaction entre les moteurs
+
+Les quatre moteurs ne doivent pas fonctionner uniquement comme quatre couches indépendantes.
+
+Ils pourront s'influencer mutuellement.
+
+Exemples :
+
+FOUNDATION alimente RESONATOR.
+FOUNDATION alimente PARTICLES.
+PARTICLES influence ABYSS.
+ABYSS influence les relations harmoniques.
+Les modulations autonomes influencent l'ensemble du système.
+DARK EVOLUTION
+
+
+Système de comportement autonome de NOCTURNE.
+
+L'objectif est de permettre à l'instrument de faire évoluer les sons sans répétition mécanique évidente.
+
+Fonctions envisagées :
+
+Modulations lentes.
+Évolution harmonique.
+Apparition et disparition de couches sonores.
+Événements aléatoires contrôlés.
+Changements de densité.
+Évolution des relations entre les moteurs.
+Quatre comportements
+
+DORMANT
+
+Presque immobile.
+Modulations subtiles.
+Texture stable.
+
+DRIFT
+
+Évolution lente.
+Mouvements organiques.
+Transformations progressives.
+
+UNEASE
+
+Tensions harmoniques.
+Dissonances.
+Instabilité croissante.
+
+COLLAPSE
+
+Dégradation sonore.
+Désintégration granulaire.
+Feedback et chaos contrôlé.
+
+Le contrôle DARKNESS influencera la profondeur de ces comportements et leur imprévisibilité.
+
+Interface physique
+
+4.1 Philosophie
+
+L'interface sera hybride, minimaliste et tactile.
+
+Elle ne doit pas ressembler à un synthétiseur traditionnel.
+
+Tous les contrôles rotatifs principaux seront des encodeurs incrémentaux, et non des potentiomètres classiques.
+
+Avantages :
+
+Absence de position absolue.
+Compatibilité naturelle avec les changements de presets.
+Contrôle pendant les morphings.
+Possibilité d'intégrer des fonctions secondaires.
+Cohérence entre les contrôles physiques et les paramètres numériques.
+4.2 Les six encodeurs principaux
+
+Chaque encodeur disposera d'un bouton poussoir intégré.
+
+MASS
+
+Densité sonore.
+Nombre de couches.
+Épaisseur de la matière sonore.
+
+TENSION
+
+Relations harmoniques.
+Désaccordage.
+Instabilité des fréquences.
+
+DEPTH
+
+Profondeur spatiale.
+Réverbération.
+Sensation d'espace.
+
+MOTION
+
+Vitesse des évolutions.
+Modulations lentes.
+Activité autonome.
+
+DARKNESS
+
+Imprévisibilité.
+Probabilité des mutations.
+Instabilité sonore.
+
+DISSOLVE
+
+Désintégration sonore.
+Granulation.
+Transformation des textures.
+
+Les fonctions secondaires seront accessibles par pression et rotation des encodeurs.
+
+Les six paramètres principaux resteront toujours directement accessibles sans passer par les menus.
+
+4.3 Contrôles supplémentaires
+1 joystick XY pour naviguer dans l'espace sonore.
+1 surface tactile pour les interventions expressives.
+1 encodeur de navigation pour l'écran.
+Bouton SAVE.
+Bouton MEMORY.
+Sélecteurs d'activation des moteurs.
+Écran et système de mémoire
+
+
+Un petit écran OLED monochrome sera intégré.
+
+Taille envisagée : environ 1,5 à 2,4 pouces.
+
+L'écran doit rester un compagnon de l'instrument et non devenir son centre de contrôle.
+
+Informations affichées :
+
+Nom du son actuel.
+Moteurs actifs.
+Numéro de mémoire.
+Destination du recall.
+Progression du morphing.
+5.1 SNAPSHOT
+
+Sauvegarde de l'état sonore actuel.
+
+Informations sauvegardées :
+
+Paramètres des quatre moteurs.
+Relations entre les moteurs.
+État des modulations.
+Réglages spatiaux.
+Paramètres d'évolution autonome.
+Réglages des effets.
+5.2 RECALL
+
+Navigation dans les mémoires et rappel des états sonores.
+
+5.3 MORPH
+
+Transition progressive entre deux snapshots.
+
+Durées envisagées :
+
+1 seconde.
+10 secondes.
+30 secondes.
+2 minutes.
+5 minutes.
+
+Le morphing doit permettre :
+
+Interpolation des fréquences.
+Transformation des résonances.
+Évolution des textures.
+Transition des niveaux.
+Transformation progressive des paramètres d'évolution.
+
+Les paramètres continus utiliseront des interpolations adaptées à leur nature.
+
+Les paramètres discrets seront gérés avec des changements contrôlés pour éviter les ruptures sonores.
+
+Priorité aux contrôles physiques
+
+Pendant un morphing, l'utilisateur doit pouvoir intervenir directement sur les encodeurs.
+
+Le système devra gérer la reprise de contrôle sans saut brusque de valeur.
+
+Simplicité volontaire
+
+Le système de mémoire ne comprendra pas :
+
+D'enregistrement automatique permanent des jams.
+D'historique automatique des états.
+De séquenceur complexe de presets.
+
+La priorité est de conserver la spontanéité.
+
+Système CV
+
+
+NOCTURNE ne sera pas un synthétiseur Eurorack.
+
+Les connexions modulaires seront secondaires et discrètes.
+
+Configuration envisagée
+1 ou 2 entrées CV.
+1 sélecteur rotatif de destination.
+Contrôle de profondeur bipolaire.
+Mode DIRECT.
+Mode INFLUENCE.
+Destinations possibles
+MASS.
+TENSION.
+MOTION.
+DARKNESS.
+DEPTH.
+MORPH.
+
+DIRECT : le signal externe contrôle directement le paramètre sélectionné.
+
+INFLUENCE : le signal externe influence une modulation interne ou le comportement autonome.
+
+Une seconde entrée CV pourrait permettre une destination indépendante.
+
+Les circuits d'entrée devront adapter et protéger les tensions externes pour respecter les limites des ADC du Daisy Seed.
+
+Les sorties CV restent facultatives, avec une proposition initiale de 2 à 4 sorties analogiques indépendantes.
+
+Architecture électronique
+
+7.1 Processeur principal
+
+Electrosmith Daisy Seed.
+
+Caractéristiques du modèle original :
+
+STM32H750.
+ARM Cortex-M7 à 480 MHz.
+512 KB de RAM interne.
+64 MB de SDRAM externe.
+8 MB de Flash.
+Codec audio stéréo.
+12 entrées ADC.
+2 sorties DAC.
+
+Le Daisy Seed sera le cerveau audio et le contrôleur principal.
+
+7.2 Extensions envisagées
+
+ADC
+
+Multiplexeur CD4051.
+ADC externe SPI pour augmenter les entrées analogiques.
+
+DAC
+
+DAC externe multicanal.
+Possibilité de 2 à 4 sorties CV.
+
+Audio
+
+Entrée audio stéréo.
+Sortie audio stéréo.
+
+Communication
+
+MIDI IN/OUT.
+USB MIDI.
+
+Interface
+
+Encodeurs incrémentaux.
+Boutons poussoirs.
+Joystick.
+Surface tactile.
+OLED monochrome.
+
+Attention : les entrées CV nécessitent des circuits de conditionnement adaptés aux niveaux de tension externes. Les entrées ADC du Daisy Seed ne doivent pas recevoir directement des tensions modulaires bipolaires.
+
+Architecture logicielle
+
+
+Organisation modulaire envisagée :
+
+Module	Fonction
+Audio Engine	Gestion audio
+Harmonic Engine	FOUNDATION
+Resonator Engine	RESONATOR
+Granular Engine	PARTICLES
+Feedback Engine	ABYSS
+Evolution Engine	DARK EVOLUTION
+Spatial Engine	Réverbération et espace
+Morph Engine	Transitions entre snapshots
+Memory Engine	Sauvegardes et rappels
+Control Engine	Encodeurs et capteurs
+Display Engine	Gestion OLED
+CV Engine	Entrées et sorties analogiques
+
+Le moteur audio devra être optimisé pour fonctionner en temps réel.
+
+Une surveillance de la charge CPU sera prévue pour évaluer les limites du Daisy Seed.
+
+La SDRAM sera utilisée pour les buffers audio et les traitements nécessitant de la mémoire.
+
+Philosophie esthétique
+
+
+NOCTURNE doit avoir une apparence :
+
+Sombre.
+Minimaliste.
+Industrielle.
+Tactile.
+Organique.
+Intemporelle.
+
+Matériaux envisagés :
+
+Façade en aluminium noir.
+Encodeurs de bonne qualité mécanique.
+Boîtier métallique ou bois/aluminium.
+Écran OLED monochrome.
+Éclairage discret.
+
+L'interface ne doit pas être surchargée.
+
+L'utilisateur doit pouvoir fermer les yeux et travailler presque exclusivement à l'oreille.
+
+Décisions retenues
+
+
+Les éléments suivants constituent la direction validée du projet :
+
+Nom : NOCTURNE.
+Base électronique : Daisy Seed existant.
+Orientation sonore : hybride, sombre, organique et cinématographique.
+Architecture sonore : quatre moteurs.
+Évolution autonome : DARK EVOLUTION.
+Interface : hybride et minimaliste.
+Six encodeurs principaux avec boutons intégrés.
+Encodeur de navigation.
+Joystick XY.
+Surface tactile.
+Petit écran OLED.
+Sauvegarde SNAPSHOT.
+Recall de mémoires.
+Morphing entre snapshots.
+Une ou deux entrées CV avec destination sélectionnable.
+MIDI et USB.
+Entrée et sortie audio stéréo.
+Pas d'orientation Eurorack.
+Pas de sauvegarde automatique des jams.
+Points à développer
+
+
+Les décisions suivantes restent ouvertes :
+
+Choix exact de l'écran OLED.
+Choix des encodeurs et de leur résolution.
+Conception du joystick et de la surface tactile.
+Schéma électronique des extensions ADC et DAC.
+Conception du circuit d'entrée et de sortie audio.
+Choix du système de stockage des snapshots.
+Architecture précise du moteur granulaire.
+Algorithmes de morphing.
+Budget CPU et optimisation DSP.
+Dimensions et ergonomie du boîtier.
+Architecture définitive des connexions MIDI, USB et CV.
+Vision finale
+
+
+NOCTURNE n'est pas conçu pour être un synthétiseur généraliste.
+
+C'est un instrument spécialisé dans la création de paysages sonores.
+
+Il doit pouvoir produire un drone profond, le faire évoluer pendant plusieurs minutes, le transformer progressivement, le déstabiliser et lui donner une dimension cinématographique.
+
+L'utilisateur n'est pas obligé de jouer des notes ou de programmer des séquences.
+
+Il manipule la matière sonore.
+
+NOCTURNE — An instrument for shaping darkness.
+
+Document de référence : version conceptuelle 0.1. Les caractéristiques matérielles et les fonctions décrites constituent une architecture de conception, pas encore un schéma électronique validé.
+Rédiger
+Écrire un message

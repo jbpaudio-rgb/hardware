@@ -1,0 +1,1 @@
+for s in F B; do m=""; [ $s = B ] && m=--mirror; kicad-cli pcb export svg $m -l "$s.Cu,$s.Mask,$s.SilkS,Edge.Cuts" --page-size-mode 2 --exclude-drawing-sheet -o /tmp/f$s.svg "Nocturne facade v0.1.kicad_pcb" >/dev/null && python3 -c "import cairosvg;cairosvg.svg2png(url='/tmp/f$s.svg',write_to='/tmp/f$s.png',output_width=1500,background_color='#777')"; done
