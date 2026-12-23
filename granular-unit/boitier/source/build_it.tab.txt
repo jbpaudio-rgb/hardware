@@ -65,7 +65,7 @@
  "before": [
   {
    "title": "Essaie la Daisy avant de commander",
-   "note": "Les deux cartes sont dessinées (façade v0.3, carte principale v0.4), mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware de Miettes n'est pas encore écrit.\nD'ici là, imprime le boîtier et les capuchons."
+   "note": "Les deux cartes sont dessinées (façade v0.3, carte principale v0.5), mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware de Miettes n'est pas encore écrit.\nD'ici là, imprime le boîtier et les capuchons."
   },
   {
    "title": "Vérifie ton imprimante",

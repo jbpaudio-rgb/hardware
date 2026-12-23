@@ -28,16 +28,14 @@ m.put('C12',-98.4,16.6);m.put('C8',-98.4,20)
 m.put('R17',-43,58.6);m.put('R18',-43,56);m.put('C9',-43,53.4)
 m.put('J6',-24,-14,0);m.put('C10',-32,-17,90);m.put('C11',-32,-22,90)
 m.put('J7',22,-42,0);m.put('R19',29,-40);m.put('R20',29,-43)
-m.put('J8',-30,58,90)
 # midi : optocoupleur et ses trois pieces, juste devant la prise
 m.put('U6',-9.4,50.6);m.put('R48',-4.4,62.4);m.put('D1',-4.4,59.6);m.put('R49',-13.6,43.6);m.put('C17',-9.4,43.6)
 def t(b,s,x,y,h=1.2,l=F,j=0):
     e=K.PCB_TEXT(b.b);e.SetText(s);e.SetPosition(V(x,y));e.SetLayer(l);e.SetTextSize(K.VECTOR2I(mm(h),mm(h)));e.SetTextThickness(mm(h*.14));e.SetMirrored(l==B);b.b.Add(e)
-t(m,'MIETTES principale v0.4',-50,-55,2.2);t(m,'ocTavio 2026',-50,-59,1.4)
+t(m,'MIETTES principale v0.5',-50,-55,2.2);t(m,'ocTavio 2026',-50,-59,1.4)
 for n,x,y in(('IN L',24,54.6),('IN R',45,54.6),('OUT L',71,54.6),('OUT R',92,54.6),('POWER',-48,51),('MIDI',-10,54.6)):t(m,n,x,y,1.4,B)
 t(m,'DAISY : USB vers ce bord',-62,63,1.2,B)
 for i,n in enumerate('3V3 GND DIN CLK CS DC RST'.split()):t(m,n,-26.8,-14-2.54*i,.9)
-for i,n in enumerate('3V3 GND TX D16 D0 D1'.split()):t(m,n,-30+2.54*i,55.6,.8)
 t(m,'ECRAN',-20,-11,1.2);t(m,'VERS FACADE',22,-36.5,1.1)
 
 if not(len(sys.argv)>1 and sys.argv[1]=='f'):m.save()
