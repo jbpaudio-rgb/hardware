@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chaos Seed simulateur</title>
+<meta name="claude:search" content="Simulateur jouable du synthétiseur expérimental CHAOS SEED V1 : un boîtier noir sur fond vermillon, des encodeurs sans fin éparpillés, des touches tactiles blanches en éclats et un écran OLED où vit un œil. Neuf accidents à déclencher au doigt : noise, glitch, feedback, drone. Synthé virtuel, noise box, machine à accidents.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff4a1c,#3a0f06);--ink:light-dark(#160704,#ffe9e2);--shade:light-dark(#c9300c,#1d0602);--au:#f4f4f2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px max(16px,3vw) 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus{outline:none}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:18px}
+h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:800;font-stretch:110%}
+header p{margin:0;flex:1 1 240px}
+#pow{border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:0 24px;height:48px;border-radius:24px}
+</style>
+<header><h1>Chaos Seed</h1><p id="msg" role="status">Baisse vraiment le volume, puis allume.</p><button id="pow" aria-pressed="false">Allumer</button></header>
+<style>
+.unit{container-type:inline-size;position:relative}
+#unit .rear>:first-child{margin-right:auto}
+.rear{background:#050505;color:#fff;margin:0 9%;border-radius:12px 12px 0 0;padding:10px 24px 12px;display:flex;gap:34px;justify-content:flex-end}
+.j{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:700;line-height:1.1;background:none;border:0;padding:2px 6px;min-width:48px;color:#fff}
+.j i{width:32px;height:32px;border-radius:50%;background:radial-gradient(#000 0 28%,#b9b9b5 30% 50%,#6d6d69 52% 66%,#222 68%)}
+.j[aria-pressed=true] i{background:radial-gradient(#ff4a1c 0 44%,#b9b9b5 48% 62%,#222 66%)}
+.j i.u{border-radius:5px;width:34px;height:14px;margin:9px 0;background:#000;border:2px solid #aaa}
+.pcb{position:relative;aspect-ratio:1.68;background:#0b0b0c;border-radius:1.6cqw;overflow:hidden;box-shadow:inset 0 0 0 .5cqw #1e1e20,0 18px 0 var(--shade);user-select:none;-webkit-user-select:none}
+.a{position:absolute;left:var(--x);top:var(--y)}
+.logo{color:#fff;font-weight:900;font-stretch:125%;line-height:1;font-size:2.7cqw;--x:4.2%;--y:59.5%;transform:rotate(-2deg);white-space:nowrap}
+.glass{--x:3.4%;--y:5.5%;width:30cqw;transform:rotate(-4deg);background:#000;border-radius:.7cqw;padding:.9cqw;box-shadow:0 0 0 .25cqw #2c2c2f}
+#oled{width:100%;display:block;image-rendering:pixelated;aspect-ratio:2}
+.k{width:calc(var(--s)*1cqw);transform:translate(-50%,-50%)}
+.k svg{width:100%;display:block;touch-action:none;cursor:grab;border-radius:50%}.k svg:active{cursor:grabbing}
+.k b{position:absolute;top:97%;left:50%;transform:translateX(-50%) rotate(var(--r));background:#fff;color:#000;font-size:max(1.35cqw,11px);line-height:1;font-weight:900;font-stretch:112%;padding:.35em .5em;pointer-events:none}
+.pad{overflow:visible;touch-action:none;cursor:pointer;width:var(--w);height:var(--h)}
+.pad path{fill:var(--au);stroke:#0b0b0c;stroke-width:1.2;stroke-linejoin:round}
+.pad .on{fill:#ff4a1c}
+.pad text{font-weight:900;font-stretch:125%;fill:#0b0b0c;pointer-events:none}
+@media(max-width:620px){.pcb{aspect-ratio:.56;border-radius:16px}.a{left:var(--mx);top:var(--my)}.k{width:calc(var(--ms)*1cqw)}.k b{font-size:12px;font-stretch:90%}.pad{width:var(--mw);height:var(--mh)}
+.glass{--mx:4%;--my:2.6%;width:64cqw;padding:2cqw}.logo{--mx:5%;--my:33.8%;font-size:5.6cqw}.rear{gap:4px;padding-inline:10px;justify-content:space-around}}
+</style>
+<section class="unit" id="unit" aria-label="Façade du synthétiseur">
+<div class="rear"><div class="j"><i class="u"></i>USB</div><button class="j" id="ain" aria-pressed="false"><i></i>IN</button><div class="j"><i></i>OUT L</div><div class="j"><i></i>OUT R</div></div>
+<div class="pcb"><div class="a logo">CHAOS SEED</div>
+<div class="a glass"><canvas id="oled" width="128" height="64" role="img" aria-label="Écran OLED"></canvas></div>
+<div id="kn"></div><div id="pads"></div></div></section>
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 36px;margin-top:48px}
+.notes h2{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:800}.notes p{margin:0}
+</style>
+<section class="notes">
+<div><h2>Encodeurs : tourner et mordre</h2><p>Glisse vers le haut pour monter, vers le bas pour baisser. Tout en bas, l'effet est vraiment coupé et l'écran affiche OFF. Tiens l'encodeur sans bouger et le réglage devient fou jusqu'à ce que tu lâches. VOLUME est un potentiomètre : son trait montre toujours où il est. L'encodeur MENU : tourner, appuyer pour entrer, appui long pour sortir.</p></div>
+<div><h2>DESTROY : neuf accidents</h2><p>Chaque éclat est un accident différent. Glisse le doigt de l'un à l'autre, ou pose plusieurs doigts. Rien ne part tant que tu n'y touches pas. Parfois, un éclat recâble aussi la machine : ça se règle avec MUTATION, dans ROUTING.</p></div>
+<div><h2>MODE et RANDOM</h2><p>MODE passe par ORGANIC, INDUSTRIAL, GLITCH, DRONE, CHAOS, puis CLEAN, le son plus doux de la première version. RANDOM change les réglages et recâble l'intérieur : un encodeur peut se mettre à agir sur trois autres. Au clavier : 1 à 9 pour les éclats, D au hasard, F, R et M pour les autres touches.</p></div>
+</section>
+<input type="file" id="file" accept="audio/*" hidden>
+</main>
+<script src="dsp.js"></script>
+<script>{
+const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,R=Math.random,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NAMES=['OSC','FM','NOISE','FEEDBACK','CRUSH','FOLD','TIME','CHAOS','VOLUME'];
+const MODE=['ORGANIC','INDUSTRIAL','GLITCH','DRONE','CHAOS','CLEAN'],TYPE=['MANUAL','HYBRID','AUTO'],PAGES=['MAIN','CHAOS','ROUTING','PRESETS','SYSTEM'];
+const CZ=['BEGAIE','CHUTE','HURLE','POURRI','COUPURE','LAMES','ENVERS','AILLEURS','MARTEAU'];
+//        nom       osc fm noise fb crush fold time chaos     mode type speed slew osc2 crise wire wamt mut
+const FACT=[['DISJONCTE',[.3,.4,.25,.6,.2,.35,.4,.7],4,1,.55,.12,7,.75,214,.6,.35],['ABATTOIR',[.12,.35,.35,.75,.3,.6,.2,.6],1,1,.5,.1,-12,.7,77,.7,.2],
+['INSECTES',[.72,.6,.3,.55,.6,.2,.08,.8],2,2,.75,.03,13,.8,431,.5,.5],['MESSE NOIRE',[.16,.12,.15,.88,0,.35,.9,.35],3,1,.15,.7,6,.35,12,.4,.1],
+['COURT CIRCUIT',[.45,.8,.5,.5,.8,.5,.02,.95],4,2,.85,0,1,1,666,.9,.8],['POSSEDE',[.38,.5,.05,.92,.05,.25,.55,.55],0,1,.4,.35,11,.6,305,.8,.3],
+['CONCASSEUR',[.05,.2,.7,.8,.5,.9,.04,.5],1,2,.35,.05,0,.65,858,.6,.3],['CLEAN',[.36,.18,.12,.55,0,.12,.72,.25],5,1,.2,.75,7,.3,0,.3,0]]
+.map(a=>({name:a[0],v:a[1],mode:a[2],type:a[3],speed:a[4],slew:a[5],osc2:a[6],crise:a[7],wire:a[8],wamt:a[9],mut:a[10]}));
+const PK=['mode','type','speed','slew','osc2','crise','wire','wamt','mut'],S={v:[...FACT[0].v],vol:.5,mono:0,fz:0,ds:0,kick:0,on:0,fzL:1,dsL:0,cur:0,pre:structuredClone(FACT)};
+for(const k of PK)S[k]=FACT[0][k];
+try{const g=k=>JSON.parse(localStorage.getItem(k)||'null');let o=g('chaos-seed-2');
+ if(o&&o.v?.length===8&&Array.isArray(o.pre))Object.assign(S,o);
+ else if((o=g('chaos-seed-1'))&&Array.isArray(o.pre))o.pre.forEach((p,i)=>{if(/^PERSO/.test(p.name)&&i<8)S.pre[i]={...FACT[7],...p}});
+ S.pre=S.pre.map(p=>p.name==='PRESQUE CALME'?structuredClone(FACT[7]):p);Object.assign(S,{on:0,fz:0,ds:0,kick:0})}catch(e){}
+let svT;const save=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('chaos-seed-2',JSON.stringify(S))}catch(e){}},400)};
+
+/* ---------- audio ---------- */
+let ac,node,local,src,rep={x:Array(8).fill(.5),lvl:0,wire:S.wire,pw:S.wire,scope:new Float32Array(128)};
+const push=()=>{const p={v:[...S.v],kick:S.kick,fz:S.fz,ds:S.ds,vol:S.vol,mono:S.mono,on:S.on};for(const k of PK)p[k]=S[k];if(local)local.p=p;else if(node)node.port.postMessage(p);save()};
+// La machine peut s'etre recablee seule : l'ecran et les presets suivent
+const got=r=>{rep=r;if(r.pw===S.wire&&r.wire!==S.wire){S.wire=r.wire;push()}};
+async function boot(){
+ ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});ac.resume();
+ try{await ac.audioWorklet.addModule('dsp.js');node=new AudioWorkletNode(ac,'chaos-seed',{outputChannelCount:[2]});node.port.onmessage=e=>got(e.data)}
+ catch(e){local=new ChaosDSP(ac.sampleRate);node=ac.createScriptProcessor(1024,2,2);
+  node.onaudioprocess=e=>{const i=e.inputBuffer,o=e.outputBuffer;local.process(i.getChannelData(0),i.getChannelData(1),o.getChannelData(0),o.getChannelData(1));got(local.report())}}
+ node.connect(ac.destination)}
+let busy=0;
+$('pow').onclick=async()=>{if(busy)return;busy=1;
+ try{if(!ac)await boot();await ac.resume();S.on^=1;push();$('pow').textContent=S.on?'Éteindre':'Allumer';$('pow').setAttribute('aria-pressed',!!S.on);
+ $('msg').textContent=S.on?'Elle est réveillée. Glisse sur les éclats de DESTROY.':'Éteinte.'}catch(e){ac=node=local=null;$('msg').textContent="Le son n'a pas pu démarrer dans ce navigateur."}busy=0};
+$('ain').onclick=()=>{if(src){src.stop();src=null;$('ain').setAttribute('aria-pressed',false)}else if(!node)$('msg').textContent="Allume d'abord l'instrument, puis donne-lui un son à manger.";else $('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await ac.decodeAudioData(await f.arrayBuffer());src=ac.createBufferSource();src.buffer=b;src.loop=true;src.connect(node);src.start();$('ain').setAttribute('aria-pressed',true);$('msg').textContent='IN : '+f.name}catch(x){$('msg').textContent='Ce fichier audio ne peut pas être lu.'}};
+
+/* ---------- encodeurs : aucun repere, ils tournent sans fin ---------- */
+//        x y taille angle | telephone x y taille
+const POS=[[40.5,14,10.5,5,84,11,19],[52.8,27,10.5,-8,17,45,19],[64.5,13,10.5,4,83,29,19],[42.5,45,10.5,-5,19,62.5,19],[77,23,10.5,9,45,43.5,19],[91,14,10.5,-6,71,46,19],[65.5,43,10.5,7,48,59.5,19],[86.5,43.5,13,-3,79,62.5,24],[9.9,45.5,8,-7,18,27,15]],MP=[26.1,45.5,8,6,46,27,15];
+const cap=(n,big)=>`<svg viewBox="0 0 100 100" tabindex="0"><circle cx="50" cy="50" r="49" fill="#000"/><g class="g"><circle cx="50" cy="50" r="45" fill="#28282b"/>${Array.from({length:n},(_,i)=>`<path d="M50 4.5V${big?13:16}" stroke="#4d4d52" stroke-width="${big?2.2:3.4}" transform="rotate(${i*360/n} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="33" fill="#161618"/><path d="M22 38A31 31 0 0 1 58 20" fill="none" stroke="#5a5a60" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const sty=(p)=>`--x:${p[0]}%;--y:${p[1]}%;--s:${p[2]};--r:${p[3]}deg;--mx:${p[4]}%;--my:${p[5]}%;--ms:${p[6]}`;
+$('kn').innerHTML=[...POS.map((p,i)=>`<div class="a k" id="k${i}" style="${sty(p)}">${cap(22)}<b>${NAMES[i]}</b></div>`),`<div class="a k" id="kM" style="${sty(MP)}">${cap(22)}<b>MENU</b></div>`].join('');
+// Tourner = glisser ; appuyer = tenir sans bouger
+function enc(id,label,turn,down,up,step,longMs){
+ const s=$(id).firstChild,g=s.querySelector('.g');s.setAttribute('role','button');s.setAttribute('aria-label',label+' : flèches pour tourner, Entrée pour appuyer');
+ let y0=null,acc,mv,t,held,A=R()*360;const rot=d=>{A+=d*7;g.setAttribute('transform',`rotate(${A} 50 50)`);turn(d)};
+ s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);y0=e.clientX-e.clientY;acc=0;mv=0;held=0;t=setTimeout(()=>{if(!mv){held=1;down()}},longMs)};
+ s.onpointermove=e=>{if(y0===null)return;const q=e.clientX-e.clientY;acc+=q-y0;y0=q;if(!mv&&Math.abs(acc)>3){mv=1;clearTimeout(t);if(held){held=0;up(1,0)}}if(mv){const n=Math.trunc(acc/step);if(n){acc-=n*step;rot(n)}}};
+ s.onpointerup=s.onpointercancel=e=>{if(y0===null)return;clearTimeout(t);y0=null;up(held,!mv&&!held&&e.type==='pointerup')};
+ s.addEventListener('wheel',e=>{e.preventDefault();rot(-Math.sign(e.deltaY)*(step>8?-1:2))},{passive:false});
+ s.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();rot(step>8?(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:d):d*2)}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat){if(step>8)up(0,1);else down()}}else if(e.key==='Escape'&&step>8)back()};
+ s.onkeyup=e=>{if((e.key==='Enter'||e.key===' ')&&step<=8)up(1,0)};s.onblur=()=>{if(step<=8)up(1,0)}}
+let tI=-1,tT=-1e9,tD=0;const show=(i,d)=>{tI=i;tT=performance.now();tD=d};
+for(let i=0;i<8;i++){const on=()=>{S.kick|=1<<i;show(i,9);push()},off=()=>{if(S.kick>>i&1){S.kick&=~(1<<i);push()}};
+ enc('k'+i,NAMES[i],d=>{S.v[i]=clamp(S.v[i]+d*.012);show(i,d);push()},on,(h,tap)=>{if(tap){on();setTimeout(off,220)}else off()},3,380)}
+// VOLUME est un potentiometre : le trait et la graduation disent toujours la vraie valeur
+enc('k8','VOLUME',d=>{S.vol=clamp(S.vol+d*.012);show(8,d);push()},()=>{},()=>{},3,1e6);
+const vs=$('k8').firstChild,vg=vs.querySelector('.g');vs.style.overflow='visible';vs.setAttribute('role','slider');vs.setAttribute('aria-label','VOLUME');vs.setAttribute('aria-valuemin',0);vs.setAttribute('aria-valuemax',100);
+vs.insertAdjacentHTML('beforeend','<path id="vp" d="M50 7V34" stroke="#fff" stroke-width="7" stroke-linecap="round"/>');
+vs.insertAdjacentHTML('afterbegin',Array.from({length:11},(_,i)=>`<path d="M50 -5V-${i%5?11:15}" stroke="#fff" stroke-width="3" transform="rotate(${-135+27*i} 50 50)"/>`).join(''));
+const volPos=()=>{const t=`rotate(${-135+270*S.vol} 50 50)`;vg.setAttribute('transform',t);$('vp').setAttribute('transform',t);vs.setAttribute('aria-valuenow',Math.round(S.vol*100))};
+
+/* ---------- menu ---------- */
+let page=0,inP=0,row=0,edit=0,act=0,note='',noteT=-1e9;
+const say=t=>{note=t;noteT=performance.now()},pct=x=>Math.round(x*100)+'%',cyc=(k,n)=>d=>{S[k]=(S[k]+d+n)%n},add=(k,q,a=0,b=1)=>d=>{S[k]=clamp(+(S[k]+d*q).toFixed(3),a,b)};
+const load=i=>{const p=S.pre[i];S.v=[...p.v];for(const k of PK)S[k]=p[k];S.cur=i;say(p.name)};
+const store=i=>{const p={name:i===S.cur?S.pre[i].name:'PERSO '+(i+1),v:[...S.v]};for(const k of PK)p[k]=S[k];S.pre[i]=p;S.cur=i;act=0;say('SAUVE '+(i+1))};
+const items=()=>[[],
+ [['TYPE',TYPE[S.type],cyc('type',3)],['SPEED',pct(S.speed),add('speed',.05)],['SLEW',pct(S.slew),add('slew',.05)]],
+ [['CABLAGE',S.wire?'N.'+S.wire:'AUCUN',cyc('wire',1000)],['FORCE',pct(S.wamt),add('wamt',.05)],['MUTATION',pct(S.mut),add('mut',.05)]],
+ [['ACTION',act?'SAVE':'LOAD',null,()=>act^=1],...S.pre.map((p,i)=>[(i+1)+' '+p.name,i===S.cur?'<':'',null,()=>act?store(i):load(i)])],
+ [['SORTIE',S.mono?'MONO':'STEREO',cyc('mono',2)],['OSC 2',(S.osc2>0?'+':'')+S.osc2,add('osc2',1,-24,24)],['FREEZE',S.fzL?'LATCH':'HOLD',cyc('fzL',2)],['DESTROY',S.dsL?'LATCH':'HOLD',cyc('dsL',2)],['PRESETS','USINE',null,()=>{S.pre=structuredClone(FACT);load(0)}]]][page];
+const press=()=>{tT=-1e9;const L=items();if(!inP){if(L.length){inP=1;row=0;edit=0}}else if(L[row][3])L[row][3]();else edit^=1;push()};
+function back(){if(edit)edit=0;else inP=0}
+enc('kM','MENU',d=>{tT=-1e9;for(let n=Math.abs(d);n--;){const q=Math.sign(d);if(!inP)page=(page+q+5)%5;else{const L=items();if(edit)L[row][2](q);else row=clamp(row+q,0,L.length-1)}}push()},back,(h,tap)=>{if(tap)press()},16,550);
+
+/* ---------- touches tactiles : eclats blancs, cuivre cache sous le vernis ---------- */
+let sd=7;const rj=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const G=[];for(let j=0;j<4;j++)for(let i=0;i<4;i++)G.push([i*100+(i%3?rj()*56-28:rj()*14-7),j*46+(j%3?rj()*30-15:rj()*10-5)]);
+const shard=(i,j)=>{const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>G[b*4+a]),c=[0,1].map(k=>q.reduce((s,p)=>s+p[k],0)/4);return 'M'+q.map(p=>p.map((v,k)=>(v+(c[k]-v)*.035).toFixed(1))).join('L')+'Z'};
+const pad=(id,n,d,w,h,p,tx)=>`<svg class="a pad" id="${id}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="button" tabindex="0" aria-label="${n}" style="--x:${p[0]}%;--y:${p[1]}%;--w:${p[2]}%;--h:${p[3]}%;--mx:${p[4]}%;--my:${p[5]}%;--mw:${p[6]}%;--mh:${p[7]}%">${d}<text x="${w/2}" y="${h/2+6}" text-anchor="middle" font-size="17" transform="rotate(${tx} ${w/2} ${h/2})">${n}</text></svg>`;
+$('pads').innerHTML=pad('bF','FREEZE','<path d="M3 22L58 2L119 14L148 6L142 58L156 84L92 76L40 92L18 70L0 74Z"/>',156,94,[3,70,16,25,3,75,30,9],-6)
++pad('bR','RANDOM','<path d="M10 4L70 16L132 0L122 40L150 66L108 90L64 72L6 88L22 48L0 30Z"/>',150,90,[20.5,67,15,27,35,75.5,30,9],5)
++pad('bM','MODE','<path d="M0 12L44 0L70 20L124 8L112 50L128 80L74 94L52 78L8 90L18 46Z"/>',128,94,[37,71,13,24,67,75,30,9],-4)
++`<svg class="a pad" id="bD" viewBox="-8 -8 316 154" preserveAspectRatio="none" role="button" tabindex="0" aria-label="DESTROY, neuf éclats, touches 1 à 9" style="--x:52%;--y:59%;--w:45%;--h:37.5%;--mx:3%;--my:85%;--mw:94%;--mh:13.5%">${Array.from({length:9},(_,n)=>`<path data-n="${n}" d="${shard(n%3,n/3|0)}"/>`).join('')}<text x="150" y="82" text-anchor="middle" font-size="37" textLength="262" lengthAdjust="spacingAndGlyphs" transform="rotate(-3 150 70)">DESTROY</text></svg>`;
+const paint=()=>{document.querySelectorAll('#bD path').forEach((q,i)=>q.classList.toggle('on',!!(S.ds>>i&1)));$('bF').firstChild.classList.toggle('on',!!S.fz)};
+const flash=id=>{const q=$(id).firstChild;q.classList.add('on');setTimeout(()=>q.classList.remove('on'),110)};
+const down={bF(){S.fz=S.fzL?S.fz^1:1;push();paint()},bM(){S.mode=(S.mode+1)%6;say(MODE[S.mode]);push();flash('bM')},
+ bR(){S.v=[.05+.8*R(),R()*R()*1.2%1,R()*R(),.25+.72*R(),R()<.35?0:R(),R(),R(),.3+.69*R()];S.wire=1+(R()*998|0);S.osc2=(R()*37|0)-12;S.speed=+(.15+.8*R()).toFixed(2);S.slew=+(R()*R()).toFixed(2);say('MACHINE '+S.wire);push();flash('bR')}};
+const upF=()=>{if(!S.fzL&&S.fz){S.fz=0;push();paint()}};
+for(const id in down){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);down[id]()};b.onpointerup=b.onpointercancel=()=>{if(id==='bF')upF()};
+ b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down[id]()}};b.onkeyup=e=>{if(id==='bF'&&(e.key===' '||e.key==='Enter'))upF()}}
+// DESTROY : on glisse d'un eclat a l'autre, a plusieurs doigts
+const F1=new Map();let lat=0;const setD=()=>{let m=lat;for(const v of F1.values())if(v>=0)m|=1<<v;if(m!==S.ds){S.ds=m;push();paint()}};
+const zone=e=>{const q=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#bD path');return q?+q.dataset.n:-1};
+{const b=$('bD');b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const z=zone(e);if(S.dsL){if(z>=0)lat^=1<<z}else{lat=0;F1.set(e.pointerId,z)}setD()};
+ b.onpointermove=e=>{if(F1.has(e.pointerId)){const z=zone(e);if(z>=0){F1.set(e.pointerId,z);setD()}}};b.onpointerup=b.onpointercancel=e=>{F1.delete(e.pointerId);if(!S.dsL)lat=0;setD()}}
+const KEY={f:'bF',r:'bR',m:'bM'};
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(KEY[k])down[KEY[k]]();else if(k==='d'){F1.set('d',R()*9|0);setD()}else if(/^[1-9]$/.test(k)){F1.set(k,k-1);setD()}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='f')upF();if(F1.delete(k))setD()});
+addEventListener('blur',()=>{F1.clear();setD();upF()});
+
+/* ---------- OLED : police 5 x 7, et un oeil ---------- */
+const F='000000000000005F00000007000700147F147F14242A7F2A12231308646236495620500008070300001C2241000041221C002A1C7F1C2A08083E08080080703000080808080800006060002010080402'+
+'3E5149453E00427F400072494949462141494D33181412 7F1027454545393C4A49493141211109073649494936464949291E0000140000004034000000081422411414141414004122140802015909063E415D594E'.replace(' ','')+
+'7C1211127C7F494949363E414141227F4141413E7F494949417F090909013E414151737F0808087F00417F41002040413F017F081422417F404040407F021C027F7F0408107F3E4141413E7F090909063E4151215E7F09192946264949493203017F01033F4040403F1F2040201F3F4038403F631408146303047804036159494D43';
+const ox=$('oled').getContext('2d'),im=ox.createImageData(128,64),fb=new Uint8Array(8192);
+const px=(x,y,c=1)=>{x|=0;y|=0;if(x>=0&&x<128&&y>=0&&y<64)fb[y*128+x]=c},box=(x,y,w,h,c=1)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c)};
+const txt=(t,x,y,c=1,z=1)=>{for(const ch of String(t)){const k=ch.charCodeAt(0)-32;if(k>=0&&k<59)for(let i=0;i<5;i++){const b=parseInt(F.substr((k*5+i)*2,2),16);for(let j=0;j<8;j++)if(b>>j&1)box(x+i*z,y+j*z,z,z,c)}x+=6*z}};
+const line=(x0,y0,x1,y1)=>{const n=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)px(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n)};
+let bootT=0,was=0,ex=0,ey=0,lid=1,bl=0,tear=[],iv=0,ivT=-1e9;
+function eye(now,cz){
+ const s=rep.scope,L=clamp(rep.lvl*1.6);ex+=((rep.x[0]-.6)*62-ex)*.25;ey+=((rep.x[1]-.6)*22-ey)*.25;
+ if(now>bl){lid=0;bl=now+600+R()*4200}lid=Math.min(1,lid+.22);const op=lid*(.45+.55*L+(cz>=0?.3:0));
+ let pu,pd;for(let x=0;x<128;x++){const u=(x-64)/64,h=(1-u*u)*30*op,j=(s[x]||0)*(3+9*(1-Math.abs(u))),a=32-h+j,b=32+h*.86+j*.6;if(x){line(x-1,pu,x,a);line(x-1,pd,x,b)}pu=a;pd=b;
+  if(x%7===3&&h>4)line(x,a,x+u*7,a-4-5*L)}
+ const cx=64+ex,cy=32+ey*op,ri=15+3*L,rp=cz>=0?2:3+8*L;
+ for(let y=-20;y<=20;y++)for(let x=-20;x<=20;x++){const X=cx+x|0,Y=cy+y|0,u=(X-64)/64,h=(1-u*u)*30*op,dj=(s[X&127]||0)*(3+9*(1-Math.abs(u)));if(Y<33-h+dj||Y>31+h*.86+dj*.6)continue;
+  const d=Math.hypot(x,y),an=Math.atan2(y,x),w=ri+(s[((an+3.15)*20)|0]||0)*6;if(d<rp*(cz>=0&&Math.abs(x)<2?5:1))px(X,Y);else if(Math.abs(d-w)<1||(d<w&&d>rp+2&&(Math.round(an*9)&1)&&((x+y)&1)))px(X,Y)}}
+// Un dessin par encodeur : plus on monte, plus l'ecran souffre comme le son
+function gest(i,v,now){
+ const t=now/1000,K=S.kick>>i&1;if(K)v=R();const wv=(f,am=24)=>{let p;for(let x=0;x<128;x++){const y=clamp(32+f(x)*am,0,63);if(x)line(x-1,p,x,y);p=y}};
+ if(i===0)wv(x=>Math.sin(x/128*6.283*(1+v*v*30)+t*5));                       // OSC : l'onde se resserre
+ else if(i===1)wv(x=>Math.sin(x*.12+t*4+v*v*14*Math.sin(x*.19-t*6)));          // FM : l'onde se tord
+ else if(i===2){const d=v*v*.75+v*.12;for(let k=0;k<8192;k++)if(R()<d)fb[k]=1} // NOISE : la neige envahit
+ else if(i===3){const n=Math.round(v*15);for(let k=0;k<=n;k++){const w=60-k*4,h=30-k*2,a=v*v*k*1.2,dx=Math.sin(t*7+k*.5)*a,dy=Math.cos(t*5+k*.6)*a*.5;if(w<1||h<1)break;const X=64+dx,Y=32+dy;line(X-w,Y-h,X+w,Y-h);line(X+w,Y-h,X+w,Y+h);line(X+w,Y+h,X-w,Y+h);line(X-w,Y+h,X-w,Y-h)}} // FEEDBACK : tunnel
+ else if(i===4){const b=1+Math.round(v*v*20);for(let y=0;y<64;y+=b)for(let x=0;x<128;x+=b){const f=Math.sin(x*.09+t*3)*20+32;if(Math.abs(y+b/2-f)<Math.max(2,b*.75)||(v>.5&&R()<(v-.5)*.35))box(x,y,Math.max(1,b-(b>3)),Math.max(1,b-(b>3)))}} // CRUSH : gros pixels
+ else if(i===5)wv(x=>Math.sin((1+v*11)*1.5708*Math.sin(x*.075+t*2)));          // FOLD : l'onde se replie
+ else if(i===6){const g=3+v*v*60;for(let k=0,x=4+(t*30)%g-g;x<128;x+=g,k++){const h=28*(1-x/150);if(x>=0)box(x,32-h,2,h*2)}} // TIME : echos qui s'ecartent
+ else if(i===7){eye(now,-1);const c=fb.slice(),n=Math.round(v*v*26);for(let k=0;k<n;k++){const y0=R()*64|0,h=1+R()*8|0,sh=(R()-.5)*120*v|0,iv2=R()<v*.35?1:0;for(let y=y0;y<Math.min(64,y0+h);y++)for(let x=0;x<128;x++)fb[y*128+x]=c[y*128+((x+sh+256)&127)]^iv2}} // CHAOS : l'oeil se dechire
+ else{const h=v*31;for(let x=0;x<128;x+=3){const a=h*(.35+.65*Math.abs(Math.sin(x*.21+t*5)*Math.sin(x*.07-t*3)));box(x,32-a,2,a*2+1)}} // VOLUME : le mur grandit
+ const n=NAMES[i]+(v<.005&&!K?' OFF':v>.995&&!K?' MAX':''),w=n.length*6+3;box(0,53,w+1,11,0);txt(n,2,55)}
+function oled(now){
+ fb.fill(0);if(S.on&&!was)bootT=now;was=S.on;const cz=S.ds?31-Math.clz32(S.ds):-1;let inv=0;
+ if(!S.on){}
+ else if(now-bootT<700){txt('CHAOS',34,16,1,2);txt('SEED',52,38)}
+ else if(now-tT<1100&&tI>=0)gest(tI,tI===8?S.vol:S.v[tI],now)
+ else if(!inP&&page===0){eye(now,cz);
+  if(S.fz)txt('FREEZE',2,55)
+  if(cz>=0){const t=CZ[cz];inv=cz%2;box(0,24,128,17,0);txt(t,64-t.length*6,26,1,2)}}
+ else{
+  box(0,0,128,10);txt(PAGES[page],2,1,0);txt(inP?(edit?'EDIT':'>'):(page+1)+'/5',inP?(edit?102:120):108,1,0);
+  const L=items(),nR=page===1||page===2?3:5,top=clamp(row-2,0,Math.max(0,L.length-nR));
+  L.slice(top,top+nR).forEach((it,i)=>{const y=12+i*(page===1?9:10),sel=inP&&top+i===row;if(sel&&!edit)box(0,y-1,128,9);const c=sel&&!edit?0:1;txt(it[0],2,y,c);const X=126-it[1].length*6;if(sel&&edit)box(X-2,y-1,128,9);txt(it[1],X,y,sel&&edit?0:c)});
+  if(page===1)for(let i=0;i<8;i++){const h=11*rep.x[i];box(i*16+2,63-h,11,h)}
+  if(page===2)for(let i=0;i<14;i++){const q=(S.wire*(i*37+11))%128,z=(S.wire*(i*53+29))%128;if(S.wire)line(q,44,z,63)}}
+ if(S.on&&now-noteT<900&&now-bootT>700){const w=Math.min(128,note.length*6+10);box(64-w/2,22,w,19,0);box(65-w/2,23,w-2,17);txt(note,69-w/2,28,0)}
+ if(cz>=0&&S.on&&!calm&&page===0){if(R()<.35)tear=Array.from({length:4},()=>[R()*60|0,2+R()*9|0,(R()*50-25)|0])}else tear=[];
+ if(inv!==iv&&now-ivT>450){iv=inv;ivT=now} // jamais de clignotement rapide de l'ecran
+ for(let y=0;y<64;y++){let sh=0;for(const t of tear)if(y>=t[0]&&y<t[0]+t[1])sh=t[2];
+  for(let x=0;x<128;x++){const v=fb[y*128+((x+sh+128)&127)]^iv,k=(y*128+x)*4;im.data[k]=v?235:4;im.data[k+1]=v?245:5;im.data[k+2]=v?255:7;im.data[k+3]=255}}ox.putImageData(im,0,0)}
+
+/* ---------- boucle ---------- */
+let lt=0;function frame(now){requestAnimationFrame(frame);if(now-lt<32)return;lt=now;oled(now);volPos();
+ const j=S.on&&!calm&&S.ds;$('unit').style.transform=j?`translate(${R()*5-2.5}px,${R()*4-2}px) rotate(${(R()-.5)*.35}deg)`:''}
+requestAnimationFrame(frame);window.__t={S,get rep(){return rep}};
+}</script></body></html>

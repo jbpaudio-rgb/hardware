@@ -1,0 +1,13 @@
+partdown 2
+part "Entretoise 8 mm" {
+  material "PLA"
+  color "#8a8b92"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by machine, material "6061-T6"
+  // why: 8 mm est l'écart où les contacts à ressort touchent la façade.
+  param height: length = 8 in 7.5..10 "Hauteur"
+  sketch plan on xy { tube = circle(d: 7) - circle(d: 3.5) }
+  tube = extrude(plan, height, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(tube.bottom, at: [0, 0])
+}

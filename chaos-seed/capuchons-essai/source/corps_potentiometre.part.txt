@@ -1,0 +1,12 @@
+partdown 2
+part "Potentiomètre Alps RK09K" {
+  material "PA12"
+  color "#4f7f9f"
+  bought
+  designation "Alps RK09K1130A6S"
+
+  // Le corps, avec le trou où tourne l'axe.
+  sketch case_plan on xy { case = rect(9.8, 11) - circle(d: 6.2) }
+  case = extrude(case_plan, 6.8)
+  frame foot = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

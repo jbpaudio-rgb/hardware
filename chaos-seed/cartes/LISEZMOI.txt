@@ -1,0 +1,39 @@
+CHAOS SEED V1 - fabrication, revision F (22 decembre 2026)
+
+CHANGEMENTS DEPUIS LA REV E
+- Switch POWER a l'arriere : connecteur J4 (JST PH 2 broches, au dos), lu par D4. Pieces ajoutees : R60, R61, C41.
+  Contact ouvert = marche, contact ferme = veille. Sans switch, la machine reste allumee.
+  Switch prevue : SS-12D00-G4 (8,7 x 3,7 mm, 3 pattes, course 2 mm) derriere une glissiere imprimee.
+  Souder un fil sur la patte du milieu et l'autre sur une patte du bout. Si c'est a l'envers, prendre l'autre bout.
+- Pistes refaites au complet. Les anciennes pieces n'ont pas bouge.
+- A utiliser avec le firmware 0.3. La veille ne coupe pas le 5 V du USB.
+
+CHANGEMENTS DE LA REV E (valeurs seulement, pistes identiques)
+- Tirage des encodeurs (A et B) : 2,2k au lieu de 10k. Alps demande au moins 1 mA dans les contacts ; on a 1,5 mA.
+- C10 : 47 uF au lieu de 10 uF. Coup moins fort au branchement.
+- A utiliser avec le firmware 0.2 ou plus recent.
+
+LIMITE CONNUE : brancher ou debrancher l'USB fait un coup dans les sorties. Baisser la console avant.
+
+CHANGEMENTS DEPUIS LA REV C
+- Facade : la fenetre suit l'image de l'ecran, qui est 2,8 mm au-dessus du centre du module (plan Waveshare).
+  Le contour du module est imprime au dos : aligner le module dessus.
+- Carte principale : echancrure a gauche pour le connecteur et le cable de l'ecran ; l'ancienne fente est supprimee.
+  4 trous de 6 mm laissent passer les colonnes filetees au dos de l'ecran.
+- Contact a ressort : C5157439 (9,5 mm libre, 8 mm en service, base 2 mm). L'ancien etait epuise.
+- ECART ENTRE LES CARTES : 8 mm (4 entretoises M3 de 8 mm).
+
+A VERIFIER AVANT DE COMMANDER
+1. Stock des contacts C5157439 chez JLCPCB : 14 par carte assemblee.
+2. Orientation des puces dans l'apercu JLCPCB.
+3. Epaisseur de l'ecran, du verre au point le plus haut du dos : elle n'est publiee nulle part.
+   L'echancrure et les trous degagent le connecteur et les colonnes ; le reste doit tenir dans 8 mm.
+   La position du connecteur et des colonnes a ete mesuree sur les photos de Waveshare (environ 0,5 mm pres).
+
+CARTE PRINCIPALE  198 x 116,2 mm, 2 couches, 1,6 mm. Assemblage Top side.
+A souder soi-meme, au dos : 2 barrettes femelles 1x20 (C5224030), barrette 1x7 pour l'ecran, 4 connecteurs JST PH 2 broches (C131337).
+FACADE  200 x 119 mm, 2 couches, 1,6 mm, vernis noir, serigraphie blanche.
+
+CAPUCHONS  Avec 8 mm d'ecart, l'axe depasse la facade de 14,9 mm pour les encodeurs et de 5,4 mm pour VOLUME.
+
+Touches : EL0 FREEZE, EL1 RANDOM, EL2 MODE, EL11 a EL3 = DESTROY 1 a 9 (ordre inverse).

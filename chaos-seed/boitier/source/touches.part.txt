@@ -1,0 +1,39 @@
+partdown 2
+part "Touches et étiquettes" {
+  material "Sérigraphie" (density: 0.0012 g/mm3)
+  color "#f4f4f2"
+  bought
+  designation ""
+  // L'impression blanche de la façade, avec les 12 zones tactiles.
+  sketch plan on xy {
+    freeze = polygon([[-93.38, -30.76], [-82.1, -24.43], [-69.59, -28.23], [-63.64, -25.7], [-64.87, -42.16], [-62, -50.39], [-75.13, -47.85], [-85.79, -52.92], [-90.31, -45.95], [-94, -47.22]])
+    random = polygon([[-57, -21.66], [-45, -25.94], [-32.6, -20.23], [-34.6, -34.51], [-29, -43.79], [-37.4, -52.36], [-46.2, -45.93], [-57.8, -51.65], [-54.6, -37.37], [-59, -30.94]])
+    mode = polygon([[-26, -28.64], [-17.06, -24.99], [-11.78, -31.07], [-0.81, -27.42], [-3.25, -40.18], [0, -49.3], [-10.97, -53.55], [-15.44, -48.69], [-24.38, -52.33], [-22.34, -38.97]])
+    destroy1 = polygon([[4.84, -14.45], [31, -12.47], [37.09, -27.28], [7.75, -26.5]])
+    destroy2 = polygon([[32.09, -12.44], [66.34, -13.34], [67.69, -23.94], [38.17, -27.25]])
+    destroy3 = polygon([[67.34, -13.36], [90.63, -13.97], [90.81, -27.87], [68.68, -23.96]])
+    destroy4 = polygon([[7.83, -26.93], [37.17, -27.71], [37.16, -39.16], [7.61, -35.69]])
+    destroy5 = polygon([[38.25, -27.74], [67.77, -24.44], [69.4, -42.04], [38.24, -39.2]])
+    destroy6 = polygon([[68.7, -24.45], [90.82, -28.36], [89.86, -39.58], [70.33, -42.05]])
+    destroy7 = polygon([[7.61, -36.15], [37.16, -39.62], [36.54, -52.97], [8.47, -53.28]])
+    destroy8 = polygon([[38.25, -39.68], [69.41, -42.53], [69.25, -53.96], [37.63, -53.03]])
+    destroy9 = polygon([[70.34, -42.53], [89.87, -40.06], [90.83, -52.35], [70.18, -53.96]])
+    w_freeze = move(turn(text("FREEZE", height: 3, font: bold, at: [0, -1.5], align: center), 6 deg), by: [-78.08, -39.56])
+    w_random = move(turn(text("RANDOM", height: 3, font: bold, at: [0, -1.5], align: center), -5 deg), by: [-45.32, -36.44])
+    w_mode = move(turn(text("MODE", height: 3.2, font: bold, at: [0, -1.5], align: center), 4 deg), by: [-13.2, -39.51])
+    w_destroy = move(turn(text("DESTROY", height: 10, font: bold, at: [0, -5], align: center), 3 deg), by: [48, -33])
+    tag_osc = move(turn(rect(9.05, 4.4) - text("OSC", height: 2.4, font: bold, at: [0, -1.2], align: center), -5 deg), by: [-19, 29.24])
+    tag_fm = move(turn(rect(6.9, 4.4) - text("FM", height: 2.4, font: bold, at: [0, -1.2], align: center), 8 deg), by: [5.6, 13.77])
+    tag_noise = move(turn(rect(13.35, 4.4) - text("NOISE", height: 2.4, font: bold, at: [0, -1.2], align: center), -4 deg), by: [29, 30.43])
+    tag_feedback = move(turn(rect(19.8, 4.4) - text("FEEDBACK", height: 2.4, font: bold, at: [0, -1.2], align: center), 5 deg), by: [-15, -7.65])
+    tag_crush = move(turn(rect(13.35, 4.4) - text("CRUSH", height: 2.4, font: bold, at: [0, -1.2], align: center), -9 deg), by: [54, 18.53])
+    tag_fold = move(turn(rect(11.2, 4.4) - text("FOLD", height: 2.4, font: bold, at: [0, -1.2], align: center), 6 deg), by: [82, 29.24])
+    tag_time = move(turn(rect(11.2, 4.4) - text("TIME", height: 2.4, font: bold, at: [0, -1.2], align: center), -7 deg), by: [31, -5.27])
+    tag_chaos = move(turn(rect(13.35, 4.4) - text("CHAOS", height: 2.4, font: bold, at: [0, -1.2], align: center), 3 deg), by: [73, -8.37])
+    tag_volume = move(turn(rect(15.5, 4.4) - text("VOLUME", height: 2.4, font: bold, at: [0, -1.2], align: center), 7 deg), by: [-80.2, -5.74])
+    tag_menu = move(turn(rect(11.2, 4.4) - text("MENU", height: 2.4, font: bold, at: [0, -1.2], align: center), -6 deg), by: [-47.8, -5.74])
+    outline = freeze + random + mode + destroy1 + destroy2 + destroy3 + destroy4 + destroy5 + destroy6 + destroy7 + destroy8 + destroy9 - w_freeze - w_random - w_mode - w_destroy + tag_osc + tag_fm + tag_noise + tag_feedback + tag_crush + tag_fold + tag_time + tag_chaos + tag_volume + tag_menu
+  }
+  print_layer = extrude(plan, 0.1)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

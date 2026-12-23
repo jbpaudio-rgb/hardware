@@ -1,0 +1,19 @@
+partdown 2
+part "Capuchon" {
+  material "PLA"
+  color "#3d3d44"
+  bought
+  designation "Capuchon {diameter} mm, imprimé à part avec le trou choisi à l'essai"
+  // rough: forme seulement. Le trou serré et les fentes sont dans les capuchons d'essai.
+  param diameter: length = 21 in 14..30 "Diamètre"
+  param height: length = 15.6 in 12..20 "Hauteur"
+  let r = diameter / 2
+  // Le corps cannelé.
+  sketch grip_plan on xy(1.6) { outline = circle(d: diameter) - spin(circle(d: 1.7, center: [r + 0.3, 0]), count: round(r * 2.1)) }
+  grip = extrude(grip_plan, height)
+  sketch profile on xz { half = polygon([[0, 1.6], [r - 0.6, 1.6], [r + 0.1, 2.3], [r + 0.1, height + 0.7], [r - 0.8, height + 1.6], [0, height + 1.6]]) }
+  soft = cut(profile, axis: y, outside: true)
+  bore = hole(grip.bottom, at: [0, 0], d: 6.1, depth: height - 1.6)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(grip.top, at: [0, 0])
+}

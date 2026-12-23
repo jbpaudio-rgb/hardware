@@ -1,0 +1,112 @@
+partdown 2
+part "Boîtier" {
+  material "PLA"
+  color "#55565c"
+  made by print(walls: 3, infill: 15, supports: false)
+  or made by print(walls: 4, infill: 20), material "PETG"
+  or made by print(process: "SLS"), material "PA12"
+
+  param width: length = 207 in 206.8..212 "Largeur"
+  param depth: length = 125 in 125..130 "Profondeur"
+  param front_h: length = 24 in 23..34 "Hauteur devant"
+  param back_h: length = 46 in 44..60 "Hauteur derrière"
+  param floor_t: length = 2.4 in 1.6..4 "Épaisseur du fond"
+  param jack_d: length = 9.8 in 9..12.5 "Trous des jacks"
+  param screw_d: length = 2.8 in 2.5..4.2 "Trous des vis M3"
+  param logo_w: length = 70 in 40..90 "Largeur du logo"
+  // rough: diamètre des patins collants à acheter.
+  param foot_d: length = 12.6 in 8..16 "Logement des patins"
+  let tilt = atan((back_h - front_h) / depth)
+  let mid_h = (front_h + back_h) / 2
+  let slope = tan(tilt)
+  // why: la carte principale est 11,2 mm sous le dessus, mesuré d'équerre à la pente.
+  let seat_h = mid_h - 11.2 / cos(tilt)
+  // why: les appuis du milieu restent 0,2 mm plus bas pour que la carte ne berce pas.
+  let rest_h = seat_h - 0.2
+  let power_x = -38.5
+  let row_z = 17
+
+  // Le bloc plein, coupé ensuite en pente.
+  sketch outline_plan on xy { outline = rect(width, depth, corner: 6) }
+  body = extrude(outline_plan, back_h + 4)
+  // Le creux : la façade y entre avec 0,4 mm de jeu.
+  sketch cavity_plan on xy(back_h + 10) { room = rect(200.8, 118.4, center: [0, 0.1], corner: 3.3) }
+  cavity = cut(cavity_plan, depth: back_h + 10 - floor_t)
+  // La pente du dessus, 10 degrés.
+  sketch slope_plan on yz { above = polygon([[-depth, mid_h - depth * slope], [depth, mid_h + depth * slope], [depth, back_h + 60], [-depth, back_h + 60]]) }
+  slope_cut = cut(slope_plan)
+
+  // Quatre blocs de coin portent la carte et reçoivent les vis.
+  sketch front_block_plan on yz(91) { shape = polygon([[-59.4, 1], [-46.8, 1], [-46.8, seat_h - 46.8 * slope], [-59.4, seat_h - 59.4 * slope]]) }
+  front_blocks = extrude(front_block_plan, 9.8)
+  sketch back_block_plan on yz(91) { shape = polygon([[50.6, 1], [59.6, 1], [59.6, seat_h + 59.6 * slope], [50.6, seat_h + 50.6 * slope]]) }
+  back_blocks = extrude(back_block_plan, 9.8)
+  other_blocks = mirror(front_blocks + back_blocks, across: yz)
+
+  // Des appuis sous la carte, là où elle plierait quand on pèse sur un bouton.
+  sketch post_plan on yz(3) { shape = polygon([[-15, 1], [-7, 1], [-7, rest_h - 7 * slope], [-15, rest_h - 15 * slope]]) }
+  front_post = extrude(post_plan, 8)
+  sketch post2_plan on yz(3) { shape = polygon([[12, 1], [20, 1], [20, rest_h + 20 * slope], [12, rest_h + 12 * slope]]) }
+  back_post = extrude(post2_plan, 8)
+  sketch front_rib_plan on yz(-6) { shape = polygon([[-59.4, 1], [-52.8, 1], [-52.8, rest_h - 52.8 * slope], [-59.4, rest_h - 59.4 * slope]]) }
+  front_rib = extrude(front_rib_plan, 12)
+  sketch back_rib_plan on yz(3) { shape = polygon([[55.4, 1], [59.6, 1], [59.6, rest_h + 59.6 * slope], [55.4, rest_h + 55.4 * slope]]) }
+  back_rib = extrude(back_rib_plan, 10)
+  sketch side_rib_plan on yz(96.6) { shape = polygon([[-6, 1], [6, 1], [6, rest_h + 6 * slope], [-6, rest_h - 6 * slope]]) }
+  side_rib = extrude(side_rib_plan, 4.2)
+  other_side_rib = mirror(side_rib, across: yz)
+
+  // Les vis arrivent d'équerre à la pente.
+  frame deck = place(origin: [0, 0, mid_h], z: [0, 0 - sin(tilt), cos(tilt)], x: [1, 0, 0])
+  frame screw_seat = place(origin: [0, 11.2 * sin(tilt), mid_h - 11.2 * cos(tilt)], z: [0, 0 - sin(tilt), cos(tilt)], x: [1, 0, 0])
+  sketch screw_plan on screw_seat { holes = repeat(circle(d: screw_d), at: [[-95.5, 54.3], [95.5, 54.3], [-95.5, -55.5], [95.5, -55.5]]) }
+  screw_holes = cut(screw_plan, depth: 11)
+
+  // Le bout de la prise USB du Daisy entre dans le mur : on l'amincit là.
+  sketch usb_room_plan on yz(-54.5) { shape = polygon([[58, 12], [61.3, 12], [61.3, 31.7], [58, 35]]) }
+  usb_room = cut(usb_room_plan, depth: 20)
+  sketch usb_plan on xz(-50) { mouth = rect(14, 10, center: [-64.5, 19.3], corner: 3) }
+  usb_hole = cut(usb_plan, depth: 20)
+
+  // Les trois jacks 6,35 mm.
+  sketch jack_plan on xz(-50) { holes = repeat(circle(d: jack_d), at: [[-13, row_z], [30, row_z], [73, row_z]]) }
+  jack_holes = cut(jack_plan, depth: 20)
+
+  // La fenêtre de la glissière POWER.
+  sketch power_plan on xz(-58) { window = rect(14, 8.2, center: [power_x, row_z], corner: 1.4) }
+  power_window = cut(power_plan, depth: 10)
+  // Deux rails tiennent le porte-switch, glissé par le haut.
+  sketch rail_plan on xy(1) {
+    right_rail = polygon([[10, 59.6], [10, 55.1], [12.5, 55.1], [12.5, 52.5], [10, 52.5], [10, 50.5], [14.7, 50.5], [14.7, 59.6]])
+    both_rails = move(right_rail + mirror(right_rail, across: y), by: [power_x, 0])
+  }
+  rails = extrude(rail_plan, 21)
+
+  // Les noms gravés, sous les prises.
+  sketch label_plan on body.back {
+    t_usb = text("USB", height: 4.2, font: bold, at: [64.5, 3.4], align: center)
+    t_power = text("POWER", height: 4.2, font: bold, at: [38.5, 3.4], align: center)
+    t_in = text("IN", height: 4.2, font: bold, at: [13, 3.4], align: center)
+    t_left = text("OUT L", height: 4.2, font: bold, at: [-30, 3.4], align: center)
+    t_right = text("OUT R", height: 4.2, font: bold, at: [-73, 3.4], align: center)
+  }
+  labels = cut(label_plan, depth: 0.6)
+
+  // Le logo ocTavio, gravé au-dessus des prises et lu de l'arrière.
+  sketch logo_plan on body.back { mark = import("logo_octavio.svg", width: logo_w, at: [0, 35.8]) }
+  logo = cut(logo_plan, depth: 0.6)
+
+  // Quatre creux pour les patins, et le nom dessous.
+  sketch feet_plan on body.bottom { pads = repeat(circle(d: foot_d), at: grid(center: [0, 0], count: [2, 2], step: [178, 96])) }
+  feet = cut(feet_plan, depth: 0.6)
+  sketch name_plan on body.bottom { words = text("CHAOS SEED V1", height: 9, font: bold, at: [0, -4.5], align: center) }
+  name = cut(name_plan, depth: 0.4)
+  soft_foot = chamfer(edges(body.bottom, body.sides), 0.8)
+
+  frame print_bed = place(body.bottom, at: [0, 0])
+  frame slider_axis = place(origin: [power_x, 59.3, row_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame holder_seat = place(origin: [power_x, 54.9, floor_t], z: [0, 0, 1], x: [1, 0, 0])
+  frame in_seat = place(origin: [-13, 59.3, row_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame left_seat = place(origin: [30, 59.3, row_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame right_seat = place(origin: [73, 59.3, row_z], z: [0, 0, 1], x: [1, 0, 0])
+}

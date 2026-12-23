@@ -1,0 +1,15 @@
+partdown 2
+part "Encodeurs et potentiomètre" {
+  material "1018 steel"
+  color "#a9adb5"
+  mass 50 g
+  bought
+  designation "9 x Alps EC11E18244AU + 1 x Alps RK09K 10k"
+  sketch case_plan on xy(-9.6) { cases = repeat(rect(11.7, 12), at: [[-19, 42.84], [5.6, 27.37], [29, 44.03], [-15, 5.95], [54, 32.13], [82, 42.84], [31, 8.33], [73, 7.73], [-47.8, 5.36], [-80.2, 5.36]]) }
+  cases = extrude(case_plan, 6)
+  sketch sleeve_plan on xy(-9) { sleeves = repeat(circle(d: 6.8), at: [[-19, 42.84], [5.6, 27.37], [29, 44.03], [-15, 5.95], [54, 32.13], [82, 42.84], [31, 8.33], [73, 7.73], [-47.8, 5.36], [-80.2, 5.36]]) }
+  sleeves = extrude(sleeve_plan, 10.5)
+  sketch shaft_plan on xy(-9) { shafts = repeat(circle(d: 6), at: [[-19, 42.84], [5.6, 27.37], [29, 44.03], [-15, 5.95], [54, 32.13], [82, 42.84], [31, 8.33], [73, 7.73], [-47.8, 5.36]]) }
+  shafts = extrude(shaft_plan, 23.9)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
