@@ -1,0 +1,13 @@
+partdown 2
+part "Axe de l'encodeur (vient avec)" {
+  material "1018 steel"
+  color "#c9ccd1"
+  bought
+  designation ""
+  // L'axe de 6 mm, avec un méplat à 4,5 mm sur le bout.
+  sketch shaft_plan on xy(-9) { shaft = circle(d: 6) }
+  shaft = extrude(shaft_plan, 23.9)
+  sketch flat_plan on xy(14.9) { flat = rect(8, 4, center: [0, 3.5]) }
+  flat = cut(flat_plan, depth: 10)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,467 @@
+{
+ "title": "Build it",
+ "about": "Imprimer, souder et assembler la machine",
+ "show": "build",
+ "format": "2.127",
+ "buy": [
+  {
+   "name": "Filament PLA noir",
+   "note": "Une bobine suffit pour le boîtier, les entretoises, les appuis et le porte-switch",
+   "count": 1
+  },
+  {
+   "name": "Filament PLA blanc",
+   "note": "Pour les 10 capuchons et la glissière POWER",
+   "count": 1
+  },
+  {
+   "name": "Mini switch SS-12D00-G4",
+   "note": "À glissière, 3 pattes, levier de 4 mm",
+   "count": 1
+  },
+  {
+   "name": "Barrette femelle 1 x 20, pas 2,54 mm",
+   "note": "Pour enficher la Daisy",
+   "count": 2
+  },
+  {
+   "name": "Encodeurs et potentiomètre, axe en D",
+   "note": "Axe de 6 mm avec un côté plat. Le trou des capuchons est fait pour ce méplat : un axe rond ou cranté n'ira pas."
+  },
+  {
+   "name": "Connecteur JST PH 2 broches, traversant",
+   "note": "4 jacks et POWER",
+   "count": 5
+  },
+  {
+   "name": "Câble JST PH 2 broches, environ 15 cm",
+   "note": "Une fiche à un bout, fils nus à l'autre",
+   "count": 5
+  },
+  {
+   "name": "Patin collant de 12 mm",
+   "count": 4
+  },
+  {
+   "name": "Ruban double face mince",
+   "note": "0,1 à 0,2 mm, pour coller l'écran"
+  },
+  {
+   "name": "Gaine thermorétractable de 2 à 3 mm"
+  },
+  {
+   "name": "Étain avec flux"
+  }
+ ],
+ "tools": [
+  "Imprimante 3D, plateau de 235 mm ou plus",
+  "Fer à souder",
+  "Tournevis cruciforme PH1",
+  "Clé pour les écrous des jacks",
+  "Petite pince coupante",
+  "Multimètre",
+  "Règle ou pied à coulisse"
+ ],
+ "before": [
+  {
+   "title": "Essaie la Daisy avant de commander",
+   "note": "Les deux cartes sont dessinées, version 0.2, mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware de Miettes n'est pas encore écrit.\nD'ici là, imprime le boîtier et les capuchons."
+  },
+  {
+   "title": "Vérifie ton imprimante",
+   "note": "Le boîtier fait {coque.width as length:0} x {coque.depth as length:0}.\nIl faut un plateau de 235 mm ou plus. Sinon, fais imprimer le boîtier par un service."
+  },
+  {
+   "title": "Mesure l'écran, la switch et un jack",
+   "note": "L'écran : 6 mm d'épais au plus, sans compter le connecteur ni les colonnes.\nLe filetage du jack doit passer dans un trou de {coque.jack_d as length:1}.\nLa switch doit entrer dans un creux de {porte_switch.pocket_w as length:1} x {porte_switch.pocket_h as length:1}.\nSi une mesure ne va pas, change la cote avant d'imprimer."
+  },
+  {
+   "title": "Imprime d'abord les petites pièces",
+   "note": "Commence par la glissière POWER, le porte-switch, un appui et un seul capuchon.\nLa switch doit entrer dans son logement.\nLe côté plat du trou va sur le côté plat de l'axe, et le capuchon doit serrer sans forcer.\nTrop dur ou trop lâche : change la cote du trou, {bouton1.bore as length:1} au départ, par pas de 0,1 mm.\nImprime le reste seulement quand c'est bon."
+  }
+ ],
+ "steps": [
+  {
+   "title": "Colle l'écran derrière la façade",
+   "note": "La façade arrive avec ses puces et la prise du petit câble déjà soudées.\nPose la façade à l'envers sur un linge.\nCentre l'écran dans la fenêtre au milieu de l'anneau.\nRegarde par devant, puis colle-le au ruban double face, sur les bords seulement.",
+   "moves": [
+    {
+     "on": "facade",
+     "up": "-z"
+    },
+    {
+     "add": [
+      "puces_facade",
+      "prise_facade"
+     ],
+     "on": "facade",
+     "from": [
+      0,
+      0.1622,
+      -0.9868
+     ]
+    },
+    {
+     "add": "touches",
+     "on": "facade",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ]
+    },
+    {
+     "add": "ecran",
+     "on": "facade",
+     "from": [
+      0,
+      0.1622,
+      -0.9868
+     ],
+     "glue": true
+    },
+    {
+     "add": "affichage",
+     "on": "ecran",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Soude les encodeurs et le potentiomètre",
+   "note": "Sur le dessus de la carte, le côté des puces déjà soudées.\nLe potentiomètre va à la place VOLUME, les 9 encodeurs partout ailleurs.\nTiens-les bien à plat, soude, puis coupe les pattes à 1,5 mm.",
+   "moves": [
+    {
+     "add": [
+      "puces_carte",
+      "prise_carte"
+     ],
+     "on": "carte",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ]
+    },
+    {
+     "add": [
+      "encodeurs",
+      "axe_bouton1",
+      "axe_bouton2",
+      "axe_bouton3",
+      "axe_bouton4",
+      "axe_bouton5",
+      "axe_bouton6",
+      "axe_bouton7",
+      "axe_bouton8",
+      "axe_bouton_menu",
+      "axe_bouton_volume"
+     ],
+     "on": "carte",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ],
+     "by": "press",
+     "with": "soldering_iron"
+    }
+   ]
+  },
+  {
+   "title": "Soude la barrette coudée de l'écran",
+   "note": "Sur le dessus aussi, à la place marquée pour l'écran.\nLes 7 broches couchées pointent vers les encodeurs.\nSoude par en dessous, puis coupe les pattes à 1,5 mm.",
+   "moves": [
+    {
+     "add": "barrette_ecran",
+     "on": "carte",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Soude les connecteurs sous la carte",
+   "note": "Tout va au dos :\n- les 2 barrettes femelles de la Daisy, bien droites\n- les 5 connecteurs JST\nCoupe les pattes à 1,5 mm au plus.",
+   "show": [
+    "carte"
+   ]
+  },
+  {
+   "title": "Enfiche la Daisy, USB vers l'arrière",
+   "note": "Vérifie d'abord au multimètre que 3,3 V et GND ne se touchent pas.\nLa prise USB va vers l'arrière de la machine.\nPèse également sur les deux rangées.",
+   "moves": [
+    {
+     "add": "daisy",
+     "on": "carte",
+     "from": [
+      0,
+      0.1622,
+      -0.9868
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Soude les fils des quatre jacks",
+   "note": "Un fil à la patte de la pointe, l'autre à la masse.\nVérifie au multimètre lequel va où sur la fiche : les couleurs changent d'une marque à l'autre.\nMets de la gaine sur chaque soudure.",
+   "show": [
+    "jack_in_l",
+    "jack_in_r",
+    "jack_out_l",
+    "jack_out_r"
+   ]
+  },
+  {
+   "title": "Soude les fils de la switch",
+   "note": "Un fil sur la patte du milieu, l'autre sur une patte du bout.\nLe sens n'a pas d'importance.\nGlisse la switch dans son logement, le levier du côté plat et les fils par derrière.",
+   "show": [
+    "porte_switch"
+   ]
+  },
+  {
+   "title": "Mets la glissière POWER dans le mur",
+   "note": "Par l'intérieur, le bouton rainuré vers dehors et la fente ouverte vers le haut.\nElle doit glisser librement avec le doigt.",
+   "moves": [
+    {
+     "on": "coque",
+     "up": "+z"
+    },
+    {
+     "add": "glissiere",
+     "on": "coque",
+     "from": "+z",
+     "slide": [
+      0,
+      -5,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Descends le porte-switch dans ses rails",
+   "note": "Tiens la glissière contre le mur.\nPlace le levier au-dessus de la fente et descends jusqu'au fond.\nBouge la glissière : tu dois sentir la switch cliquer.\nUn point de colle chaude en haut de chaque rail l'empêche de remonter.",
+   "moves": [
+    {
+     "add": "porte_switch",
+     "on": "coque",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Visse les quatre jacks au mur",
+   "note": "Enlève l'écrou, passe le jack par l'intérieur, puis remets l'écrou dehors.\nSuis les noms gravés : IN L, IN R, OUT L, OUT R.\nSerre sans forcer, c'est du plastique.",
+   "moves": [
+    {
+     "add": [
+      "jack_in_l",
+      "jack_in_r",
+      "jack_out_l",
+      "jack_out_r"
+     ],
+     "on": "coque",
+     "from": "+z",
+     "by": "screw",
+     "with": "wrench",
+     "slide": [
+      0,
+      -9,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Plante les 13 appuis sur la carte",
+   "note": "Sur le dessus de la carte, le côté des encodeurs.\nPousse chaque petit tenon dans son trou, à fond.\nIls portent la façade quand tu appuies sur les touches. S'ils tombent, mets une goutte de colle.",
+   "moves": [
+    {
+     "add": [
+      "appui1",
+      "appui2",
+      "appui3",
+      "appui4",
+      "appui5",
+      "appui6",
+      "appui7",
+      "appui8",
+      "appui9",
+      "appui10",
+      "appui11",
+      "appui12",
+      "appui13"
+     ],
+     "on": "carte",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Branche les deux câbles à la carte",
+   "note": "Pose la façade à l'envers et tiens la carte à côté, encodeurs vers la façade.\nLe petit câble à 4 fils va d'une prise à l'autre. Il n'entre que dans un sens : ne force pas.\nL'écran : relie les broches de même nom, de VCC à RST, sans te fier à la couleur des fils.",
+   "moves": [
+    {
+     "add": "petit_cable",
+     "on": "facade",
+     "from": [
+      0,
+      0.1622,
+      -0.9868
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Referme la façade sur la carte",
+   "note": "Passe les 4 vis dans la façade et enfile une entretoise de {entretoise1.height as length:1} sur chacune.\nCouche les deux câbles entre les cartes, loin des appuis et des encodeurs.\nApproche la carte. Si ça bloque, un fil est coincé : rouvre et replace-le.",
+   "moves": [
+    {
+     "add": [
+      "entretoise1",
+      "entretoise2",
+      "entretoise3",
+      "entretoise4"
+     ],
+     "on": "facade",
+     "from": [
+      0,
+      0.1622,
+      -0.9868
+     ]
+    },
+    {
+     "add": "carte",
+     "on": "entretoise1",
+     "from": [
+      0,
+      0.1622,
+      -0.9868
+     ]
+    },
+    {
+     "add": [
+      "vis1",
+      "vis2",
+      "vis3",
+      "vis4"
+     ],
+     "on": "facade",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Branche les jacks et la switch",
+   "note": "Sous la carte, au bord arrière : POWER, IN L, IN R, OUT L et OUT R.",
+   "show": [
+    "carte",
+    "porte_switch",
+    "jack_in_l",
+    "jack_in_r",
+    "jack_out_l",
+    "jack_out_r"
+   ]
+  },
+  {
+   "title": "Essaie tout avant de fermer",
+   "note": "Baisse le volume de ta console et branche l'USB.\nEssaie l'écran, l'anneau, chaque touche, chaque bouton et la switch.\nSi POWER marche à l'envers, soude le fil sur l'autre patte du bout.\nDébranche l'USB avant de continuer.",
+   "show": [
+    "facade",
+    "touches",
+    "carte",
+    "daisy",
+    "ecran",
+    "encodeurs",
+    "glissiere"
+   ]
+  },
+  {
+   "title": "Descends le tout dans le boîtier",
+   "note": "Range les fils sous la carte, loin des appuis.\nGuide la prise USB vers son trou, puis pose la carte sur les 4 coins.\nN'appuie pas si ça bloque : c'est sûrement un fil.",
+   "moves": [
+    {
+     "add": "facade",
+     "on": "coque",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Serre les quatre vis",
+   "note": "Les trous n'ont pas de filet : la vis le taille elle-même.\nVisse lentement et bien droit.\nSerre en croix, juste assez pour que la façade ne bouge plus.",
+   "show": [
+    "vis1",
+    "vis2",
+    "vis3",
+    "vis4"
+   ]
+  },
+  {
+   "title": "Pèse les capuchons sur les axes",
+   "note": "Tiens la machine sur la table.\nAligne le côté plat du trou avec le côté plat de l'axe, puis pèse droit.\nVOLUME, celui avec le trait : à zéro, le trait doit pointer en bas à gauche.",
+   "moves": [
+    {
+     "add": [
+      "bouton1",
+      "bouton2",
+      "bouton3",
+      "bouton4",
+      "bouton5",
+      "bouton6",
+      "bouton7",
+      "bouton8",
+      "bouton_menu",
+      "bouton_volume"
+     ],
+     "on": "encodeurs",
+     "from": [
+      0,
+      -0.1622,
+      0.9868
+     ],
+     "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Colle les quatre patins",
+   "note": "Nettoie les creux dessous, puis pèse 10 secondes sur chaque patin.",
+   "moves": [
+    {
+     "on": "coque",
+     "up": "-z"
+    }
+   ]
+  }
+ ],
+ "flexible": [
+  "jack_in_l",
+  "jack_in_r",
+  "jack_out_l",
+  "jack_out_r",
+  "petit_cable"
+ ]
+}

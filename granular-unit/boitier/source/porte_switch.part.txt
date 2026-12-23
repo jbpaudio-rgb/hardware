@@ -1,0 +1,26 @@
+partdown 2
+part "Porte-switch" {
+  material "PLA"
+  color "#8a8b92"
+  made by print(walls: 3, infill: 40, supports: false)
+  or made by print(process: "SLS"), material "PA12"
+
+  // rough: corps de la SS-12D00-G4, 8,7 x 3,7 mm.
+  param pocket_w: length = 9.1 in 8.6..10 "Largeur du logement"
+  param pocket_h: length = 4.1 in 3.6..5 "Hauteur du logement"
+
+  // La plaque glisse dans les rails et s'appuie sur le fond.
+  sketch plate_plan on xz { plate = rect(24.6, 19.4, center: [0, 9.7], corner: 0.8) }
+  plate = extrude(plate_plan, 2.2)
+  // Le bloc entoure la switch.
+  sketch block_plan on xz { block = rect(13.6, 9, center: [0, 14.6], corner: 1) }
+  block = extrude(block_plan, 5.4)
+  // La switch se loge ici, à égalité avec la plaque.
+  sketch pocket_plan on plate.back { pocket = rect(pocket_w, pocket_h, center: [0, 14.6]) }
+  pocket = cut(pocket_plan, depth: 3.8)
+  // Les pattes et les fils sortent derrière.
+  sketch pins_plan on plate.back { pins = rect(7.4, 2.4, center: [0, 14.6]) }
+  pins = cut(pins_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(plate.back, at: [0, 0])
+}

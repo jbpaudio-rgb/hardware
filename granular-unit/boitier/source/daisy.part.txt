@@ -1,0 +1,13 @@
+partdown 2
+part "Daisy Seed3" {
+  material "FR4" (density: 0.00185 g/mm3)
+  color "#c9cbd1"
+  bought
+  designation "Electrosmith Daisy Seed3 65 MB"
+  sketch plan on xy(-22.2) { board = rect(18, 51.2, center: [-86, 41.25], corner: 1) }
+  board = extrude(plan, 1.6, down: true)
+  // La prise USB-C dépasse la carte de 1,55 mm.
+  sketch usb_plan on xy(-23.8) { usb = rect(8.94, 7.3, center: [-86, 64.75]) }
+  usb = extrude(usb_plan, 3.25, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

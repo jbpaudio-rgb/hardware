@@ -1,0 +1,22 @@
+partdown 2
+part "Petit câble à 4 fils" {
+  material "PVC" (density: 0.0013 g/mm3)
+  color "#efece4"
+  bought
+  designation "Câble Qwiic 4 fils, JST SH aux deux bouts, 10 cm"
+  // why: remplace les contacts à ressort ; choisi par l’utilisateur.
+  // rough: parcours dessiné, le vrai câble est souple et se place à la main.
+  sketch fiche_h_plan on xy(-2.1) { fiche_h = rect(5, 2, center: [22, -22.425]) }
+  fiche_h = extrude(fiche_h_plan, 2, down: true)
+  sketch fiche_b_plan on xy(-9.1) { fiche_b = rect(5, 2, center: [22, -45.575]) }
+  fiche_b = extrude(fiche_b_plan, 2)
+  fil0 = tube(along: [[20.5, -21.6, -3.1], [20.5, -11.2, -3.1], [43.0, -11.2, -3.1], [43.0, -57.0, -8.1], [20.5, -57.0, -8.1], [20.5, -46.4, -8.1]], d: 0.8, bend: 6.5)
+  fil1 = tube(along: [[21.5, -21.6, -3.1], [21.5, -12.2, -3.1], [42.0, -12.2, -3.1], [42.0, -56.0, -8.1], [21.5, -56.0, -8.1], [21.5, -46.4, -8.1]], d: 0.8, bend: 5.5)
+  fil2 = tube(along: [[22.5, -21.6, -3.1], [22.5, -13.2, -3.1], [41.0, -13.2, -3.1], [41.0, -55.0, -8.1], [22.5, -55.0, -8.1], [22.5, -46.4, -8.1]], d: 0.8, bend: 4.5)
+  fil3 = tube(along: [[23.5, -21.6, -3.1], [23.5, -14.2, -3.1], [40.0, -14.2, -3.1], [40.0, -54.0, -8.1], [23.5, -54.0, -8.1], [23.5, -46.4, -8.1]], d: 0.8, bend: 3.5)
+  color fil0.sides "#1b1b1b"
+  color fil1.sides "#c8342b"
+  color fil2.sides "#2f62c4"
+  color fil3.sides "#e3b92c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

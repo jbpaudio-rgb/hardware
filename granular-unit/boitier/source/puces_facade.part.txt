@@ -1,0 +1,17 @@
+partdown 2
+part "Puces de la façade" {
+  material "Époxy" (density: 0.0019 g/mm3)
+  color "#1d1d20"
+  bought
+  designation ""
+  // Soudées par JLCPCB. Positions du circuit v0.2 : 3 puces tactiles et leurs petites pièces.
+  sketch plan_petits0 on xy(-1.6) { petits0_formes = repeat(rect(1.6, 0.8), at: [[-63.0, -15.4], [64.5, -17.8], [-63.0, -13.8], [64.5, -24.2], [64.5, -19.4], [-63.0, -18.6], [10.0, -33.6], [64.5, -22.6], [48.0, -25.0], [-63.0, -21.8], [-79.5, -19.4], [64.5, -25.8], [-63.0, -25.0], [-6.5, -36.0], [-63.0, -23.4], [10.0, -38.4], [-63.0, -26.6], [10.0, -30.4], [-63.0, -28.2], [64.5, -16.2], [-63.0, -20.2], [64.5, -21.0], [-63.0, -17.0], [10.0, -35.2], [10.0, -28.8], [10.0, -36.8], [-63.0, -10.6], [10.0, -27.2], [-63.0, -12.2], [10.0, -32.0]]) }
+  petits0 = extrude(plan_petits0, 0.45, down: true)
+  sketch plan_petits1 on xy(-1.6) { petits1_formes = repeat(rect(1.6, 0.8), at: [[-6.5, -33.4], [-6.5, -38.6], [-79.5, -22.0], [48.0, -22.4], [-79.5, -16.8], [48.0, -27.6]]) }
+  petits1 = extrude(plan_petits1, 0.8, down: true)
+  sketch plan_petits2 on xy(-1.6) { petits2_formes = repeat(rect(2, 1.25), at: [[29.0, -26.0]]) }
+  petits2 = extrude(plan_petits2, 1.25, down: true)
+  sketch plan_puces3 on xy(-1.6) { puces3_formes = repeat(rect(3, 3), at: [[0.0, -36.0], [54.5, -25.0], [-73.0, -19.4]]) }
+  puces3 = extrude(plan_puces3, 0.55, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

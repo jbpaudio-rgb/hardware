@@ -1,0 +1,13 @@
+partdown 2
+part "Axe du potentiomètre (vient avec)" {
+  material "PA12"
+  color "#7fa9c4"
+  bought
+  designation ""
+  // L'axe de 6 mm, avec un méplat à 4,5 mm sur le bout.
+  sketch shaft_plan on xy(-9) { shaft = circle(d: 6) }
+  shaft = extrude(shaft_plan, 14.4)
+  sketch flat_plan on xy(5.4) { flat = rect(8, 4, center: [0, 3.5]) }
+  flat = cut(flat_plan, depth: 6)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

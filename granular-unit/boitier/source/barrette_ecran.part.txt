@@ -1,0 +1,16 @@
+partdown 2
+part "Barrette coudée de l’écran" {
+  material "Époxy" (density: 0.0019 g/mm3)
+  color "#1d1d20"
+  bought
+  designation "Barrette mâle coudée 1 x 7, pas 2,54 mm"
+  // Coudée : les broches pointent vers la droite, entre la carte et la façade.
+  sketch bloc_plan on xy(-9.6) { bloc = rect(2.54, 17.78, center: [-21.23, -21.62]) }
+  bloc = extrude(bloc_plan, 2.54)
+  sketch broches_plan on xy(-8.65) { broches = repeat(rect(10.36, 0.64), at: [[-19.14, -14.0], [-19.14, -16.54], [-19.14, -19.08], [-19.14, -21.62], [-19.14, -24.16], [-19.14, -26.7], [-19.14, -29.24]]) }
+  broches = extrude(broches_plan, 0.64)
+  // Les pattes ressortent de 1,5 mm sous la carte.
+  sketch pattes_plan on xy(-12.7) { pattes = repeat(rect(0.64, 0.64), at: [[-24.0, -14.0], [-24.0, -16.54], [-24.0, -19.08], [-24.0, -21.62], [-24.0, -24.16], [-24.0, -26.7], [-24.0, -29.24]]) }
+  pattes = extrude(pattes_plan, 4.69)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,11 @@
+partdown 2
+part "Prise du petit câble, façade" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#e9e4d6"
+  bought
+  designation ""
+  // JST SH 4 broches couchée, bouche vers l'arrière. Soudée par JLCPCB.
+  sketch plan on xy(-1.6) { corps = rect(6, 4.25, center: [22, -25.55]) }
+  corps = extrude(plan, 2.95, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

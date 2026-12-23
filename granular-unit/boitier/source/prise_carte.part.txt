@@ -1,0 +1,11 @@
+partdown 2
+part "Prise du petit câble, carte" {
+  material "Nylon" (density: 0.00114 g/mm3)
+  color "#e9e4d6"
+  bought
+  designation ""
+  // JST SH 4 broches couchée, bouche vers l'avant. Soudée par JLCPCB.
+  sketch plan on xy(-9.6) { corps = rect(6, 4.25, center: [22, -42.45]) }
+  corps = extrude(plan, 2.95)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
