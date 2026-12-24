@@ -1,6 +1,6 @@
 import pcbnew, math, numpy as np
 b=pcbnew.LoadBoard('nocturne.kicad_pcb'); mm=pcbnew.FromMM
-X0,Y0,W,H,S=16.0,11.0,1341,621,.2
+X0,Y0,W,H,S=4.0,8.0,1121,546,.2
 CLR,TW,VR=.18,.11,.3
 trk=np.zeros((2,H,W),np.int16); via=np.zeros((2,H,W),np.int16)   # 0 libre, n = net seul admis, -1 interdit
 def mark(a,l,y,x,n):

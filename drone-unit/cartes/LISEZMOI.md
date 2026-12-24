@@ -2,15 +2,15 @@
 
 | Dossier | Carte |
 |---|---|
-| `principale/` | Carte principale **v0.4**, 266 × 122 mm, 2 couches. Pièces de surface, Seed et connecteurs dessous. |
-| `facade/` | Façade **v0.1**, 300 × 190 mm, 2 couches, sans composant. Zones tactiles en cuivre sous le vernis. **En attente** des mesures du joystick. |
+| `principale/` | Carte principale **v0.5**, 222 × 107 mm, 2 couches. Pièces de surface, Seed et connecteurs dessous. |
+| `facade/` | Façade **v0.2**, 232 × 142 mm, 2 couches, sans composant. Zones tactiles en cuivre sous le vernis. **En attente** des mesures du joystick. |
 | `generateur/` | Scripts Python et routeur C++ qui produisent les deux cartes. |
 
 ![Dessous de la carte principale](principale/apercu-dessous.png)
 
 ## Commande chez JLCPCB (carte principale)
 
-`Nocturne gerbers v0.4.zip`, `Nocturne BOM JLCPCB.csv` et `Nocturne CPL JLCPCB.csv` : 2 couches, 1,6 mm, assemblage **Economic**, côté **Bottom**.
+`Nocturne gerbers v0.5.zip`, `Nocturne BOM JLCPCB.csv` et `Nocturne CPL JLCPCB.csv` : 2 couches, 1,6 mm, assemblage **Economic**, côté **Bottom**.
 
 Avant de payer, vérifier dans l'aperçu l'orientation de U2, U3, U4, U5 et D1.
 
@@ -37,6 +37,10 @@ Avant de payer, vérifier dans l'aperçu l'orientation de U2, U3, U4, U5 et D1.
 
 La switch ne coupe pas l'alimentation qui arrive par la prise USB de la Seed.
 
+## Zones tactiles
+
+T0 FOUNDATION, T1 RESONATOR, T2 PARTICLES, T3 ABYSS, puis T4 à T11 pour la surface, **de droite à gauche** (T11 est la zone la plus à gauche). Le firmware doit tenir compte de cet ordre.
+
 ## Broches de la Seed
 
 | Fonction | Broches |
@@ -55,11 +59,11 @@ Les poussoirs des encodeurs sont sur GPA0 à GPA6 du MCP23017, SAVE sur GPB0, ME
 
 - Aucun court-circuit, aucune erreur d'espacement, aucune pastille non reliée.
 - Schéma et carte comparés : 253 broches, aucune différence.
-- Façade : trous alignés avec la carte principale, même ordre de fils sur le ruban tactile.
+- Façade : trous alignés avec la carte principale, ruban tactile droit, broche à broche.
 
 ## À vérifier
 
-1. La version de la Seed reçue : brochage et écart entre les rangées (15,24 mm prévu).
+1. La Seed3 reçue : écart entre les rangées (15,24 mm prévu). Le fabricant annonce le même brochage et la même empreinte que la première Seed.
 2. Le joystick, l'écran et les boutons, avec un gabarit imprimé à l'échelle 1:1.
 3. Le courant de l'écran sur la sortie 3,3 V de la Seed : limiter la luminosité dans le firmware.
 

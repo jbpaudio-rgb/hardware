@@ -17,33 +17,33 @@ h1{font-size:22px;font-weight:500;line-height:1.1;margin:0}
 #power[aria-pressed=true]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--dim)}
 #idle{color:#dcd7da;font-variant-numeric:tabular-nums;margin-left:auto}
 .box{container-type:inline-size;position:relative}
-.panel{--W:300;position:relative;height:calc(190*100cqw/300);background:radial-gradient(120% 90% at 50% 0,#1d1d1f,var(--panel) 65%);border-radius:calc(4*100cqw/300);box-shadow:0 0 0 1px #000,inset 0 1px 0 #55525a,0 calc(6*100cqw/300) 0 -1px #1c1a1e,0 40px 60px -20px #0009;user-select:none;-webkit-user-select:none}
+.panel{--W:232;position:relative;height:calc(142*100cqw/232);background:radial-gradient(120% 90% at 50% 0,#1d1d1f,var(--panel) 65%);border-radius:calc(3*100cqw/232);box-shadow:0 0 0 1px #000,inset 0 1px 0 #55525a,0 calc(5*100cqw/232) 0 -1px #1c1a1e,0 40px 60px -20px #0009;user-select:none;-webkit-user-select:none}
 .panel *{--u:calc(100cqw/var(--W))}
 .at{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));transform:translate(-50%,-50%)}
 .screw{width:calc(4.6*var(--u));aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#4a484c,#1c1b1d);box-shadow:inset 0 0 0 1px #000}
-.name{font-size:max(19px,calc(8*var(--u)));line-height:1;white-space:nowrap}
-.enc{width:calc(25*var(--u));aspect-ratio:1;touch-action:none;cursor:ns-resize;border-radius:50%}
+.name{font-size:max(19px,calc(7*var(--u)));line-height:1;white-space:nowrap}
+.enc{width:calc(var(--d,20)*var(--u));aspect-ratio:1;touch-action:none;cursor:ns-resize;border-radius:50%}
 .enc svg{width:100%;height:100%;display:block;overflow:visible}
-.lab{text-align:center;font-size:max(13px,calc(4*var(--u)));line-height:1.12;white-space:nowrap;pointer-events:none}
-.lab span{display:block;color:var(--dim);font-size:max(13px,calc(3.2*var(--u)))}
-.oled{width:calc(74*var(--u));padding:calc(2.5*var(--u));background:#000;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 1px #2c2b2e,inset 0 6px 14px #ffffff0f}
+.lab{text-align:center;font-size:max(13px,calc(3.5*var(--u)));line-height:1.12;white-space:nowrap;pointer-events:none}
+.lab span{display:block;color:var(--dim);font-size:max(13px,calc(2.9*var(--u)))}
+.oled{width:calc(61*var(--u));padding:calc(2.5*var(--u));background:#000;border-radius:calc(1.5*var(--u));box-shadow:inset 0 0 0 1px #2c2b2e,inset 0 6px 14px #ffffff0f}
 canvas{display:block;width:100%;image-rendering:pixelated}
 .key{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;border:0;background:none;padding:0;width:calc(17*var(--u));height:calc(17*var(--u));min-width:44px;min-height:44px;display:grid;place-items:center;touch-action:manipulation}
 .key i{width:calc(11*var(--u));aspect-ratio:1;min-width:26px;border-radius:50%;background:linear-gradient(#39383b,#1d1c1e);box-shadow:0 0 0 1px #000,0 2px 5px #000,inset 0 1px 0 #6a686c;display:grid;place-items:center}
 .key:active i{transform:translateY(1px);filter:brightness(.8)}
 .key i::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;background:#2a292b;opacity:1}
-.key i::after{display:none}.eng i{width:calc(13*var(--u));background:#1b1b1e;box-shadow:inset 0 0 0 1.2px #d8d2c9}.eng:active i{background:#38373b;transform:none}
-.joy{width:calc(46*var(--u));aspect-ratio:1;border-radius:50%;background:radial-gradient(#000 30%,#19191b 72%,#29282b);box-shadow:0 0 0 1px #000,inset 0 3px 10px #000;touch-action:none;cursor:grab}
+.key i::after{display:none}.eng i{width:calc(var(--d,11.2)*var(--u));background:#1b1b1e;box-shadow:inset 0 0 0 1.2px #d8d2c9}.eng:active i{background:#38373b;transform:none}
+.joy{width:calc(var(--d,42)*var(--u));aspect-ratio:1;border-radius:50%;background:radial-gradient(#000 30%,#19191b 72%,#29282b);box-shadow:0 0 0 1px #000,inset 0 3px 10px #000;touch-action:none;cursor:grab}
 .stick{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 40% 30%,#4a494d,#1c1b1d 60%,#0b0b0c);box-shadow:0 6px 14px #000,inset 0 0 0 1px #000,inset 0 2px 2px #76737a}
-.beh{font-size:max(13px,calc(3.7*var(--u)));line-height:1;color:#8c878a;white-space:nowrap;transform:translate(0,-50%)}.beh em{font-style:normal;margin-left:.7em}.jour .beh{color:#6f6a6d}.jour .beh em{color:#a5a0a2}.beh em{color:#6f6a6d}.beh.on{color:var(--ink)}.jour .beh.on{color:#6f6a6d}.jour .beh.on em{color:var(--ink)}.jour{background:linear-gradient(#667050,#3c4838 900px);background-color:#3c4838}
-@media(max-width:639px){.beh em,.jour .beh b{display:none}.jour .beh em{display:inline;margin:0}}
-.touch{width:calc(var(--tw,264)*var(--u));height:calc(32*var(--u));border-radius:calc(2.5*var(--u));background:linear-gradient(#09090a,#18181a);box-shadow:inset 0 2px 8px #000,inset 0 0 0 1px #333136;touch-action:none;cursor:crosshair;overflow:hidden}
+.beh{font-size:max(13px,calc(3.3*var(--u)));line-height:1;color:#8c878a;white-space:nowrap;transform:translate(0,-50%)}.beh em{font-style:normal;margin-left:.7em}.jour .beh{color:#6f6a6d}.jour .beh em{color:#a5a0a2}.beh em{color:#6f6a6d}.beh.on{color:var(--ink)}.jour .beh.on{color:#6f6a6d}.jour .beh.on em{color:var(--ink)}.jour{background:linear-gradient(#667050,#3c4838 900px);background-color:#3c4838}
+.beh em,.jour .beh b{display:none}.jour .beh em{display:inline;margin:0}
+.touch{width:calc(var(--tw,212)*var(--u));height:calc(22*var(--u));border-radius:calc(2.5*var(--u));background:linear-gradient(#09090a,#18181a);box-shadow:inset 0 2px 8px #000,inset 0 0 0 1px #333136;touch-action:none;cursor:crosshair;overflow:hidden}
 .touch svg{width:100%;height:100%;display:block}
 .touch b{position:absolute;width:calc(26*var(--u));aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.5);opacity:0;background:radial-gradient(#fff5e6aa,#fff5e600 70%);transition:opacity .9s,transform .9s;pointer-events:none}
 .touch b.on{opacity:1;transform:translate(-50%,-50%) scale(1.3);transition-duration:.08s}
-@media(max-width:639px){.panel{--W:170;height:calc(372*100cqw/170)}.at{left:calc(var(--px)*var(--u));top:calc(var(--py)*var(--u))}.touch{--tw:154;height:calc(44*var(--u))}.oled{width:calc(104*var(--u))}}
+@media(max-width:779px){.enc{--d:25}.joy{--d:46}.eng i{--d:13}.at.lab{font-size:max(13px,calc(4*var(--u)))}.panel{--W:170;height:calc(372*100cqw/170)}.at{left:calc(var(--px)*var(--u));top:calc(var(--py)*var(--u))}.touch{--tw:154;height:calc(44*var(--u))}.oled{width:calc(104*var(--u))}}
 </style>
-<header><h1>Simulateur, façade B</h1><span id="idle">Prêt</span><button id="power" aria-pressed="false">Allumer</button></header>
+<header><h1>Simulateur, façade compacte</h1><span id="idle">Prêt</span><button id="power" aria-pressed="false">Allumer</button></header>
 <div class="box"><div class="panel" id="panel"></div></div>
 <style>
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 48px;margin-top:44px}
@@ -65,9 +65,9 @@ const $=(s,r=document)=>r.querySelector(s),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a
 const NOTES=['Do','Do#','Ré','Ré#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
 const pct=v=>Math.round(v*100)+'';
 // nom, index principal, index secondaire, nom secondaire, x y paysage, x y portrait
-const ENC=[['MASS',0,6,'Sub',34,76,30,136],['TENSION',1,7,'Note',76,48,85,136],['DEPTH',2,8,'Clarté',125,30,140,136],
-['MOTION',3,9,'Événements',175,30,30,190],['DARKNESS',4,10,'Abysse',224,48,85,190],['DISSOLVE',5,11,'Grains',266,76,140,190]];
-const ENG=[['FOUNDATION',14,229,116,104,246],['RESONATOR',15,269,116,146,246],['PARTICLES',16,229,139,104,280],['ABYSS',17,269,139,146,280]];
+const ENC=[['MASS',0,6,'Sub',20,34,30,136],['TENSION',1,7,'Note',46,34,85,136],['DEPTH',2,8,'Clarté',72,34,140,136],
+['MOTION',3,9,'Événements',160,34,30,190],['DARKNESS',4,10,'Abysse',186,34,85,190],['DISSOLVE',5,11,'Grains',212,34,140,190]];
+const ENG=[['FOUNDATION',14,166,70,104,246],['RESONATOR',15,192,70,146,246],['PARTICLES',16,166,91,104,280],['ABYSS',17,192,91,146,280]];
 const BEH=['Dormant','Drift','Unease','Collapse'],JOUR=['Aube','Brise','Rivière','Plein soleil'],day=()=>base[23]>.5,behN=()=>(day()?JOUR:BEH)[Math.round(base[13]*3)],DUR=[[1,'1 s'],[10,'10 s'],[30,'30 s'],[120,'2 min'],[300,'5 min']];
 // mass tension depth motion dark dissolve | sub root tone events abyss grain | matter behaviour | 4 moteurs
 const FACT=[['Veille',.5,.2,.6,.35,.35,.2,.5,9,.5,.45,.25,.55,.35,.33,1,1,1,1],['Lune basse',.35,.08,.7,.2,.2,.1,.65,5,.3,.3,.1,.7,.15,.08,1,1,1,0],
@@ -87,18 +87,18 @@ const at=(x,y,px,py)=>`style="--x:${x};--y:${y};--px:${px};--py:${py}"`;
 const knob=(r,ridges=36)=>`<ellipse cx="50" cy="${54+r*.12}" rx="${r+2}" ry="${r+1}" fill="#000" opacity=".7"/><circle cx="50" cy="50" r="${r}" fill="#29282b"/><g class="rot">${Array.from({length:ridges},(_,i)=>`<path d="M50 ${50-r}v3.4" stroke="#08080a" stroke-width="1.5" transform="rotate(${i*360/ridges} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="${r-4.5}" fill="url(#cap)"/><path d="M${50-r*.62} ${50-r*.5}A${r*.8} ${r*.8} 0 0 1 ${50+r*.62} ${50-r*.5}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2"/>`;
 const SL='tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100"';
 $('#panel').innerHTML=`<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="cap" x2="0" y2="1"><stop stop-color="#48464a"/><stop offset="1" stop-color="#19181a"/></linearGradient></defs></svg>
-${[[7,7,6,6],[293,7,164,6],[7,183,6,366],[293,183,164,366]].map(p=>`<i class="at screw" ${at(...p)}></i>`).join('')}
-<div class="at name" ${at(37,18,42,18)}>NOCTURNE</div>
-${ENC.map((e,i)=>`<div class="at enc" id="enc${i}" data-e="${i}" ${SL} aria-label="${e[0]}" ${at(e[4],e[5],e[6],e[7])}><svg viewBox="0 0 100 100">${knob(44)}</svg></div><div class="at lab" ${at(e[4],e[5]+19,e[6],e[7]+21)}>${e[0]}<span>${e[3]}</span></div>`).join('')}
-<div class="at oled" ${at(150,80,85,62)}><canvas id="oled" width="128" height="64" role="img" aria-label="Écran OLED"></canvas></div>
-<button class="at key" id="save" aria-label="SAVE" ${at(118,120,30,102)}><i></i></button><div class="at lab" ${at(118,132,52,102)}>SAVE</div>
-<div class="at enc" id="nav" data-e="nav" ${SL} aria-label="Navigation, presser pour lancer le morph" style="--x:150;--y:118;--px:85;--py:102;width:calc(20*var(--u))"><svg viewBox="0 0 100 100">${knob(44,30)}</svg></div>
-<button class="at key" id="memory" aria-label="MEMORY" ${at(182,120,140,102)}><i></i></button><div class="at lab" ${at(182,132,115,102)}>MEMORY</div>
-<div class="at enc" id="vol" data-e="vol" ${SL} aria-label="Volume" style="--x:274;--y:21;--px:150;--py:18;width:calc(20*var(--u))"><svg viewBox="0 0 100 100">${knob(34,24)}<g class="ptr"><path d="M50 20v15" stroke="#f1ede6" stroke-width="5"/></g></svg></div><div class="at lab" ${at(274,35,125,18)}>Volume</div>
-<div class="at joy" id="joy" tabindex="0" role="application" aria-label="Joystick : matière et comportement, flèches du clavier" ${at(36,125,30,262)}><div class="stick"></div></div>
-${BEH.map((b,i)=>`<div class="at beh" ${at(63,140-i*10,58,284-i*14)}><b style="font-weight:400">${b}</b><em>${JOUR[i]}</em></div>`).join('')}
-${ENG.map(e=>`<button class="at key eng" id="eng${e[1]}" data-i="${e[1]}" aria-pressed="true" aria-label="${e[0]}" ${at(e[2],e[3]-3,e[4],e[5]-4)}><i></i></button><div class="at lab" ${at(e[2],e[3]+8,e[4],e[5]+13)}>${e[0]}</div>`).join('')}
-<div class="at touch" id="touch" tabindex="0" role="application" aria-label="Surface tactile, touches 1 à 8" ${at(150,168,85,334)}><svg viewBox="0 0 264 32" preserveAspectRatio="none">${Array.from({length:8},(_,i)=>{const e=k=>Array.from({length:9},(_,j)=>[4+i*32+k*32+(k?-.5:.5)+(j%2?6:-6),j*4]),q=[...e(0),...e(1).reverse()];return`<path d="M${q.map(p=>p.join(' ')).join('L')}Z" fill="#242428" stroke="#55525a" vector-effect="non-scaling-stroke"/>`}).join('')}</svg><b></b><b></b><b></b></div>`;
+${[[6,6,6,6],[226,6,164,6],[6,136,6,366],[226,136,164,366]].map(p=>`<i class="at screw" ${at(...p)}></i>`).join('')}
+<div class="at name" ${at(29,12.5,42,18)}>NOCTURNE</div>
+${ENC.map((e,i)=>`<div class="at enc" id="enc${i}" data-e="${i}" ${SL} aria-label="${e[0]}" ${at(e[4],e[5],e[6],e[7])}><svg viewBox="0 0 100 100">${knob(44)}</svg></div><div class="at lab" ${at(e[4],e[5]+16,e[6],e[7]+21)}>${e[0]}<span>${e[3]}</span></div>`).join('')}
+<div class="at oled" ${at(116,37,85,62)}><canvas id="oled" width="128" height="64" role="img" aria-label="Écran OLED"></canvas></div>
+<button class="at key" id="save" aria-label="SAVE" ${at(92,78,30,102)}><i></i></button><div class="at lab" ${at(92,89,52,102)}>SAVE</div>
+<div class="at enc" id="nav" data-e="nav" ${SL} aria-label="Navigation, presser pour lancer le morph" style="--x:116;--y:78;--px:85;--py:102;width:calc(20*var(--u))"><svg viewBox="0 0 100 100">${knob(44,30)}</svg></div>
+<button class="at key" id="memory" aria-label="MEMORY" ${at(140,78,140,102)}><i></i></button><div class="at lab" ${at(140,89,115,102)}>MEMORY</div>
+<div class="at enc" id="vol" data-e="vol" ${SL} aria-label="Volume" style="--x:214;--y:77;--px:150;--py:18;width:calc(20*var(--u))"><svg viewBox="0 0 100 100">${knob(34,24)}<g class="ptr"><path d="M50 20v15" stroke="#f1ede6" stroke-width="5"/></g></svg></div><div class="at lab" ${at(214,88.5,125,18)}>Volume</div>
+<div class="at joy" id="joy" tabindex="0" role="application" aria-label="Joystick : matière et comportement, flèches du clavier" ${at(33,81,30,262)}><div class="stick"></div></div>
+${BEH.map((b,i)=>`<div class="at beh" ${at(58,94-i*9,58,284-i*14)}><b style="font-weight:400">${b}</b><em>${JOUR[i]}</em></div>`).join('')}
+${ENG.map(e=>`<button class="at key eng" id="eng${e[1]}" data-i="${e[1]}" aria-pressed="true" aria-label="${e[0]}" ${at(e[2],e[3]-3,e[4],e[5]-4)}><i></i></button><div class="at lab" ${at(e[2],e[3]+6.6,e[4],e[5]+13)}>${e[0]}</div>`).join('')}
+<div class="at touch" id="touch" tabindex="0" role="application" aria-label="Surface tactile, touches 1 à 8" ${at(116,122,85,334)}><svg viewBox="0 0 264 32" preserveAspectRatio="none">${Array.from({length:8},(_,i)=>{const e=k=>Array.from({length:9},(_,j)=>[i+k===0?.6:i+k===8?263.4:i*33+k*33+(k?-.5:.5)+(j%2?6:-6),j*4]),q=[...e(0),...e(1).reverse()];return`<path d="M${q.map(p=>p.join(' ')).join('L')}Z" fill="#242428" stroke="#55525a" vector-effect="non-scaling-stroke"/>`}).join('')}</svg><b></b><b></b><b></b></div>`;
 
 // ---------- audio
 let ctx,send=()=>{},report=null;

@@ -53,7 +53,7 @@ for ref,lib,fp,val,*_,lcsc in P:
     for ui,u in enumerate(us):
         x,y=xy[ref]; x,y=g(x),g(y+ui*28 if len(us)>1 else y); mine=[p for p in ps if p[0] in(0,u)]
         top=max(p[2] for p in mine); hide=' hide'
-        out.append(f'(symbol (lib_id "{l}:{n}") (at {x} {y} 0) (unit {u}) (in_bom yes) (on_board yes) (dnp no) (uuid {U()}) '+prop('Reference',ref,g(x+5),g(y-top-(6 if len(mine)>5 else 1)))+prop('Value',val,g(x+5),g(y-top-(6 if len(mine)>5 else 1)+2.54))+prop('Footprint',lib+':'+fp,x,y,hide)+(prop('LCSC',lcsc,x,y,hide) if lcsc else '')+''.join(f'(pin "{p[4]}" (uuid {U()}))' for p in mine)+f'(instances (project "Nocturne carte v0.4" (path "/{ROOT}" (reference "{ref}") (unit {u})))))')
+        out.append(f'(symbol (lib_id "{l}:{n}") (at {x} {y} 0) (unit {u}) (in_bom yes) (on_board yes) (dnp no) (uuid {U()}) '+prop('Reference',ref,g(x+5),g(y-top-(6 if len(mine)>5 else 1)))+prop('Value',val,g(x+5),g(y-top-(6 if len(mine)>5 else 1)+2.54))+prop('Footprint',lib+':'+fp,x,y,hide)+(prop('LCSC',lcsc,x,y,hide) if lcsc else '')+''.join(f'(pin "{p[4]}" (uuid {U()}))' for p in mine)+f'(instances (project "Nocturne carte v0.5" (path "/{ROOT}" (reference "{ref}") (unit {u})))))')
         for _,px,py,a,num in mine:
             sx,sy=round(x+px,2),round(y-py,2); net=N[ref].get(num)
             if net:
@@ -61,13 +61,13 @@ for ref,lib,fp,val,*_,lcsc in P:
                 out.append(f'(global_label "{net}" (shape passive) (at {sx} {sy} {la}) (effects (font (size 1.1 1.1)) (justify {j})) (uuid {U()}))')
             else: out.append(f'(no_connect (at {sx} {sy}) (uuid {U()}))')
 L=''.join(b.replace(f'(symbol "{n}"',f'(symbol "{l}:{n}"',1) for (l,n),b in libs.items())
-f='Nocturne carte v0.4.kicad_sch'
-open(f,'w').write(f'(kicad_sch (version 20230121) (generator eeschema) (uuid {ROOT}) (paper "A2") (title_block (title "NOCTURNE, carte principale") (rev "0.4") (date "2026-12-22")) (lib_symbols {L}) '+'\n'.join(out)+' (sheet_instances (path "/" (page "1"))))')
+f='Nocturne carte v0.5.kicad_sch'
+open(f,'w').write(f'(kicad_sch (version 20230121) (generator eeschema) (uuid {ROOT}) (paper "A2") (title_block (title "NOCTURNE, carte principale") (rev "0.5") (date "2026-12-24")) (lib_symbols {L}) '+'\n'.join(out)+' (sheet_instances (path "/" (page "1"))))')
 subprocess.run(['kicad-cli','sch','export','netlist','-o','n.net',f],check=True,capture_output=True)
 t=open('n.net').read(); A={}
 for m in re.finditer(r'\(net \(code "\d+"\) \(name "([^"]*)"\)(.*?)(?=\(net \(code|\Z)',t,re.S):
     for r,p in re.findall(r'\(ref "([^"]+)"\) \(pin "([^"]+)"',m[2]): A[(r,p)]=m[1]
 import pcbnew
-b=pcbnew.LoadBoard('Nocturne carte v0.4.kicad_pcb'); B={(p.GetParent().GetReference(),p.GetNumber()):p.GetNetname() for p in b.GetPads() if p.GetNetname()}
+b=pcbnew.LoadBoard('Nocturne carte v0.5.kicad_pcb'); B={(p.GetParent().GetReference(),p.GetNumber()):p.GetNetname() for p in b.GetPads() if p.GetNetname()}
 A={k:v for k,v in A.items() if not v.startswith('unconnected')}
 print('schema',len(A),'carte',len(B),'differences',[(k,A.get(k),B.get(k)) for k in set(A)|set(B) if A.get(k)!=B.get(k)][:10])
