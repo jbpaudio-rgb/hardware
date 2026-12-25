@@ -1,0 +1,16 @@
+entree audio : gain, bande, bruit
+.include in.inc
+Vs s 0 DC 0 AC 1
+Rg s inj 600
+.control
+ac dec 40 1 1meg
+let g=vdb(sa)
+meas ac g1k find g at=1000
+meas ac g20 find g at=20
+meas ac g20k find g at=20000
+meas ac f3 when g=g1k-3 rise=1
+noise v(sa) Vs dec 20 20 20k
+print onoise_total
+quit
+.endc
+.end

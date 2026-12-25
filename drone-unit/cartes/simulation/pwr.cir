@@ -1,0 +1,38 @@
+alimentation : USB 5 V, pistes, regulateur ecran, appels de courant
+.param VU=5
+Vu u 0 PWL(0 0 1m {VU})
+Rcab u jin 0.25
+Rsw jin vin1 0.05
+Rtr vin1 vin 0.2
+C15 vin1 0 10u
+C16 vin 0 10u
+* Seed : 0,3 A (hypothese prudente, non donnee par la fiche)
+Bseed vin1 0 I=0.3*min(max((V(vin1)-3)/1,0),1)
+* AMS1117 : source regulee, chute 1,15 V, boucle ~ 100 kHz
+Bg ref 0 V=min(3.3,max(V(vin)-1.15,0))
+Bin vin 0 I=I(Lg)+0.005
+Rg ref rg 0.05
+Lg rg ldo 0.4u
+C17 ldo c17 10u
+Re17 c17 0 3
+R29 ldo ov1 0.02
+Rt ov1 ov 0.1
+C13 ov c13 10u
+Re13 c13 0 3
+C14 ov 0 100n
+Cm ov 0 1u
+* ecran : 7 mA eteint, 196 mA plein blanc, clignotant
+Iecr ov 0 PULSE(0.007 0.196 5m 5u 5u 5m 10m)
+.tran 1u 30m
+.control
+run
+meas tran vinmin min v(vin) from=3m to=30m
+meas tran seedmin min v(vin1) from=3m to=30m
+meas tran ecrmin min v(ov) from=3m to=30m
+meas tran ecrmax max v(ov) from=3m to=30m
+meas tran itot max i(Vu) from=3m to=30m
+meas tran itm min i(Vu) from=3m to=30m
+meas tran inrush min i(Vu) from=0 to=2m
+quit
+.endc
+.end

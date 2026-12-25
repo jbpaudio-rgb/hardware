@@ -29,4 +29,4 @@ for n,l,x,y,cx,cy in j['terms']:
     for L in ([0,1] if l==2 else [l]):
         if (x,y) in adj.get((n,L),{}): track(VECTOR2I(mm(cx),mm(cy)),pt(x,y),L,n)
 b.GetDesignSettings().m_NetSettings.m_DefaultNetClass.SetClearance(mm(.15))
-pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save('Nocturne carte v0.5.kicad_pcb'); print(c,'pistes',len(set(vias)),'vias')
+pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save('Nocturne carte v0.6.kicad_pcb'); print(c,'pistes',len(set(vias)),'vias')

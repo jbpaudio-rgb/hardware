@@ -1,0 +1,17 @@
+* MCP6002, modele de comportement : GBW 1 MHz, sortie rail a rail, 0,6 V/us, +-13 mA a 3,3 V, 28 nV/rtHz
+.subckt mcp6002 inp inn out vdd vss
+Rin inp inn 1e13
+Cin inp inn 3p
+Rn1 nz 0 47.3k
+En inx inp nz 0 1
+B1 0 x I=0.6e-6*tanh((V(inx)-V(inn))*6.2832e-6/0.6e-6)
+Cx x 0 1p
+Rx x 0 7e10
+Bx y 0 V=min(max(V(x),V(vss)+0.025),V(vdd)-0.025)
+Dhi x vh dcl
+Vh vh vdd 0
+Dlo vl x dcl
+Vl vl vss 0
+.model dcl D(n=0.05 is=1e-14)
+Rout y out 150
+.ends

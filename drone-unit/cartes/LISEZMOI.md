@@ -2,17 +2,18 @@
 
 | Dossier | Carte |
 |---|---|
-| `principale/` | Carte principale **v0.5**, 222 × 107 mm, 2 couches. Pièces de surface, Seed et connecteurs dessous. |
+| `principale/` | Carte principale **v0.6**, 222 × 107 mm, 2 couches. Pièces de surface, Seed et connecteurs dessous. |
 | `facade/` | Façade **v0.2**, 232 × 142 mm, 2 couches, sans composant. Zones tactiles en cuivre sous le vernis. **En attente** des mesures du joystick. |
+| `simulation/` | Simulations ngspice : entrée audio, MIDI IN, alimentation (modèles simplifiés). |
 | `generateur/` | Scripts Python et routeur C++ qui produisent les deux cartes. |
 
 ![Dessous de la carte principale](principale/apercu-dessous.png)
 
 ## Commande chez JLCPCB (carte principale)
 
-`Nocturne gerbers v0.5.zip`, `Nocturne BOM JLCPCB.csv` et `Nocturne CPL JLCPCB.csv` : 2 couches, 1,6 mm, assemblage **Economic**, côté **Bottom**.
+`Nocturne gerbers v0.6.zip`, `Nocturne BOM JLCPCB.csv` et `Nocturne CPL JLCPCB.csv` : 2 couches, 1,6 mm, assemblage **Economic**, côté **Bottom**.
 
-Avant de payer, vérifier dans l'aperçu l'orientation de U2, U3, U4, U5 et D1.
+Avant de payer, vérifier dans l'aperçu l'orientation de U2, U3, U4, U5, U6, D1, C13 et C17.
 
 ## À souder à la main
 
@@ -34,6 +35,12 @@ Avant de payer, vérifier dans l'aperçu l'orientation de U2, U3, U4, U5 et D1.
 | J6 | MIDI IN (TRS type A) | bague, pointe |
 | J7 | Entrée 5 V | 5 V, GND |
 | J8 | Switch d'alimentation | 5 V, VIN |
+
+L'écran a son propre régulateur 3,3 V (U6). Il ne s'allume que si le 5 V arrière est branché. R30 reste vide.
+
+La prise USB-C arrière doit avoir ses deux résistances de 5,1 kΩ (CC1 et CC2).
+
+Première mise sous tension : suivre [MISE-EN-ROUTE.md](MISE-EN-ROUTE.md).
 
 La switch ne coupe pas l'alimentation qui arrive par la prise USB de la Seed.
 
@@ -58,14 +65,14 @@ Les poussoirs des encodeurs sont sur GPA0 à GPA6 du MCP23017, SAVE sur GPB0, ME
 ## Vérifications faites
 
 - Aucun court-circuit, aucune erreur d'espacement, aucune pastille non reliée.
-- Schéma et carte comparés : 253 broches, aucune différence.
+- Schéma et carte comparés : 274 broches, aucune différence.
 - Façade : trous alignés avec la carte principale, ruban tactile droit, broche à broche.
 
 ## À vérifier
 
 1. La Seed3 reçue : écart entre les rangées (15,24 mm prévu). Le fabricant annonce le même brochage et la même empreinte que la première Seed.
 2. Le joystick, l'écran et les boutons, avec un gabarit imprimé à l'échelle 1:1.
-3. Le courant de l'écran sur la sortie 3,3 V de la Seed : limiter la luminosité dans le firmware.
+3. Le courant total sur le 5 V : environ 0,5 A estimé, avec 0,3 A supposé pour la Seed.
 
 ## Générateur
 

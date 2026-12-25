@@ -1,0 +1,40 @@
+MIDI IN : emetteur 5 V ou 3,3 V -> H11L1 -> Seed, 31250 bauds
+.param VTX=5 RA=220 RC=220
+Vtx vt 0 {VTX}
+Ra vt ring {RA}
+* octet 0x90 : depart 0, puis 0 0 0 0 1 0 0 1, arret 1 (0 = courant)
+Vd g 0 PWL(0 5 100u 5 100.1u 0 260u 0 260.1u 5 292u 5 292.1u 0 356u 0 356.1u 5 500u 5)
+Bs tipi 0 I=0
+S1 tip2 0 0 g sw
+.model sw SW(vt=-2.5 vh=0.1 ron=20 roff=100meg)
+Rc tip tip2 {RC}
+Cw ring tip 300p
+R25 ring an 220
+Dl an ca dled
+Vsense ca tip 0
+D1 tip an d4148
+.model dled D(is=1e-17 n=1.4 rs=3 cjo=50p)
+.model d4148 D(is=2.5n n=1.75 rs=.6 cjo=4p)
+* detecteur Schmitt : pire cas 1,6 mA pour allumer, 0,8 mA pour couper, retard 1 us
+Bi i0 0 V=I(Vsense)*1000
+Rd i0 id 1k
+Cd id 0 1n
+S2 rx0 0 id 0 st
+.model st SW(vt=1.2 vh=0.4 ron=20 roff=100meg)
+Vcc v3 0 3.3
+R26 v3 rx0 1k
+Cp rx0 0 60p
+.tran 0.05u 500u 0 0.05u
+.control
+run
+meas tran iled max I(Vsense)
+meas tran vlow min v(rx0)
+meas tran tfall when v(rx0)=1 fall=1 td=50u
+meas tran trise when v(rx0)=2.3 rise=1 td=110u
+meas tran tf2 when v(rx0)=1 fall=1 td=262u
+let w1=trise-tfall
+let w2=tf2-trise
+print w1 w2
+quit
+.endc
+.end

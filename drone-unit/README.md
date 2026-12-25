@@ -18,7 +18,7 @@ Synthé expérimental de drone et d'ambient sur **Daisy Seed** (prévu pour la S
 |---|---|
 | [`conception/`](conception/concept-v0.1.txt) | Document de conception v0.1 |
 | [`simulateur/`](simulateur/) | Simulateur web jouable : ouvrir `index.html` |
-| [`cartes/`](cartes/LISEZMOI.md) | Carte principale v0.5 et façade v0.2, format compact (KiCad 7), fichiers JLCPCB, schéma, générateur |
+| [`cartes/`](cartes/LISEZMOI.md) | Carte principale v0.6 et façade v0.2, format compact (KiCad 7), fichiers JLCPCB, schéma, générateur |
 | [`boitier/`](boitier/LISEZMOI.md) | Vue 3D interactive et logo ocTavio pour le panneau arrière |
 | [`moteur-cpp/`](moteur-cpp/LISEZMOI.md) | Moteur sonore en C++ pour la Seed, avec ses tests |
 

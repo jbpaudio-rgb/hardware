@@ -1,0 +1,14 @@
+entree audio : distorsion et ecretage
+.include in.inc
+Vs s 0 DC 0 SIN(0 {A} 1000)
+Rg s inj 600
+.param A=1.75
+.options reltol=1e-5
+.control
+tran 2u 60m 40m 2u
+meas tran mx max v(ain)
+meas tran mn min v(ain)
+fourier 1000 v(sa)
+quit
+.endc
+.end
