@@ -1,0 +1,14 @@
+partdown 2
+part "Vis M3 x 20" {
+  material "1018 steel"
+  color "#4a4b52"
+  bought
+  designation "ISO 7045 M3 x 20 noire"
+  sketch head_plan on xy { head = circle(d: 5.6) }
+  head = extrude(head_plan, 2.1)
+  sketch shank_plan on xy(0.5) { shank = circle(d: 3) }
+  shank = extrude(shank_plan, 20.5, down: true)
+  socket = hole(head.top, at: [0, 0], d: 1.9, depth: 1.2)
+  soft = fillet(edges(head.top, head.sides), 0.9)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

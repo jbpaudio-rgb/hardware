@@ -1,0 +1,13 @@
+partdown 2
+part "Lecteur microSD" {
+  material "Acier" (density: 0.004 g/mm3)
+  color "#b9bcc2"
+  bought
+  designation "Hirose DM3AT-SF-PEJM5"
+  // Soudé par JLCPCB sur le dessus de la carte, la fente vers l'arrière.
+  sketch plan on xy(-9.6) { corps = rect(13.9, 16, center: [-64, 59.35]) }
+  corps = extrude(plan, 1.7)
+  sketch fente_plan on xy(-8.15) { fente = rect(11.4, 15.2, center: [-64.4, 60.35]) }
+  fente = cut(fente_plan, depth: 0.95)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

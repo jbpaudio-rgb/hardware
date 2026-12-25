@@ -1,0 +1,17 @@
+partdown 2
+part "Jack 6,35 mm" {
+  material "ABS"
+  color "#2f2f35"
+  bought
+  designation "Jack mono 6,35 mm de panneau, 2 pattes"
+  // rough: corps 17 x 17 x 26 mm, à comparer avec les vrais jacks.
+  sketch body_plan on xz(0.1) { body = rect(17, 17, corner: 1.5) }
+  body = extrude(body_plan, 26)
+  sketch thread_plan on xz(1) { thread = circle(d: 9.4) }
+  neck = extrude(thread_plan, 8, down: true)
+  sketch nut_plan on xz(-3.3) { nut = ngon(6, across: 13) }
+  nut = extrude(nut_plan, 2.2, down: true)
+  sketch bore_plan on xz(17) { bore = circle(d: 6.4) }
+  bore = cut(bore_plan, depth: 30)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

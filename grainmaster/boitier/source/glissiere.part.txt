@@ -1,0 +1,25 @@
+partdown 2
+part "Glissière POWER" {
+  material "PLA"
+  color "#f1f1ee"
+  made by print(walls: 3, infill: 60, supports: false)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+
+  // rough: largeur du levier de la SS-12D00-G4, à ajuster sur la vraie pièce.
+  param lever: length = 2.2 in 1.6..3 "Fente du levier"
+
+  // Le bouton visible, 0,4 mm plus haut que le mur.
+  sketch face_plan on xz(0.5) { face = rect(11.6, 7.6, corner: 1.3) }
+  face = extrude(face_plan, 4.1, down: true)
+  // La plaque derrière le mur l'empêche de sortir et cache la fenêtre.
+  sketch flange_plan on xz(4.2) { flange = rect(17, 10.6, corner: 1) }
+  flange = extrude(flange_plan, 4, down: true)
+  // La fente est ouverte en haut : le levier y descend avec le porte-switch.
+  sketch slot_plan on xz(4.2) { slot = rect(lever, 8.4, center: [0, 2.4]) }
+  slot = cut(slot_plan, depth: 4.2)
+  // Quatre rainures pour l'ongle.
+  sketch grip_plan on face.back { lines = repeat(rect(0.8, 5), at: row(from: [-3.6, 0], to: [3.6, 0], count: 4)) }
+  grip = cut(grip_plan, depth: 0.5)
+  frame slide_axis = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame print_bed = place(flange.front, at: [0, 0])
+}

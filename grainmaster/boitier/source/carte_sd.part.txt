@@ -1,0 +1,11 @@
+partdown 2
+part "Carte microSD" {
+  material "ABS"
+  color "#f5f5f0"
+  bought
+  designation "microSD 32 Go ou moins, FAT32"
+  // rough: enfoncée, elle dépasse le lecteur de 1,4 mm, d'après le dessin du fabricant.
+  sketch plan on xy(-9.0) { corps = rect(11, 15, center: [-64.4, 61.4], corner: 0.5) }
+  corps = extrude(plan, 0.75)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,16 @@
+partdown 2
+part "Appui de façade" {
+  material "PLA"
+  color "#8a8b92"
+  made by print(walls: 4, infill: 100, supports: false)
+  or made by machine, material "6061-T6"
+  // why: 7,95 mm, juste sous les entretoises, pour porter la façade sans la soulever.
+  param height: length = 7.95 in 7.5..10 "Hauteur"
+  sketch plan on xy { post = circle(d: 7) }
+  post = extrude(plan, height)
+  // Le tenon se plante dans un trou de la carte.
+  sketch peg_plan on post.bottom { peg = circle(d: 3) }
+  peg = extrude(peg_plan, 1.4)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(post.top, at: [0, 0])
+}
