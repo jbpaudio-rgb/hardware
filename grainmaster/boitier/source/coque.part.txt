@@ -92,10 +92,17 @@ part "Boîtier" {
   }
   rails = extrude(rail_plan, 21)
 
+  // La carte microSD : une fente juste assez haute pour elle, dans un creux pour le doigt.
+  sketch sd_dish_plan on body.back { dish = rect(26, 12, center: [64.4, 38.6], corner: 5.5) }
+  sd_dish = cut(sd_dish_plan, depth: 2)
+  sketch sd_slot_plan on xz(-60) { slot = rect(13, 3.8, center: [-64.4, 38.7], corner: 1) }
+  sd_slot = cut(sd_slot_plan, depth: 20)
+
   // Les noms gravés, sous les prises.
   sketch label_plan on body.back {
     t_usb = text("USB", height: 4.2, font: bold, at: [86, 3.4], align: center)
     t_power = text("POWER", height: 4.2, font: bold, at: [48, 3.4], align: center)
+    t_sd = text("MICRO SD", height: 4.2, font: bold, at: [64.4, 26.6], align: center)
     t_in_l = text("IN L", height: 4.2, font: bold, at: [-24, 3.4], align: center)
     t_in_r = text("IN R", height: 4.2, font: bold, at: [-45, 3.4], align: center)
     t_out_l = text("OUT L", height: 4.2, font: bold, at: [-71, 3.4], align: center)

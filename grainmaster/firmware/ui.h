@@ -25,6 +25,9 @@ class Ui
     Scene s, sc[4]; float vol = .5f, touch = -1, mpos = -1; uint8_t by[5] = {}, gam = 0, mon = 0, mono = 0; int tex = 1, son = 0;
     bool  play = true, freeze = false, stut = false, scat = false, mor = false, on = true, dirty = true;
     int   wantLoad = -1; Cmd wantCmd[4] = {}; int cmds = 0; uint32_t changed = 0; // pour main.cpp
+    // Carte microSD. wantFile : -1 rien, 0 relire la carte, 1 sauver, 2 et plus : charger le fichier wantFile - 2
+    int   wantFile = -1, files = 0; bool card = false; uint8_t act = 0; // act : 0 charge tout, 1 le son seul, 2 efface
+    const char *(*fileName)(int) = nullptr;
     uint8_t fb[1024];
 
     void Init(uint32_t seed) { sd_ = seed | 1; Texture_(1, s); static const uint8_t k[4] = {0, 1, 10, 3}; for(int i = 0; i < 4; i++) Texture_(k[i], sc[i]); memset(hist_, 0, sizeof hist_); memset(fb, 0, sizeof fb); }
@@ -57,12 +60,12 @@ class Ui
     void MenuTurn(int d, uint32_t now)
     {
         tI_ = -1; const int q = d > 0 ? 1 : -1; if(modOn_) { M_ = (M_ + q + 4) % 4; return; }
-        for(int n = abs(d); n--;) { if(!in_) page_ = (page_ + q + 6) % 6; else { const int L = Count(); if(edit_) Edit(q); else row_ = row_ + q < 0 ? 0 : row_ + q >= L ? L - 1 : row_ + q; } } Touch_(now);
+        for(int n = abs(d); n--;) { if(!in_) page_ = (page_ + q + 7) % 7; else { const int L = Count(); if(edit_) Edit(q); else row_ = row_ + q < 0 ? 0 : row_ + q >= L ? L - 1 : row_ + q; } } Touch_(now);
     }
     void MenuPress(uint32_t now)
     {
         tI_ = -1; if(modOn_) { M_ = (M_ + 1) % 4; return; } if(!Count()) return;
-        if(!in_) { in_ = true; edit_ = false; row_ = page_ == 1 ? tex : page_ == 2 ? son : 0; } else if(Editable()) edit_ = !edit_; else Go(now); Touch_(now);
+        if(!in_) { in_ = true; edit_ = false; row_ = page_ == 1 ? tex : page_ == 2 ? son : 0; if(page_ == 6) wantFile = 0; } else { if(row_ >= Count()) row_ = 0; if(Editable()) edit_ = !edit_; else Go(now); } Touch_(now);
     }
     void MenuBack() { if(edit_) edit_ = false; else { in_ = false; page_ = 0; } }
 
@@ -155,9 +158,9 @@ class Ui
         }
         else
         {
-            static const char *const P[6] = {"MAIN", "TEXTURES", "SONS", "SCENES", "GRAINS", "SYSTEME"}; Box(0, 0, 128, 10); Txt(P[page_], 2, 1, false);
-            if(in_) Txt(edit_ ? "EDIT" : ">", edit_ ? 102 : 120, 1, false); else { snprintf(t, sizeof t, "%d/5", page_); Txt(t, 108, 1, false); }
-            const int L = Count(); int top = row_ - 2; if(top > L - 5) top = L - 5; if(top < 0) top = 0;
+            static const char *const P[7] = {"MAIN", "TEXTURES", "SONS", "SCENES", "GRAINS", "SYSTEME", "FICHIERS"}; Box(0, 0, 128, 10); Txt(P[page_], 2, 1, false);
+            if(in_) Txt(edit_ ? "EDIT" : ">", edit_ ? 102 : 120, 1, false); else { snprintf(t, sizeof t, "%d/6", page_); Txt(t, 108, 1, false); }
+            const int L = Count(); if(row_ >= L) row_ = L ? L - 1 : 0; int top = row_ - 2; if(top > L - 5) top = L - 5; if(top < 0) top = 0;
             for(int i = 0; i < 5 && top + i < L; i++)
             {
                 char a[20], b[12]; Item(top + i, a, b); const int y = 13 + i * 10, X0 = 126 - (int)strlen(b) * 6; const bool h = in_ && top + i == row_;
@@ -172,7 +175,7 @@ class Ui
     static constexpr const char *kName[NP] = {"SPEED", "START", "LEN", "SLICE", "SHUF", "STUT", "WOW", "MEM", "SIZE", "DENS", "SPRAY", "PITCH", "STACK", "BACK", "WARP", "MIX", "NOTE", "CHORD", "DECAY", "DAMP", "DETUN", "CUT", "RESO", "WET",
                                               "DRIVE", "FOLD", "CRUSH", "RATE", "RING", "GATE", "TILT", "WET", "TIME", "FBACK", "SHIM", "ROOM", "TAIL", "TONE", "DUCK", "WET"};
     uint32_t sd_ = 1, tT_ = 0, noteT_ = 0, t0_[KEYS] = {}, rT_ = 0; int sel_ = 1, last_ = 1, M_ = 0, tI_ = -1, page_ = 0, row_ = 0, rn_ = 0, hp_ = 0; bool modOn_ = false, big_ = false, in_ = false, edit_ = false, snap_ = false, used_ = false, two_ = false, ignore_ = false, noteOn_ = false;
-    bool held_[KEYS] = {}, was_[KEYS] = {}, done_[KEYS] = {}; float ra_ = 0, rX_ = -9, ph_ = 0; Scene shot_; uint8_t shotBy_[5]; char note_[20] = {}; int8_t hist_[4][128];
+    bool held_[KEYS] = {}, was_[KEYS] = {}, done_[KEYS] = {}; float ra_ = 0, rX_ = -9, ph_ = 0; Scene shot_; uint8_t shotBy_[5]; char note_[20] = {}; int8_t hist_[4][128]; int sure_ = -1;
 
     float R() { sd_ = sd_ * 1664525u + 1013904223u; return (sd_ >> 8) * (1 / 16777216.f); }
     static float Far(float a, float b) { const float d = fabsf(a - b); return d > .5f ? 1 - d : d; }
@@ -202,24 +205,25 @@ class Ui
     }
 
     // ------------------------------------------------ menu
-    int  Count() const { static const uint8_t n[6] = {0, 12, 4, 5, 3, 3}; return n[page_]; }
-    bool Editable() const { return page_ == 4 || (page_ == 5 && row_ < 2); }
+    int  Count() const { static const uint8_t n[6] = {0, 12, 4, 5, 3, 3}; return page_ == 6 ? (card ? 2 + files : 1) : n[page_]; }
+    bool Editable() const { return page_ == 4 || (page_ == 5 && row_ < 2) || (page_ == 6 && row_ == 1); }
     void Item(int i, char *a, char *b) const
     {
         static const char *const env[4] = {"DOUX", "PERCU", "ENVERS", "CARRE"}, *const ch[5] = {"OCTAVES", "QUINTES", "MAJEUR", "MINEUR", "SUS"}, *const g[4] = {"DEMI-TONS", "QUINTES", "OCTAVES", "LIBRE"}, *const eco[3] = {"AUTO", "ON", "OFF"};
         b[0] = 0; if(page_ == 1) { strcpy(a, kTex[i].name); if(i == tex) strcpy(b, "<"); } else if(page_ == 2) { strcpy(a, kSons[i]); if(i == son) strcpy(b, "<"); }
         else if(page_ == 3) { if(i < 4) { strcpy(a, "RANGER EN A"); a[10] += i; } else strcpy(a, "HASARD X4"); }
         else if(page_ == 4) { strcpy(a, i == 0 ? "FORME" : i == 1 ? "STACK" : "PITCH"); strcpy(b, i == 0 ? env[s.env] : i == 1 ? ch[s.gch] : g[gam]); }
+        else if(page_ == 6) { if(!card) strcpy(a, "PAS DE CARTE"); else if(i == 0) strcpy(a, "SAUVER LA BOUCLE"); else if(i == 1) { strcpy(a, "EN PESANT"); strcpy(b, act == 0 ? "CHARGE" : act == 1 ? "SON SEUL" : "EFFACE"); } else { strncpy(a, fileName(i - 2), 19); a[19] = 0; } }
         else { strcpy(a, i == 0 ? "ENTREE" : i == 1 ? "ECOUTE IN" : "VIDER"); if(i < 2) strcpy(b, i ? eco[mon] : mono ? "MONO L" : "STEREO"); }
     }
     void Edit(int q)
     {
         auto c = [q](uint8_t &x, int n) { x = (x + q + n) % n; };
-        if(page_ == 4) { if(row_ == 0) c(s.env, 4); else if(row_ == 1) c(s.gch, 5); else c(gam, 4); } else if(page_ == 5) { if(row_ == 0) c(mono, 2); else if(row_ == 1) c(mon, 3); }
+        if(page_ == 4) { if(row_ == 0) c(s.env, 4); else if(row_ == 1) c(s.gch, 5); else c(gam, 4); } else if(page_ == 6) c(act, 3); else if(page_ == 5) { if(row_ == 0) c(mono, 2); else if(row_ == 1) c(mon, 3); }
     }
     void Go(uint32_t now)
     {
-        if(page_ == 1) LoadTex(row_, now); else if(page_ == 2) LoadSon(row_, now); else if(page_ == 5) { Queue(C_WIPE); Say("VIDE", now); }
+        if(page_ == 6) { if(card && row_ > 1 && act == 2 && (sure_ != row_ || now - noteT_ > 2500)) { sure_ = row_; Say("ENCORE = EFFACE", now); } else { sure_ = -1; wantFile = card ? row_ + (row_ == 0) : 0; } } else if(page_ == 1) LoadTex(row_, now); else if(page_ == 2) LoadSon(row_, now); else if(page_ == 5) { Queue(C_WIPE); Say("VIDE", now); }
         else if(row_ < 4) { sc[row_] = s; char t[] = "SCENE A"; t[6] += row_; Say(t, now); }
         else { uint8_t q[12]; for(int i = 0; i < 12; i++) q[i] = i; for(int i = 0; i < 4; i++) { const int j = i + (int)(R() * (12 - i)); const uint8_t t = q[i]; q[i] = q[j]; q[j] = t; Texture_(q[i], sc[i]); } Say("4 SCENES", now); }
     }

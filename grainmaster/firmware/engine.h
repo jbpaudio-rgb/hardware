@@ -58,6 +58,11 @@ struct Tables
 struct Voice { uint8_t on; int x; float f, d, k, gl, gr, ph, dp; const float *w; float s, y; };
 
 // Le son d'abord : cette partie est compilee pour la vitesse, le reste du programme pour la taille
+#if defined(__arm__)
+#define GU_SMALL __attribute__((optimize("Os"), noinline)) // appele une fois par bloc ou moins
+#else
+#define GU_SMALL
+#endif
 #pragma GCC push_options
 #pragma GCC optimize("O2")
 class Engine
@@ -70,7 +75,7 @@ class Engine
     uint16_t       pk[kBlks + 1]; volatile bool empty = false; volatile uint32_t rev = 0; volatile int source = -1; // rev change avec la boucle ; source : son d'usine, ou -1
     int maxVoices = kVoices; uint32_t heals = 0;
 
-    void Init(Fr *a, Fr *b, float (*echo)[2], uint32_t seed)
+    GU_SMALL void Init(Fr *a, Fr *b, float (*echo)[2], uint32_t seed)
     {
         bank_[0] = a; bank_[1] = b; ec_ = echo; sd_ = seed; tb_.Init(); memset(v, 0, sizeof v); memset(pk, 0, sizeof pk); memset(pk2_, 0, sizeof pk2_); memset(cur_, 0, sizeof cur_);
         for(int i = 0; i < kEcho; i++) ec_[i][0] = ec_[i][1] = 0;
@@ -122,9 +127,9 @@ class Engine
     static int  I16(float x) { return (int)lrintf(Cl(x, -1.02f, 1.02f) * kQ); }
     Fr         &At(int i) { return bank_[cur_[i >> 10]][i]; }
     static float Sat(float y) { const float a = fabsf(y); return a < .9f ? y : copysignf(.9f + .1f * Th((a - .9f) * 10), y); }
-    static double Wrap(double x, double n) { x = fmod(x, n); return x < 0 ? x + n : x; }
+    static double Wrap(double x, double n) { x -= (double)(int)(x / n) * n; if(x < 0) x += n; return x >= n ? x - n : x; }
 
-    void Exec(Cmd c)
+    GU_SMALL void Exec(Cmd c)
     {
         rev = rev + 1; if(c == C_LOADED || c == C_RESTORED) source = newSrc_; else source = -1;
         if(c == C_REC)
@@ -147,7 +152,7 @@ class Engine
         for(int i = 0; i < n; i++) { Fr &a = At(i), &b = At(len - 1 - i); a.l = a.l * i / n; a.r = a.r * i / n; b.l = b.l * i / n; b.r = b.r * i / n; }
     }
     // UNDO sans tout recopier : un bloc entierement couvert change de banque, seuls les deux bouts sont echanges
-    void Undo()
+    GU_SMALL void Undo()
     {
         if(st == 1) { Wipe(); return; } if(st == 3) st = 2; recG_ = 0; int n = uN_ < len ? uN_ : len; if(n <= 0) return;
         if(n >= len) { const int b = (len + kBlk - 1) / kBlk; for(int i = 0; i < b; i++) Flip(i); return; }
@@ -185,7 +190,7 @@ class Engine
         w = i + 1 >= len ? 0 : i + 1;
     }
 
-    void Ctl()
+    GU_SMALL void Ctl()
     {
         for(int i = 0; i < 4; i++)
         {

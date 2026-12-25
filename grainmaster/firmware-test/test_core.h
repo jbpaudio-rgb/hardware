@@ -117,7 +117,8 @@ struct Audio
 struct State
 {
     const char *daisy = "SEED"; int mem = -1; // Mo bons, -1 : pas encore teste
-    int memPct = 0; bool board = false, touch[3] = {}, sleep = false; uint16_t pads[3] = {}; float vol = 0; int cpu = 0;
+    int memPct = 0; bool board = false, touch[3] = {}, sleep = false; uint16_t pads[3] = {}; float vol = 0; int cpu = 0; int sd = 0; // sd : 0 pas de carte, 1 bonne, 2 erreur
+   
 };
 struct Screen
 {
@@ -143,7 +144,7 @@ struct Screen
             if(s.mem < 0) snprintf(t, sizeof t, "MEMOIRE  %d%%", s.memPct); else snprintf(t, sizeof t, s.mem >= 64 ? "MEMOIRE  64 MB OK" : "MEMOIRE  ERREUR %d", s.mem); Txt(t, 2, 23);
             snprintf(t, sizeof t, "CARTE    %s", s.board ? "OK" : "ABSENTE"); Txt(t, 2, 33);
             Txt("TACTILE", 2, 43); for(int i = 0; i < 3; i++) { static const char *n[3] = {"5A", "5B", "5C"}; const int x = 56 + i * 18; if(s.touch[i]) { Box(x - 2, 42, 15, 9); Txt(n[i], x, 43, false); } else Txt("--", x, 43); }
-            snprintf(t, sizeof t, "CPU      %d%%", s.cpu); Txt(t, 2, 54);
+            snprintf(t, sizeof t, "MICRO SD %s", s.sd == 1 ? "OK" : s.sd ? "ERREUR" : "--"); Txt(t, 2, 54); snprintf(t, sizeof t, "%d%%", s.cpu); Txt(t, 126 - (int)strlen(t) * 6, 54);
         }
         if(page == MIRE)
         {

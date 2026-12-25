@@ -7,7 +7,8 @@ Looper granulaire stéréo sur **Daisy Seed3 65 MB** : un anneau tactile autour 
 - Son : TAPE → GRAIN → RESON → BREAK → SPACE, 40 réglages, 4 modulateurs
 - Jeu : REC, PLAY, FREEZE, STUTTER, SCATTER, MUTATE, SNAP, UNDO
 - MORPH : 4 scènes A, B, C, D sur l'anneau ; tenir SNAP et toucher une lettre y range le son en cours
-- Prises : IN L, IN R, OUT L, OUT R (jacks mono 6,35 mm), USB-C de la Daisy, interrupteur POWER
+- Prises : IN L, IN R, OUT L, OUT R (jacks mono 6,35 mm), USB-C de la Daisy, carte microSD, interrupteur POWER
+- FICHIERS : garder ses boucles sur microSD, en WAV, avec leurs réglages, et charger ses propres samples
 - Écran OLED 2,42" 128 × 64, 9 encodeurs, 1 potentiomètre de volume, 27 touches tactiles, aucune LED
 
 | Dossier | Contenu |
@@ -21,7 +22,7 @@ Looper granulaire stéréo sur **Daisy Seed3 65 MB** : un anneau tactile autour 
 
 ## Statut : prototype, **ne pas commander encore**
 
-Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son est à juger à l'oreille. Il y a un **firmware de test** (écran, son, mémoire, commandes), pas encore essayé sur une vraie Daisy. Le **firmware de l'instrument** est écrit aussi (version 0.2, qui garde la boucle quand on débranche), mais il n'a pas encore tourné sur une vraie Daisy non plus.
+Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son est à juger à l'oreille. Il y a un **firmware de test** (écran, son, mémoire, commandes), pas encore essayé sur une vraie Daisy. Le **firmware de l'instrument** est écrit aussi (version 0.3 : boucle gardée sans courant, fichiers sur microSD), mais il n'a pas encore tourné sur une vraie Daisy non plus.
 
 Avant de commander les cartes :
 

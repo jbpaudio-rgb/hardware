@@ -3,7 +3,7 @@
 | Dossier | Carte |
 |---|---|
 | `facade/` | **v0.3.** Façade 223 × 140 mm, noire, sérigraphie blanche. Touches en cuivre sous le vernis ; 3 MPR121 au dos (adresses 0x5A, 0x5B, 0x5C) |
-| `principale/` | **v0.7.** Daisy Seed3, entrées et sorties audio, 9 encodeurs lus par 4 × 74HC165, volume, écran, alimentation |
+| `principale/` | **v0.8.** Daisy Seed3, lecteur microSD, entrées et sorties audio, 9 encodeurs lus par 4 × 74HC165, volume, écran, alimentation |
 
 `schema.pdf` contient tout le schéma, un bloc par page. Les deux cartes sont reliées par un petit câble Qwiic à 4 fils.
 
@@ -14,9 +14,10 @@
 
 | Broche | Rôle |
 |---|---|
-| D2, D3, D4 | Encodeurs : CLK, LATCH, DATA |
-| D5, D7, D8, D9, D10 | Écran : RST, CS, CLK, DC, DIN |
-| D6 | POWER |
+| D0, D14, D13 | Encodeurs : CLK, LATCH, DATA |
+| D1 à D6 | microSD : D3, D2, D1, D0, CMD, CLK |
+| D7, D8, D9, D10, D16 | Écran : CS, CLK, DC, DIN, RST |
+| D27 | POWER |
 | D11, D12 | SCL, SDA vers la façade |
 | D15 (A0) | Volume |
 
@@ -24,7 +25,7 @@
 
 - Netlist relue par KiCad : identique aux connexions voulues.
 - Aucune liaison manquante sur les deux cartes.
-- DRC : aucune erreur électrique. Restent 9 remarques de sérigraphie sur la carte principale et 1 sur la façade, un frein thermique incomplet sur une pastille de masse (reliée quand même), et des avis de bibliothèque d'empreintes.
+- DRC : aucune erreur électrique. Restent 11 remarques de sérigraphie sur la carte principale et 1 sur la façade, un frein thermique incomplet sur deux pastilles de masse (reliées quand même), et des avis de bibliothèque d'empreintes.
 - Audio OUT L et IN R éloignés l'un de l'autre dans cette version.
 
 **Pas de Gerbers ici, exprès** : voir les mesures à faire dans la [notice principale](../LISEZMOI.md).

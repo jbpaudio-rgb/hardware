@@ -15,11 +15,12 @@ class S(Sch):
         x,y=g(x),g(y);s.power('FLAG',x,y);s.wire((x,y),(x,y+2.54));s.power(n,x,y+2.54) if n=='GND' else (s.wire((x,y+2.54),(x+5.08,y+2.54)),s.power(n,x+5.08,y+2.54))
 
 # ================= CARTE PRINCIPALE =================
-m=S('grainmaster-principale','GRAINMASTER - carte principale','A2')
+m=S('grainmaster-principale','GRAINMASTER - carte principale','A1')
 m.text('GRAINMASTER - carte principale',20,20,6,1);m.text('Daisy Seed3 enfichée. Aucune LED, aucune CV. Une étiquette du même nom = un fil.',20,28,2.5)
 NC=None
-D={1:('D0',NC),2:('D1',NC),3:('D2','ENC_CLK'),4:('D3','ENC_LATCH'),5:('D4','ENC_DATA'),6:('D5','OLED_RST'),7:('D6','POWER_SW'),8:('D7','OLED_CS'),9:('D8','OLED_CLK'),10:('D9','OLED_DC'),11:('D10','OLED_DIN'),12:('D11 / SCL','I2C_SCL'),13:('D12 / SDA','I2C_SDA'),14:('D13 / TX',NC),15:('D14 / RX',NC),16:('AUDIO IN L','AUDIO_IN_L'),17:('AUDIO IN R','AUDIO_IN_R'),18:('AUDIO OUT L','AUDIO_OUT_L'),19:('AUDIO OUT R','AUDIO_OUT_R'),20:('AGND','GND'),21:('3V3 ANALOG','+3V3A'),22:('D15 / A0','VOLUME'),38:('3V3 DIGITAL','+3V3'),39:('VIN',NC),40:('DGND','GND')}
+D={1:('D0','ENC_CLK'),2:('D1','SD_D3'),3:('D2','SD_D2'),4:('D3','SD_D1'),5:('D4','SD_D0'),6:('D5','SD_CMD'),7:('D6','SD_CLK'),8:('D7','OLED_CS'),9:('D8','OLED_CLK'),10:('D9','OLED_DC'),11:('D10','OLED_DIN'),12:('D11 / SCL','I2C_SCL'),13:('D12 / SDA','I2C_SDA'),14:('D13 / TX','ENC_DATA'),15:('D14 / RX','ENC_LATCH'),16:('AUDIO IN L','AUDIO_IN_L'),17:('AUDIO IN R','AUDIO_IN_R'),18:('AUDIO OUT L','AUDIO_OUT_L'),19:('AUDIO OUT R','AUDIO_OUT_R'),20:('AGND','GND'),21:('3V3 ANALOG','+3V3A'),22:('D15 / A0','VOLUME'),38:('3V3 DIGITAL','+3V3'),39:('VIN',NC),40:('DGND','GND')}
 for i in range(23,38):D[i]=(f'D{i-7}'+(f' / A{i-22}' if i<33 else ''),NC)
+D[23]=(D[23][0],'OLED_RST');D[34]=(D[34][0],'POWER_SW')
 ty=lambda i:'power_out' if i in(21,38) else 'power_in' if i in(20,39,40) else 'bidirectional'
 dz=custom('Daisy_Seed3',[(i,D[i][0],ty(i)) for i in range(1,21)],[(i,D[i][0],ty(i)) for i in range(40,20,-1)],45.72,5.08)
 m.frame('1. Daisy Seed3 65 MB, sur deux barrettes 1x20',15,35,140,140)
@@ -83,7 +84,13 @@ for i,n in enumerate(NAMES):
     x=50+i*61.5
     m.place('Device','RotaryEncoder_Switch',f'SW{i+1}',n,x,355,{'A':n+'_A','B':n+'_B','C':'GND','S1':n+'_SW','S2':'GND'},fp='Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm',lcsc='C202365',tr=(0,-8.5),tv=(0,8),desc='Alps EC11E18244AU')
     for k,q in enumerate(('A','B','SW')):m.R('10k',x-18+k*16,310,'+3V3',f'{n}_{q}')
-m.save('0.7')
+# carte microSD : ajoutee a la fin, pour que les numeros des autres pieces ne bougent pas
+m.frame('8. Carte microSD, sur la prise SDMMC1 de la Daisy (4 bits)',600,35,200,140)
+m.place('Connector','Micro_SD_Card_Det_Hirose_DM3AT','J8','microSD push-push',650,90,{'1':'SD_D2','2':'SD_D3','3':'SD_CMD','4':'+3V3','5':'SD_CLK','6':'GND','7':'SD_D0','8':'SD_D1','9':NC,'10':NC,'11':'GND'},fp='Connector_Card:microSD_HC_Hirose_DM3AT-SF-PEJM5',lcsc='C114218',tr=(-5,-19),tv=(-5,-16.8),desc='Lecteur microSD Hirose DM3AT, la carte se pousse pour entrer et sortir')
+for i,n in enumerate(('SD_D2','SD_D3','SD_CMD','SD_D0','SD_D1')):m.R('10k',710+i*17,75,'+3V3',n)
+m.C('10uF',720,130,'+3V3','GND');m.C('100nF',740,130,'+3V3','GND')
+m.text('Fentes vers l\'arriere : la carte arrive au ras du boitier. Cartes de 32 Go ou moins, en FAT32.',606,168,2.2)
+m.save('0.8')
 
 # ================= FACADE =================
 f=S('grainmaster-facade','GRAINMASTER - facade tactile','A2');f.r=100;f.c=100

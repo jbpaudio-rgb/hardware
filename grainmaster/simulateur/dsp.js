@@ -23,7 +23,7 @@ class GrainDSP{
  }
  cmd(m){if((m.load||m.c==='undo'||m.c==='wipe')&&this.st>1&&this.p.on)this.pend=m;else this.exec(m)}
  exec(m){
-  if(m.load){const [a,b]=m.load,n=Math.min(a.length,this.max);this.B.fill(0);this.C.fill(0);this.B.set(a.subarray(0,n));this.C.set((b||a).subarray(0,n));this.len=n;this.st=2;this.w=this.u=this.r=0;this.uN=0;this.seam();this.peaks()}
+  if(m.load){const [a,b]=m.load,n=Math.min(a.length,this.max);this.B.fill(0);this.C.fill(0);this.B.set(a.subarray(0,n));this.C.set((b||a).subarray(0,n));this.len=n;this.st=2;this.w=this.u=this.r=0;this.uN=0;if(!m.raw)this.seam();this.peaks()}
   else if(m.c==='rec'){
    if(this.st===0){this.len=0;this.w=0;this.pk.fill(0);this.uN=0;this.st=1}else if(this.st===1)this.close();
    else if(this.st===2){this.uS=this.w;this.uN=0;this.st=3}else this.st=2}
@@ -132,6 +132,7 @@ class GrainDSP{
    l=Math.tanh((l+x*this.dry)*this.g*1.15);r=Math.tanh((r+x2*this.dry)*this.g*1.15);if(l!==l||r!==r){l=r=0;this.heal()}
    OL[k]=l;OR[k]=r;const a=Math.max(Math.abs(l),Math.abs(r));if(a>mx)mx=a}
   this.lvl=Math.max(mx,this.lvl*.92)}
+ dump(){return[this.B.slice(0,this.len),this.C.slice(0,this.len)]}
  heal(){for(const A of [...this.cb,...this.dl,...this.ap,this.eL,this.eR,this.cl,this.f,this.df,this.tl])A.fill(0);this.el=this.er=this.env=0}
  report(){
   const n=this.st===1?this.w:this.len,w=new Float32Array(128),K=Math.max(1,Math.ceil(n/NB)),f=v=>((v/n)%1+1)%1;
@@ -140,5 +141,5 @@ class GrainDSP{
 }
 globalThis.GrainDSP=GrainDSP;globalThis.MIET={IDS,X,DEF,SLN};
 if(typeof registerProcessor==='function')registerProcessor('grainmaster',class extends AudioWorkletProcessor{
- constructor(){super();this.d=new GrainDSP(sampleRate);this.n=0;this.port.onmessage=e=>e.data.p?this.d.p=e.data.p:this.d.cmd(e.data)}
+ constructor(){super();this.d=new GrainDSP(sampleRate);this.n=0;this.port.onmessage=e=>{if(e.data.p)this.d.p=e.data.p;else if(e.data.c==='dump')this.port.postMessage({dump:this.d.dump()});else this.d.cmd(e.data)}}
  process(i,o){const a=i[0];this.d.process(a&&a[0],a&&a[1],o[0][0],o[0][1]||new Float32Array(128));if((this.n+=128)>1700){this.n=0;this.port.postMessage(this.d.report())}return true}});

@@ -53,12 +53,13 @@ svg.a{display:block;overflow:visible;touch-action:none;cursor:pointer;border-rad
 <div><h2>Les cinq blocs</h2><p>Le son passe par TAPE, GRAIN, RESON, BREAK, puis SPACE. Touche un bloc et les huit encodeurs de gauche deviennent ses réglages, placés à l'écran comme sur la machine. Le même bloc une deuxième fois montre la boucle en grand. Tiens un bloc pour le couper. Appuie sur un encodeur pour le remettre à zéro.</p></div>
 <div><h2>MOD</h2><p>Quatre modulateurs peuvent bouger n'importe lequel des 40 réglages. Touche MOD pour régler leur vitesse (en haut) et leur forme (en bas). Ensuite touche un bloc et tourne : tu règles la force du modulateur. MENU choisit lequel, de M1 à M4. MOD encore pour sortir.</p></div>
 <div><h2>Les gestes</h2><p>FREEZE, STUTTER, SCATTER et SNAP : un petit coup les laisse allumés, tenus ils lâchent avec ton doigt. SNAP prend une photo de la machine : va aussi loin que tu veux, elle revient d'un coup. Tiens SNAP et touche A, B, C ou D sur l'anneau pour ranger ton son sur cette lettre. MUTATE dérègle le bloc choisi, et tenu, il dérègle tout.</p></div>
+<div><h2>Garder tes boucles</h2><p>Tourne MENU d'un cran à gauche et appuie : c'est FICHIERS. SAUVER LA BOUCLE la garde avec tes réglages et tes quatre scènes. Plus bas, choisis une boucle pour la rappeler. EN PESANT change ce que fait l'appui : CHARGE ramène tout, SON SEUL garde les réglages du moment, EFFACE la jette. Ici, ça reste dans ton navigateur. Sur la machine, ce sera des fichiers WAV sur une carte microSD.</p></div>
 <div><h2>Enregistrer</h2><p>REC part, REC encore ferme la boucle, et les suivants ajoutent une couche. UNDO enlève la dernière couche ou la remet. Tenu une seconde, il vide la mémoire. Un instrument mono va dans IN L : choisis alors ENTREE MONO L dans MENU, SYSTEME. Au clavier : R, P, F, T, S, M, N et U pour les huit touches rondes, 1 à 5 pour les blocs, 6 pour MOD.</p></div>
 </section></main>
 <script src="dsp.js"></script><script src="presets.js"></script>
 <script>{
 const $=i=>document.getElementById(i),clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,R=Math.random,{IDS,X,DEF,SLN}=MIET;
-const BLK=['TAPE','GRAIN','RESON','BREAK','SPACE'],SHP=['ONDE','RAMPE','CARRE','HASAR','DERIV','CHAOS','SUIVI'],PAGES=['MAIN','TEXTURES','SONS','SCENES','GRAINS','SYSTEME'];
+const BLK=['TAPE','GRAIN','RESON','BREAK','SPACE'],SHP=['ONDE','RAMPE','CARRE','HASAR','DERIV','CHAOS','SUIVI'],PAGES=['MAIN','TEXTURES','SONS','SCENES','GRAINS','SYSTEME','FICHIERS'];
 const ENV=['DOUX','PERCU','ENVERS','CARRE'],CH=['OCTAVES','QUINTES','MAJEUR','MINEUR','SUS'],GAM=['DEMI-TONS','QUINTES','OCTAVES','LIBRE'],ECO=['AUTO','ON','OFF'],SONS=['BOITE MUSIQUE','VOIX','GUITARE','TAMBOURS'];
 const zero=()=>[0,1,2,3].map(()=>Array(40).fill(0));
 const tex=i=>{const T=TEX[i],v=[...DEF],D=zero();for(const k in T[3])v[X[k]]=T[3][k];for(const [m,k,f] of T[6])D[m][X[k]]=f;return{v,D,mr:[...T[4]],ms:[...T[5]],env:T[1],gch:T[2]}};
@@ -82,7 +83,7 @@ function demo(n,sr){const L=Math.round(sr*8);let pn=0;const b=new Float32Array(L
 const memLoad=a=>{S.play=1;S.fz=0;S.v[X.START]=0;push();paint();send({load:a},a.map(q=>q.buffer))},loadSon=i=>{S.son=i;say(SONS[i]);if(ac)memLoad(demo(i,ac.sampleRate))};
 async function boot(){
  ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});ac.resume();
- try{await ac.audioWorklet.addModule('dsp.js');node=new AudioWorkletNode(ac,'grainmaster',{outputChannelCount:[2]});node.port.onmessage=e=>{rep=e.data}}
+ try{await ac.audioWorklet.addModule('dsp.js');node=new AudioWorkletNode(ac,'grainmaster',{outputChannelCount:[2]});node.port.onmessage=e=>{if(e.data.dump){gotDump?.(e.data.dump);gotDump=null}else rep=e.data}}
  catch(e){local=new GrainDSP(ac.sampleRate);node=ac.createScriptProcessor(1024,2,2);
   node.onaudioprocess=e=>{const o=e.outputBuffer;local.process(e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1),o.getChannelData(0),o.getChannelData(1));rep=local.report()}}
  node.connect(ac.destination);memLoad(demo(S.son,ac.sampleRate))}
@@ -100,9 +101,22 @@ $('sF').onclick=()=>{if(need())$('file').click()};
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const b=await ac.decodeAudioData(await f.arrayBuffer()),n=Math.min(b.length,ac.sampleRate*60),a=[0,b.numberOfChannels>1?1:0].map(c=>b.getChannelData(c).slice(0,n));let m=.01;for(const q of a)for(const x of q)m=Math.max(m,Math.abs(x));for(const q of a)for(let i=0;i<n;i++)q[i]*=.8/m;memLoad(a);tell('En mémoire : '+f.name+(b.duration>60?' (la première minute)':''))}catch(x){tell('Ce fichier audio ne peut pas être lu.')}};
 
 
+/* ---------- carte microSD : ici, une memoire de ce navigateur ---------- */
+let files=[],act=0,sure=-1,sureT=0,gotDump=null,dbP;const memF=new Map();
+const db=()=>dbP||(dbP=new Promise(ok=>{try{const q=indexedDB.open('grainmaster',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch(e){ok(null)}}));
+const tx=async(m,f)=>{const d=await db();if(!d)throw 0;return new Promise((ok,no)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const scan=async()=>{let k=[];try{k=await tx('readonly',o=>o.getAllKeys())}catch(e){}files=[...new Set([...k,...memF.keys()])].sort()};
+const dump=()=>local?Promise.resolve(local.dump()):new Promise(ok=>{gotDump=ok;send({c:'dump'})}),i16=a=>Int16Array.from(a,x=>clamp(Math.round(x*32767),-32767,32767));
+async function saveF(){if(!ac)return;if(rep.st!==2)return say(rep.st?'FERME LA BOUCLE':'RIEN A SAUVER');say('SAUVE...');const [a,b]=await dump();await scan();const n=files.reduce((m,f)=>Math.max(m,+(/^BOUCLE (\d+)$/.exec(f)||[0,0])[1]),0)+1,name='BOUCLE '+String(n).padStart(3,'0'),v={sr:ac.sampleRate,l:i16(a),r:i16(b),by:[...S.by],bank:JSON.parse(JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]]))))};
+ let ok=1;try{await tx('readwrite',o=>o.put(v,name))}catch(e){memF.set(name,v);ok=0}await scan();say(name);tell(ok?`${name} est gardée dans ce navigateur. Sur la machine, ce sera un fichier WAV sur la carte.`:`${name} est gardée jusqu'à ce que tu fermes la page.`)}
+async function pickF(i){const n=files[i];if(!n)return;if(act===2){const t=performance.now();if(sure!==i||t-sureT>2500){sure=i;sureT=t;return say('ENCORE = EFFACE')}sure=-1;memF.delete(n);try{await tx('readwrite',o=>o.delete(n))}catch(e){}await scan();return say('EFFACE')}
+ if(!ac)return;let v=memF.get(n);try{v=v||await tx('readonly',o=>o.get(n))}catch(e){}if(!v)return say('FICHIER REFUSE');const q=v.sr/ac.sampleRate,N=Math.round(v.l.length/q),a=[v.l,v.r].map(c=>{const o=new Float32Array(N);for(let k=0;k<N;k++){const p=k*q,z=p|0,f=p-z,x=c[z]||0;o[k]=(x+((c[z+1]??x)-x)*f)/32767}return o});
+ if(act===0){const vol=S.vol;Object.assign(S,JSON.parse(JSON.stringify(v.bank)));S.vol=vol;S.mpos=-1}else{S.v[X.START]=0;S.v[X.LEN]=1}S.play=1;S.fz=0;push();paint();send({load:a,raw:1},a.map(c=>c.buffer));say(n)}
+scan();
+
 /* ---------- facade ---------- */
 const st=(o)=>Object.entries(o).map(([k,v])=>`--${k}:${v}`).join(';');
-let H='';[['USB',8,14],['IN L',62,42],['IN R',70,56],['OUT L',82,70],['OUT R',90,84]].forEach(([n,x,m])=>H+=`<div class="a io" ${n[0]==='I'?`id="j${n[3]}"`:''} style="${st({x:x-3,w:6,mx:m-7,mw:14})}">${n}</div>`);
+let H='';[['USB',8,14],['SD',17,28],['IN L',62,42],['IN R',70,56],['OUT L',82,70],['OUT R',90,84]].forEach(([n,x,m])=>H+=`<div class="a io" ${n[0]==='I'?`id="j${n[3]}"`:''} style="${st({x:x-3,w:6,mx:m-7,mw:14})}">${n}</div>`);
 // anneau : 12 zones en virgule, comme une helice
 const pol=(r,a)=>[50+r*Math.sin(a),50-r*Math.cos(a)].map(v=>v.toFixed(2)).join(' '),TW=6.28319,NZ=12;
 const seg=i=>{const a=(i-.5)/NZ*TW+.018,b=(i+.5)/NZ*TW-.018,t=.2;return `M${pol(35.5,a-t)}Q${pol(43,a-t*.15)} ${pol(49.5,a)}A49.5 49.5 0 0 1 ${pol(49.5,b)}Q${pol(43,b-t*.15)} ${pol(35.5,b-t)}A35.5 35.5 0 0 0 ${pol(35.5,a-t)}Z`};
@@ -151,9 +165,10 @@ const loadTex=i=>{Object.assign(S,tex(i),{tex:i,by:[0,0,0,0,0]});S.mpos=-1;say(T
 const items=()=>[[],TEX.map((t,i)=>[t[0],i===S.tex?'<':'',null,()=>loadTex(i)]),SONS.map((t,i)=>[t,i===S.son?'<':'',null,()=>loadSon(i)]),
  [...'ABCD'].map((c,i)=>['RANGER EN '+c,'',null,()=>{S.sc[i]=cp(S);say('SCENE '+c)}]).concat([['HASARD x4'.toUpperCase(),'',null,()=>{const q=TEX.map((_,i)=>i).sort(()=>R()-.5);S.sc=q.slice(0,4).map(tex);say('4 SCENES')}]]),
  [['FORME',ENV[S.env],cyc('env',4)],['STACK',CH[S.gch],cyc('gch',5)],['PITCH',GAM[S.gam],cyc('gam',4)]],
- [['ENTREE',S.mono?'MONO L':'STEREO',cyc('mono',2)],['ECOUTE IN',ECO[S.mon],cyc('mon',3)],['VIDER','',null,()=>{send({c:'wipe'});say('VIDE')}]]][page];
-const press=()=>{tT=-1e9;if(modOn){M=(M+1)%4;return}const L=items();if(!inP){if(L.length){inP=1;edit=0;row=page===1?S.tex:page===2?S.son:0}}else if(L[row][3])L[row][3]();else edit^=1;push()};
-enc('kM','MENU',d=>{tT=-1e9;const q=Math.sign(d);if(modOn){M=(M+q+4)%4;return}for(let n=Math.abs(d);n--;){if(!inP)page=(page+q+6)%6;else{const L=items();if(edit)L[row][2](q);else row=clamp(row+q,0,L.length-1)}}push()},press,()=>{if(edit)edit=0;else{inP=0;page=0}},16);
+ [['ENTREE',S.mono?'MONO L':'STEREO',cyc('mono',2)],['ECOUTE IN',ECO[S.mon],cyc('mon',3)],['VIDER','',null,()=>{send({c:'wipe'});say('VIDE')}]],
+ [['SAUVER LA BOUCLE','',null,saveF],['EN PESANT',['CHARGE','SON SEUL','EFFACE'][act],d=>{act=(act+d+3)%3}],...files.map((f,i)=>[f,'',null,()=>pickF(i)])]][page];
+const press=()=>{tT=-1e9;if(modOn){M=(M+1)%4;return}const L=items();row=clamp(row,0,Math.max(0,L.length-1));if(!inP){if(L.length){inP=1;edit=0;row=page===1?S.tex:page===2?S.son:0;if(page===6)scan()}}else if(L[row][3])L[row][3]();else edit^=1;push()};
+enc('kM','MENU',d=>{tT=-1e9;const q=Math.sign(d);if(modOn){M=(M+q+4)%4;return}for(let n=Math.abs(d);n--;){if(!inP)page=(page+q+7)%7;else{const L=items();if(edit)L[row][2](q);else row=clamp(row+q,0,L.length-1)}}push()},press,()=>{if(edit)edit=0;else{inP=0;page=0}},16);
 
 /* ---------- touches ---------- */
 const need=()=>S.on?1:(tell("Allume d'abord l'instrument."),0);
@@ -241,7 +256,7 @@ function oled(now){
  else if(held.n&&!used&&now-held.n.t>280){noteT=-1e9;txt('SNAP SUR ?',34,28);for(let i=0;i<4;i++){const X0=[61,114,61,8][i],Y0=[8,28,49,28][i];box(X0-3,Y0-3,12,13);txt('ABCD'[i],X0,Y0,0)}}
  else if(page===0&&S.mor&&fing.size){for(let i=0;i<4;i++){const d=Math.abs(((S.mpos*4-i)%4+4)%4),w=Math.max(0,1-Math.min(d,4-d)),X0=[64,104,64,24][i],Y0=[10,32,54,32][i],r=2+w*8;for(let a=0;a<6.28;a+=.1)px(X0+Math.cos(a)*r*1.6,Y0+Math.sin(a)*r);txt('ABCD'[i],X0-2,Y0-3)}const a=S.mpos*TW;line(64,32,64+Math.sin(a)*26,32-Math.cos(a)*13)}
  else if(page===0){if(big&&!modOn){wave(now,10,46,1);const t=rep.st===1||rep.st===3?'REC':!S.play?'STOP':val(0,S.v[0]);txt(t,2,1);if(rep.st)txt(tm(rep.t),90,1);box(0,60,clamp(rep.lvl)*128,3)}else if(rep.st===1){wave(now,12,50);box(0,0,128,10);txt('REC '+tm(rep.t),2,1,0)}else grid(now);if(rep.st===3)box(120,2,5,5,now%600<300?1:0)}
- else{box(0,0,128,10);txt(PAGES[page],2,1,0);txt(inP?(edit?'EDIT':'>'):page+'/5',inP?(edit?102:120):108,1,0);const L=items(),top=clamp(row-2,0,Math.max(0,L.length-5));
+ else{box(0,0,128,10);txt(PAGES[page],2,1,0);txt(inP?(edit?'EDIT':'>'):page+'/6',inP?(edit?102:120):108,1,0);const L=items();row=clamp(row,0,Math.max(0,L.length-1));const top=clamp(row-2,0,Math.max(0,L.length-5));
   L.slice(top,top+5).forEach((it,i)=>{const y=13+i*10,s=inP&&top+i===row;if(s&&!edit)box(0,y-1,128,9);const c=s&&!edit?0:1;txt(it[0],2,y,c);const X0=126-it[1].length*6;if(s&&edit)box(X0-2,y-1,128,9);txt(it[1],X0,y,s&&edit?0:c)})}
  if(S.on&&now-noteT<800&&now-bootT>700){const w=Math.min(128,note.length*6+10);box(64-w/2,22,w,19,0);box(65-w/2,23,w-2,17);txt(note,69-w/2,28,0)}
  for(let i=0;i<8192;i++){const v=fb[i],k=i*4;im.data[k]=v?235:4;im.data[k+1]=v?245:5;im.data[k+2]=v?255:7;im.data[k+3]=255}ox.putImageData(im,0,0)}

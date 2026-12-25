@@ -65,7 +65,7 @@
  "before": [
   {
    "title": "Essaie la Daisy avant de commander",
-   "note": "Les deux cartes sont dessinées (façade v0.3, carte principale v0.7), mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware GrainMaster est écrit, mais jamais essayé sur une vraie Daisy.\nD'ici là, imprime le boîtier et les capuchons."
+   "note": "Les deux cartes sont dessinées (façade v0.3, carte principale v0.8), mais ne les commande pas tout de suite.\nBranche d'abord une Daisy seule : du son dans la console et l'écran allumé.\nCompare l'écran et un connecteur au dessin de la carte.\nLe firmware GrainMaster est écrit, mais jamais essayé sur une vraie Daisy.\nD'ici là, imprime le boîtier et les capuchons."
   },
   {
    "title": "Vérifie ton imprimante",
@@ -138,7 +138,8 @@
     {
      "add": [
       "puces_carte",
-      "prise_carte"
+      "prise_carte",
+      "lecteur_sd"
      ],
      "on": "carte",
      "from": [
@@ -443,6 +444,21 @@
       0.9868
      ],
      "by": "press"
+    }
+   ]
+  },
+  {
+   "title": "Glisse la carte microSD",
+   "note": "Prends une carte de 32 Go ou moins, en FAT32.\nLes contacts dorés vont vers le bas.\nPousse avec l'ongle jusqu'au clic. Pousse encore pour la sortir.",
+   "moves": [
+    {
+     "add": "carte_sd",
+     "on": "coque",
+     "from": [
+      0,
+      0.9868,
+      0.1622
+     ]
     }
    ]
   },

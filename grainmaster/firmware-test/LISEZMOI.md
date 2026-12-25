@@ -29,9 +29,9 @@ Le fil entre 20 et 40 est obligatoire quand la Daisy est seule. C'est une sortie
 | CLK | 9 (D8) |
 | CS | 8 (D7) |
 | DC | 10 (D9) |
-| RST | 6 (D5) |
+| RST | **23 (D16)** |
 
-Ce sont les mêmes broches que sur la carte principale. L'écran doit être en mode SPI, son réglage d'usine : vérifie-le sur la notice du tien.
+Ce sont les mêmes broches que sur la carte principale v0.8. RST a changé de place pour laisser les broches 2 à 7 à la carte microSD. L'écran doit être en mode SPI, son réglage d'usine : vérifie-le sur la notice du tien.
 
 ## 3. Mettre le firmware
 
@@ -48,7 +48,7 @@ La petite diode de la Daisy clignote une fois par seconde : le programme tourne.
 
 | Page | C'est bon si |
 |---|---|
-| BILAN | DAISY SEED3 et MEMOIRE 64 MB OK. « CARTE ABSENTE » est normal avec la Daisy seule |
+| BILAN | DAISY SEED3 et MEMOIRE 64 MB OK. « CARTE ABSENTE » est normal avec la Daisy seule. Avec la carte principale et une microSD dans la fente : MICRO SD OK (64 ko écrits, relus, puis effacés) |
 | MIRE | le cadre touche les quatre bords, HAUT est en haut, le cercle est rond |
 | SON | une note sort à gauche, puis à droite, puis des deux côtés |
 | ENTREES | les barres L et R suivent ce que tu branches. Avec la Daisy seule et rien de branché, elles peuvent bouger un peu |

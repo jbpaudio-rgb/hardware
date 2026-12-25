@@ -4,6 +4,7 @@
 #include "ui.h"
 #include "hands.h"
 #include "store.h"
+#include "files.h"
 using namespace daisy;
 using namespace daisy::seed;
 using namespace gu;
@@ -25,6 +26,9 @@ struct Qspi
     const uint8_t *At(uint32_t a, uint32_t n) { uint8_t *p = (uint8_t *)hw.qspi.GetData(a); dsy_dma_invalidate_cache_for_buffer(p, n); return p; }
 };
 static Qspi flash; static Store<Qspi> store(flash);
+
+// ---------------------------------------------------------------- carte microSD
+static FileName DSY_SDRAM_BSS names[kFiles]; static FileWork work; static Files files(names, work); static SdmmcHandler sd;
 
 // ---------------------------------------------------------------- encodeurs : 4 registres 74HC165 en 3 fils
 static GPIO srClk, srLatch, srData, powerSw;
@@ -55,7 +59,7 @@ static void OledInit()
 {
     SpiHandle::Config c; c.periph = SpiHandle::Config::Peripheral::SPI_1; c.mode = SpiHandle::Config::Mode::MASTER; c.direction = SpiHandle::Config::Direction::TWO_LINES_TX_ONLY;
     c.datasize = 8; c.clock_polarity = SpiHandle::Config::ClockPolarity::LOW; c.clock_phase = SpiHandle::Config::ClockPhase::ONE_EDGE; c.nss = SpiHandle::Config::NSS::HARD_OUTPUT; c.baud_prescaler = SpiHandle::Config::BaudPrescaler::PS_16;
-    c.pin_config.sclk = D8; c.pin_config.mosi = D10; c.pin_config.miso = Pin(); c.pin_config.nss = D7; spi.Init(c); dc.Init(D9, GPIO::Mode::OUTPUT); rst.Init(D5, GPIO::Mode::OUTPUT);
+    c.pin_config.sclk = D8; c.pin_config.mosi = D10; c.pin_config.miso = Pin(); c.pin_config.nss = D7; spi.Init(c); dc.Init(D9, GPIO::Mode::OUTPUT); rst.Init(D16, GPIO::Mode::OUTPUT);
     rst.Write(true); System::Delay(2); rst.Write(false); System::Delay(10); rst.Write(true); System::Delay(10);
     for(uint8_t x : {0xAE, 0xD5, 0x80, 0xA8, 0x3F, 0xD3, 0x00, 0x40, 0xA1, 0xC8, 0xDA, 0x12, 0x81, 0x80, 0xD9, 0x22, 0xDB, 0x34, 0x20, 0x02, 0xA4, 0xA6}) Cmd8(x);
 }
@@ -104,7 +108,7 @@ static void KeyIn(char c, uint32_t now)
     else if(c == '+' || c == '-') { if(!board) ui.Volume(Cl(ui.vol + (c == '+' ? .05f : -.05f)), now, true); } else if(c == 'o') demo = true;
     else if(c == '?')
     {
-        static char t[200]; const int n = snprintf(t, sizeof t, "GRAINMASTER 0.2  carte:%d tactile:%d%d%d  texture:%s  etat:%d  boucle:%d ms  cpu moyen:%d%% max:%d%%  grains max:%d  reparations:%d\r\n", board, chip[0], chip[1], chip[2], kTex[ui.tex].name, eng.st, eng.len / 48, (int)(cpu.GetAvgCpuLoad() * 100), (int)(cpu.GetMaxCpuLoad() * 100), eng.maxVoices, (int)eng.heals);
+        static char t[200]; const int n = snprintf(t, sizeof t, "GRAINMASTER 0.3  carte:%d tactile:%d%d%d  texture:%s  etat:%d  boucle:%d ms  cpu moyen:%d%% max:%d%%  grains max:%d  reparations:%d\r\n", board, chip[0], chip[1], chip[2], kTex[ui.tex].name, eng.st, eng.len / 48, (int)(cpu.GetAvgCpuLoad() * 100), (int)(cpu.GetMaxCpuLoad() * 100), eng.maxVoices, (int)eng.heals);
         hw.usb_handle.TransmitInternal((uint8_t *)t, n);
     }
 }
@@ -115,12 +119,13 @@ static void Demo(uint32_t now) // une texture toutes les 14 s, un geste au milie
     else if(step == 0 && t > 7000) { step = 1; Tap(n % 3 == 0 ? K_FREEZE : n % 3 == 1 ? K_STUTTER : K_SCATTER, now); }
     else if(step == 1 && t > 9000) { step = 2; ui.stut = ui.scat = ui.freeze = false; ui.dirty = true; }
 }
+static void FileMsg(Files::Msg m, uint32_t now) { static const char *const T[] = {"", "PAS DE CARTE", "CARTE PLEINE", "FICHIER REFUSE", "SAUVEGARDE ARRETEE", "", "", "ERREUR DE CARTE", "EFFACE"}; if(m != Files::NONE) ui.Say(m == Files::SAVED || m == Files::LOADED ? files.Name() : T[m], now); }
 
 int main()
 {
     hw.Init(true); OledInit(); ui.Splash("GRAIN", "MASTER"); OledShow(); // 480 MHz
-    srClk.Init(D2, GPIO::Mode::OUTPUT); srLatch.Init(D3, GPIO::Mode::OUTPUT); srData.Init(D4, GPIO::Mode::INPUT, GPIO::Pull::PULLUP); srClk.Write(false); srLatch.Write(true);
-    powerSw.Init(D6, GPIO::Mode::INPUT, GPIO::Pull::PULLUP); System::Delay(5); board = true; for(int k = 0; k < 8; k++) if(!BoardOk(ReadShift())) board = false;
+    srClk.Init(D0, GPIO::Mode::OUTPUT); srLatch.Init(D14, GPIO::Mode::OUTPUT); srData.Init(D13, GPIO::Mode::INPUT, GPIO::Pull::PULLUP); srClk.Write(false); srLatch.Write(true);
+    powerSw.Init(D27, GPIO::Mode::INPUT, GPIO::Pull::PULLUP); System::Delay(5); board = true; for(int k = 0; k < 8; k++) if(!BoardOk(ReadShift())) board = false;
     const uint32_t first = ReadShift(); enc.dir = kEncDir; enc.perDetent = kPerDetent; enc.Start(first);
     // MENU tenu a l'allumage : mode programmation, sans ouvrir le boitier
     if(board && !(first >> 26 & 1)) { System::Delay(800); if(!(ReadShift() >> 26 & 1)) System::ResetToBootloader(System::BootloaderMode::STM); }
@@ -132,6 +137,7 @@ int main()
         if(h.kind == 1) { ok = store.Read(h, bankA); if(ok) { eng.Prepare(h.len); eng.Command(C_RESTORED); } } else if(h.kind == 2) { factory.Make(h.son, (float *)bankB, bankA, 7); eng.Prepare(kFactory, h.son); eng.Command(C_LOADED); }
         if(h.kind) { ui.play = !ok; ui.Say(ok ? "BOUCLE PRETE" : "BOUCLE ABIMEE", System::GetNow()); }
     }
+    { SdmmcHandler::Config c; c.Defaults(); c.speed = SdmmcHandler::Speed::STANDARD; sd.Init(c); } ui.fileName = [](int i) { return (const char *)names[i].show; };
     float pot = .5f; if(board) { AdcChannelConfig a; a.InitSingle(D15); hw.adc.Init(&a, 1); hw.adc.Start(); System::Delay(5); pot = hw.adc.GetFloat(0); if(kVolReverse) pot = 1 - pot; }
     ui.Volume(pot, 0, false); bool sleep = !powerSw.Read(); ui.on = !sleep; demo = !board;
     I2CHandle::Config ic; ic.periph = I2CHandle::Config::Peripheral::I2C_1; ic.speed = I2CHandle::Config::Speed::I2C_400KHZ; ic.mode = I2CHandle::Config::Mode::I2C_MASTER; ic.pin_config.scl = D11; ic.pin_config.sda = D12; i2c.Init(ic);
@@ -140,7 +146,7 @@ int main()
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk; DWT->LAR = 0xC5ACCE55; DWT->CYCCNT = 0; DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     ui.Fill(next); eng.p = next; hw.SetAudioSampleRate(SaiHandle::Config::SampleRate::SAI_48KHZ); hw.SetAudioBlockSize(48); cpu.Init(hw.AudioSampleRate(), hw.AudioBlockSize()); hw.StartAudio(Callback);
 
-    Accel accel; int last[9]; for(int i = 0; i < 9; i++) last[i] = enc.pos[i]; uint32_t swL = 0, menuT = 0, frameT = 0, tickT = 0, padT = 0, tryT = 0, offT = 0, saveT = 0; bool menuLong = false, loading = false; uint32_t seenRev = eng.rev, savedRev = eng.rev, curRev = 0, revT = 0, sleepT = 0, byeT = 0; bool bye = false; float shown = pot; int loadN = 0;
+    Accel accel; int last[9]; for(int i = 0; i < 9; i++) last[i] = enc.pos[i]; uint32_t swL = 0, menuT = 0, frameT = 0, tickT = 0, padT = 0, tryT = 0, offT = 0, saveT = 0; bool menuLong = false, loading = false; uint32_t seenRev = eng.rev, savedRev = eng.rev, curRev = 0, revT = 0, sleepT = 0, byeT = 0; bool bye = false; float shown = pot; int loadN = 0; static Bank fileBank; bool hasBank = false; uint32_t fileRev = 0, pctT = 0;
     for(;;)
     {
         const uint32_t now = System::GetNow();
@@ -160,20 +166,42 @@ int main()
                 if(now - tryT > 1000) { tryT = now; for(int k = 0; k < 3; k++) if(!chip[k]) { chip[k] = TouchInit(k); if(!chip[k]) ui.Say("TACTILE ?", now); } }
             }
             if(demo && !sleep) Demo(now);
-            ui.Tick(now); for(int i = 0; i < ui.cmds; i++) Send(ui.wantCmd[i]); ui.cmds = 0; if(ui.dirty) Push();
+            ui.Tick(now); if(!files.Loading()) for(int i = 0; i < ui.cmds; i++) Send(ui.wantCmd[i]); ui.cmds = 0; if(ui.dirty) Push();
             // Son d'usine : le moteur vide sa memoire en fondu, on la remplit, il repart
-            if(ui.wantLoad >= 0 && !loading) { loadN = ui.wantLoad; ui.wantLoad = -1; loading = true; Send(C_EMPTY); }
+            if(ui.wantLoad >= 0 && !loading && !files.Active()) { loadN = ui.wantLoad; ui.wantLoad = -1; loading = true; Send(C_EMPTY); }
             if(loading && eng.empty) { factory.Make(loadN, (float *)bankB, bankA, eng.Random()); eng.Prepare(kFactory, loadN); Send(C_LOADED); loading = false; }
             // Reglages gardes en memoire : 5 s apres le dernier geste, jamais avec un doigt dessus
             if(ui.changed) { saveT = ui.changed; } if(board && saveT && now - saveT > 5000 && ui.Idle() && !store.Active()) { ui.changed = 0; saveT = 0; ui.Store(storage.GetSettings()); storage.Save(); }
             hw.SetLed(!sleep && (eng.lvl > .2f || now % 1000 < 40));
         }
+        // Carte microSD : un morceau de fichier a chaque tour, le son et l'ecran continuent
+        if(ui.wantFile >= 0 && !files.Active() && !loading)
+        {
+            const int w = ui.wantFile; ui.wantFile = -1; Files::Msg m = Files::NONE;
+            if(w == 0) files.Scan();
+            else if(w == 1) { if(eng.st != 2) ui.Say(eng.st ? "FERME LA BOUCLE" : "RIEN A SAUVER", now); else { ui.Store(fileBank); fileRev = eng.rev; m = files.Save(eng.len, fileBank); } }
+            else if(ui.act == 2) m = files.Delete(w - 2);
+            else { m = files.Open(w - 2, fileBank, hasBank); if(m == Files::NONE) Send(C_EMPTY); }
+            FileMsg(m, now);
+        }
+        if(files.Active())
+        {
+            Files::Msg m = Files::NONE;
+            if(files.Loading()) { if(eng.empty) m = files.LoadStep(bankA); } else m = eng.rev != fileRev ? files.Drop(Files::STOPPED) : files.SaveStep([](int i) { return eng.Frame(i); });
+            if(m == Files::LOADED)
+            {
+                const bool all = hasBank && !ui.act && ui.Recall(fileBank); if(!all) { ui.s.v[START] = 0; ui.s.v[LEN] = 1; } ui.play = true; ui.freeze = false; ui.dirty = true; ui.changed = now;
+                eng.Prepare(files.Frames()); Send(hasBank ? C_RESTORED : C_LOADED);
+            }
+            if(m != Files::NONE) FileMsg(m, now); else if(now - pctT > 150) { pctT = now; char t[20]; snprintf(t, sizeof t, "%s %d%%", files.Loading() ? "CHARGE" : "SAUVE", files.Percent()); ui.Say(t, now); }
+        }
+        ui.card = files.card; ui.files = files.count;
         // La boucle se sauve toute seule : 8 s apres le dernier changement, ou tout de suite en veille. Un doigt sur la machine met la sauvegarde en pause
         if(board)
         {
             if(eng.rev != seenRev) { seenRev = eng.rev; revT = now; }
             const bool quiet = ui.Idle() && (!ui.changed || now - ui.changed > 700), still = eng.st == 0 || eng.st == 2;
-            if(!store.Active() && !loading && still && eng.rev != savedRev && (sleep ? now - sleepT > 400 : now - revT > 8000 && quiet)) { curRev = eng.rev; store.Begin(eng.st == 0 ? 0 : eng.source >= 0 ? 2 : 1, eng.len, eng.source >= 0 ? eng.source : 0); }
+            if(!store.Active() && !loading && !files.Active() && still && eng.rev != savedRev && (sleep ? now - sleepT > 400 : now - revT > 8000 && quiet)) { curRev = eng.rev; store.Begin(eng.st == 0 ? 0 : eng.source >= 0 ? 2 : 1, eng.len, eng.source >= 0 ? eng.source : 0); }
             if(store.Active())
             {
                 if(eng.rev != curRev) store.Abort();
@@ -186,7 +214,7 @@ int main()
         if(sleep)
         {
             // En veille : l'ecran reste allume tant que la boucle n'est pas a l'abri
-            const bool busy = board && (store.Active() || eng.rev != savedRev) && now - sleepT < 90000;
+            const bool busy = board && (files.Active() || store.Active() || eng.rev != savedRev) && now - sleepT < 90000;
             if(busy) { if(now - frameT >= 200) { frameT = now; char t[12]; snprintf(t, sizeof t, "%d%%", store.Percent()); ui.Splash("SAUVE", t); OledShow(); } }
             else if(!bye) { bye = true; byeT = now; if(board) { ui.Splash("A", "BIENTOT"); OledShow(); } }
             else if(oledOn && now - byeT > 1500) { Cmd8(0xAE); oledOn = false; }

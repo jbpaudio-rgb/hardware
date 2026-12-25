@@ -28,13 +28,18 @@ m.put('C12',-98.4,16.6);m.put('C8',-98.4,20)
 m.put('R17',-43,58.6);m.put('R18',-43,56);m.put('C9',-43,53.4)
 m.put('J6',-24,-14,0);m.put('C10',-32,-17,90);m.put('C11',-32,-22,90)
 m.put('J7',22,-42,0);m.put('R19',29,-40);m.put('R20',29,-43)
+# microSD : dessus, la fente au bord arriere, a cote de la Daisy. Condos et resistances juste derriere ses pattes
+m.put('J8',-64,59.2,180)
+_n=sorted((r for r in m.comp if r not in m.fp),key=lambda r:(r[0],int(r[1:])));print('microSD :',_n)
+for k,q in enumerate([q for q in _n if q[0]=='R']):m.put(q,-70.4+3.2*k,47.2,90)
+for k,q in enumerate([q for q in _n if q[0]=='C']):m.put(q,-54.2+2.6*k,48,90)
 def t(b,s,x,y,h=1.2,l=F,j=0):
     e=K.PCB_TEXT(b.b);e.SetText(s);e.SetPosition(V(x,y));e.SetLayer(l);e.SetTextSize(K.VECTOR2I(mm(h),mm(h)));e.SetTextThickness(mm(h*.14));e.SetMirrored(l==B);b.b.Add(e)
-t(m,'GRAINMASTER principale v0.7',-50,-55,2.2);t(m,'ocTavio 2026',-50,-59,1.4)
+t(m,'GRAINMASTER principale v0.8',-50,-55,2.2);t(m,'ocTavio 2026',-50,-59,1.4)
 for n,x,y in(('IN L',24,54.6),('IN R',45,54.6),('OUT L',71,54.6),('OUT R',92,54.6),('POWER',-48,51)):t(m,n,x,y,1.4,B)
 t(m,'DAISY : USB vers ce bord',-62,63,1.2,B)
 for i,n in enumerate('3V3 GND DIN CLK CS DC RST'.split()):t(m,n,-26.8,-14-2.54*i,.9)
-t(m,'ECRAN',-20,-11,1.2);t(m,'VERS FACADE',22,-36.5,1.1)
+t(m,'MICRO SD',-64,43.4,1.2);t(m,'ECRAN',-20,-11,1.2);t(m,'VERS FACADE',22,-36.5,1.1)
 
 if not(len(sys.argv)>1 and sys.argv[1]=='f'):m.save()
 
