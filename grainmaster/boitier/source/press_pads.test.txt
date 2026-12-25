@@ -1,0 +1,239 @@
+{
+ "title": "Appuie fort",
+ "format": "3.134",
+ "target": 2,
+ "maxDeflection_mm": 0.5,
+ "body": "facade",
+ "inputs": [],
+ "partMaterial": "FR4",
+ "madeFor": {
+  "loads": "source=ddyv3z62166136261;axis=z;parts=0pquw,1,1 33ng9,4,0 53238,4,4 7x0sc,1,0 912ph,1,1 9wq3d,1,0 b5xad,1,0 c1ylz,1,0 c9baw,1,1 fdltw,1,1 gbhhj,1,0 hfji1,1,1 imhdb,1,1 j3y4b,1,0 k2ivo,4,4 k68ux,9,9 k71qs,9,9 pj9a5,13,13 rk2ck,1,0 rxf0p,1,1 tmkgq,1,1 usesw,1,1 wjmpn,1,1;0pquw:contact=-111.5,111.5,19,25 -70,70,-27.7,-23.4 -1.6,0,-1.6,-1.6;53238:contact=-111.5,111.5,-110,-110,103,103,-103,-103,110,110 -70,70,-68.5,-68.5,60.5,60.5,-61.5,-61.5,67.5,67.5 -1.6,0,-1.6,-1.6,-1.6,-1.6,-1.6,-1.6,-1.6,-1.6;912ph:contact=-111.5,111.5,95.5,101.5 -70,70,18,24 -1.6,0,-1.6,0;c9baw:contact=-111.5,111.5,19.5,43.4 -70,70,-57.4,-10.8 -1.6,0,-1.6,-1.6;fdltw:contact=-111.5,111.5,90.6,106.4 -70,70,13,29 -1.6,0,0,0;hfji1:contact=-111.5,111.5,-86.8,-25.3 -70,70,-9.1,30.5 -1.6,0,-1.6,-1.6;imhdb:contact=-111.5,111.5,-109,106.5 -70,70,-64.9,67.1 -1.6,0,0,0;k2ivo:contact=-111.5,111.5,-109.3,-109.3,103.7,103.7,-103.7,-103.7,109.3,109.3 -70,70,-67.8,-67.8,61.2,61.2,-62.2,-62.2,66.8,66.8 -1.6,0,-1.6,-1.6,-1.6,-1.6,0,0,0,0;k68ux:contact=-111.5,111.5,3.1,41.5,57.3,106.4 -70,70,13,27.4,43.4,55 -1.6,0,0,0,0,0;k71qs:contact=-111.5,111.5,8,46.4,52.4,101.5 -70,70,18,32.5,38.4,50 -1.6,0,-1.6,-1.6,0,0;pj9a5:contact=-111.5,111.5,-110.5,0.4,7.4,110.5 -70,70,-69,-8.1,-1.1,68 -1.6,0,-1.6,-1.6,-1.6,-1.6;rxf0p:contact=-111.5,111.5,-80.3,65.3 -70,70,-39,-10.2 -1.6,0,-1.6,-1.6;tmkgq:contact=-111.5,111.5,-82.5,-29.6 -70,70,-0.2,25 -1.6,0,-1.6,-1.6;usesw:contact=-111.5,111.5,5.2,104.3 -70,70,15,53 -1.6,0,-1.6,0;wjmpn:contact=-111.5,111.5,-111.5,111.5 -70,70,-70,70 -1.6,0,-1.6,0;wjmpn:material=PLA;k2ivo:material=1018 steel;53238:material=PLA;pj9a5:material=PLA;rxf0p:material=Époxy;usesw:material=1018 steel;#=togiyk",
+  "touches": "0=1;0:wjmpn=1;0:k2ivo=1;0:53238=1;1=1;1:wjmpn=1;1:k2ivo=1;1:53238=1;2=1;2:wjmpn=1;2:k2ivo=1;2:53238=1;3=1;3:wjmpn=1;3:k2ivo=1;3:53238=1;4=1;4:wjmpn=1;4:pj9a5=1;5=1;5:wjmpn=1;5:pj9a5=1;6=1;6:wjmpn=1;6:pj9a5=1;7=1;7:wjmpn=1;7:rxf0p=1;7:pj9a5=1;8=1;8:wjmpn=1;8:rxf0p=0.81;8:pj9a5=1;9=1;9:wjmpn=1;9:pj9a5=1;10=1;10:wjmpn=1;10:pj9a5=1;11=1;11:wjmpn=1;11:usesw=1;11:pj9a5=1;12=1;12:wjmpn=1;12:pj9a5=1;13=1;13:wjmpn=1;13:pj9a5=1;14=1;14:wjmpn=1;14:pj9a5=1;15=1;15:wjmpn=1;15:usesw=0.32;15:pj9a5=1;16=1;16:wjmpn=1;16:pj9a5=1;17=1;17:wjmpn=1;17:imhdb=1;18=1;18:wjmpn=1;18:imhdb=1;19=1;19:wjmpn=1;19:imhdb=1",
+  "strength": "formed=Bought;settings=1o5yncp;layers=",
+  "answer": "source=ddyv3z62166136261;axis=z;solid=3294194050;strength=63580578;up=[0,0.162,0.987];asked=2771911480;seconds=10"
+ },
+ "partBox": [
+  [-111.5,-70,-1.6],
+  [111.5,70,0]
+ ],
+ "partUp": [0,0.162,0.987],
+ "down": [0,0,-1],
+ "material": {
+  "name": "FR4",
+  "E_MPa": 18000,
+  "poisson": 0.14,
+  "yield_MPa": 200,
+  "density": "part"
+ },
+ "clamps": [
+  {
+   "name": "Vis 1",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "between": {
+    "x": [-110,-103],
+    "y": [60.5,67.5]
+   }
+  },
+  {
+   "name": "Vis 2",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "between": {
+    "x": [103,110],
+    "y": [60.5,67.5]
+   }
+  },
+  {
+   "name": "Vis 3",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "between": {
+    "x": [-110,-103],
+    "y": [-68.49,-61.49]
+   }
+  },
+  {
+   "name": "Vis 4",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "between": {
+    "x": [103,110],
+    "y": [-68.49,-61.49]
+   }
+  },
+  {
+   "name": "Appui 1",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-57.8,-50.8],
+    "y": [-69,-62]
+   }
+  },
+  {
+   "name": "Appui 2",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-3.5,3.5],
+    "y": [-69,-62]
+   }
+  },
+  {
+   "name": "Appui 3",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [50.8,57.8],
+    "y": [-69,-62]
+   }
+  },
+  {
+   "name": "Appui 4",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-59.5,-52.5],
+    "y": [-19.5,-12.5]
+   }
+  },
+  {
+   "name": "Appui 5",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-4,3],
+    "y": [-14.5,-7.5]
+   }
+  },
+  {
+   "name": "Appui 6",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-4,3],
+    "y": [25.5,32.5]
+   }
+  },
+  {
+   "name": "Appui 7",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [33.25,40.25],
+    "y": [-8.25,-1.25]
+   }
+  },
+  {
+   "name": "Appui 8",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [61.25,68.25],
+    "y": [30.5,37.5]
+   }
+  },
+  {
+   "name": "Appui 9",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [2.5,9.5],
+    "y": [61,68]
+   }
+  },
+  {
+   "name": "Appui 10",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-110.5,-103.5],
+    "y": [-19.5,-12.5]
+   }
+  },
+  {
+   "name": "Appui 11",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [-110.5,-103.5],
+    "y": [39.5,46.5]
+   }
+  },
+  {
+   "name": "Appui 12",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [103.5,110.5],
+    "y": [30.5,37.5]
+   }
+  },
+  {
+   "name": "Appui 13",
+   "faces": [
+    "board flat [0,0,-1] from [-111.5,-70,-1.6] to [111.5,70,-1.6] 0t7z-lpm3-93-@cn9o"
+   ],
+   "rests": true,
+   "between": {
+    "x": [103.5,110.5],
+    "y": [-23.25,-16.25]
+   }
+  }
+ ],
+ "forces": [
+  {
+   "name": "Paume sur PLAY",
+   "faces": [
+    "board flat [0,0,1] from [-111.5,-70,0] to [111.5,70,0] 0t7z-lpm3-93-@hj85"
+   ],
+   "spot": [-67.86,-50,0],
+   "newtons": [0,0,-40]
+  },
+  {
+   "name": "Doigt sur l'anneau",
+   "faces": [
+    "board flat [0,0,1] from [-111.5,-70,0] to [111.5,70,0] 0t7z-lpm3-93-@hj85"
+   ],
+   "spot": [-96,30,0],
+   "newtons": [0,0,-20]
+  },
+  {
+   "name": "Doigt sur MORPH",
+   "faces": [
+    "board flat [0,0,1] from [-111.5,-70,0] to [111.5,70,0] 0t7z-lpm3-93-@hj85"
+   ],
+   "spot": [88,-30,0],
+   "newtons": [0,0,-20]
+  }
+ ]
+}
