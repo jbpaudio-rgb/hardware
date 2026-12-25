@@ -1,11 +1,16 @@
-CHAOS SEED V1 - fabrication, revision F (22 decembre 2026)
+CHAOS SEED V1 - fabrication, revision F2 (25 decembre 2026)
+
+F2 REMPLACE F (serigraphie : toujours "rev F")
+- Dans F, l'entree audio longeait l'horloge des encodeurs sur 21 mm : risque de petit bruit. Corrige.
+- Le fichier de reglages KiCad demandait 0,20 mm entre les pistes au lieu de 0,16 : fausses alertes. Corrige.
+- Meme circuit, memes pieces, meme BOM, meme CPL.
 
 CHANGEMENTS DEPUIS LA REV E
 - Switch POWER a l'arriere : connecteur J4 (JST PH 2 broches, au dos), lu par D4. Pieces ajoutees : R60, R61, C41.
   Contact ouvert = marche, contact ferme = veille. Sans switch, la machine reste allumee.
   Switch prevue : SS-12D00-G4 (8,7 x 3,7 mm, 3 pattes, course 2 mm) derriere une glissiere imprimee.
   Souder un fil sur la patte du milieu et l'autre sur une patte du bout. Si c'est a l'envers, prendre l'autre bout.
-- Pistes refaites au complet. Les anciennes pieces n'ont pas bouge.
+- Pistes de la rev E conservees telles quelles ; seules celles de la switch s'ajoutent.
 - A utiliser avec le firmware 0.3. La veille ne coupe pas le 5 V du USB.
 
 CHANGEMENTS DE LA REV E (valeurs seulement, pistes identiques)

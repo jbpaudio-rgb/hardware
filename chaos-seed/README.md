@@ -14,7 +14,7 @@ Synthé expérimental de table (noise, glitch, drone, feedback, chaos) sur **Dai
 |---|---|
 | [`simulateur/`](simulateur/) | Version web jouable : `index.html` et `dsp.js`, à ouvrir par un serveur web |
 | [`firmware/`](firmware/README.md) | Firmware 0.3 en C++ (libDaisy), `ChaosSeed.bin` prêt à flasher, tests sur ordinateur |
-| [`cartes/`](cartes/LISEZMOI.txt) | Rev F, KiCad 7 : carte principale et façade, schéma, Gerbers, BOM et CPL pour JLCPCB, générateur Python |
+| [`cartes/`](cartes/LISEZMOI.txt) | Rev F2, KiCad 7 : carte principale et façade, schéma, Gerbers, BOM et CPL pour JLCPCB, générateur Python |
 | [`boitier/`](boitier/README.md) | Boîtier à imprimer : STL et sources, logo ocTavio gravé à l'arrière |
 | [`capuchons-essai/`](capuchons-essai/README.md) | Quatre capuchons pour choisir le bon trou |
 | [`ACHATS.md`](ACHATS.md) | Liste d'achats dans l'ordre de commande |
