@@ -14,16 +14,17 @@ Looper granulaire stéréo sur **Daisy Seed3 65 MB** : un anneau tactile autour 
 |---|---|
 | `simulateur/` | L'instrument jouable dans un navigateur : ouvrir `index.html`. `dsp.js` et `presets.js` sont les sources du son et des presets, déjà incluses dans la page |
 | [`cartes/`](cartes/LISEZMOI.md) | Schéma, façade et carte principale (KiCad 7), listes de composants, générateur Python |
+| [`firmware-test/`](firmware-test/LISEZMOI.md) | Firmware de test pour la Daisy seule, avec l'écran, puis avec les cartes |
 | [`boitier/`](boitier/LISEZMOI.md) | Boîtier imprimé en 3D : 3MF, STL, STEP et sources |
 | `liste-de-pieces.csv` | Pièces et prix estimés, sans livraison ni taxes |
 
 ## Statut : prototype, **ne pas commander encore**
 
-Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son est à juger à l'oreille. Il n'y a **pas encore de firmware** pour la Daisy.
+Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son est à juger à l'oreille. Il y a un **firmware de test** (écran, son, mémoire, commandes), pas encore essayé sur une vraie Daisy. Celui de l'instrument reste à écrire.
 
 Avant de commander les cartes :
 
 1. Mesurer l'épaisseur de l'écran et la longueur de sa prise (si elle fait 14 mm, il reste environ 1,4 mm avec un support).
 2. Mesurer un jack reçu.
-3. Essayer la Daisy avec l'écran.
+3. Essayer la Daisy avec l'écran, avec `firmware-test/`.
 4. Ensuite seulement, exporter les fichiers de fabrication JLCPCB.

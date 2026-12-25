@@ -1,6 +1,6 @@
 Pièce,Quantité,Prix unitaire estimé (US$),Total (US$)
 Capteur tactile MPR121QR2,6,2.71,16.26
-Encodeur EC11E18244AU,9,2.22,19.98
+"Encodeur EC11 générique, axe en D 20 mm, avec bouton (2 lots de 5)",10,1.18,11.8
 Potentiomètre RK09K1130A6S (volume),1,0.6,0.6
 74HC165,8,0.14,1.12
 TLV9062,5,0.122,0.61
@@ -20,4 +20,4 @@ PCB carte principale,1,25,25
 Assemblage (par carte),2,9.71,19.42
 Frais de pièces spéciales,5,3.07,15.35
 Joints,1,3,3
-Total sans livraison ni taxes,,,199.39
+Total sans livraison ni taxes,,,191.21
