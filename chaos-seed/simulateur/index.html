@@ -49,6 +49,24 @@ header p{margin:0;flex:1 1 240px}
 <div class="a glass"><canvas id="oled" width="128" height="64" role="img" aria-label="Écran OLED"></canvas></div>
 <div id="kn"></div><div id="pads"></div></div></section>
 <style>
+.sons{margin-top:44px;max-width:720px}
+.sons h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:800}.sons p{margin:0 0 14px}
+.sons form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.sons label{flex:1 1 200px;font-weight:700}
+.sons input,.sons textarea{display:block;width:100%;font:inherit;font-size:16px;color:#000;background:#fff;border:0;border-radius:8px;padding:0 14px}
+.sons input{height:48px;margin-top:4px;font-weight:700;text-transform:uppercase}
+.sons textarea{margin-top:14px;padding:12px 14px;height:76px;resize:vertical;font:13px/1.5 ui-monospace,monospace}
+.sons .go,.sons .all{border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:0 24px;height:48px;border-radius:24px}
+.sons ul{list-style:none;margin:18px 0;padding:0}.sons li{display:flex;align-items:center;gap:8px;border-top:2px solid var(--shade);padding:4px 0}
+.sons li b{flex:1;overflow-wrap:anywhere}.sons li button{background:none;border:0;min-height:44px;padding:0 10px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.sons [hidden]{display:none}#sst{min-height:1.5em;margin:10px 0 0;font-weight:700}
+</style>
+<section class="sons" aria-labelledby="sh">
+<h2 id="sh">Tes sons</h2><p>Quand tu aimes ce que tu entends, donne-lui un nom et copie-le. Colle-le ensuite dans la conversation avec Claude pour le mettre dans ta machine. Elle a 8 places.</p>
+<form id="sf"><label for="sn">Nom du son<input id="sn" maxlength="13" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ORAGE"></label><button class="go">Copier ce son</button></form>
+<p id="sst" role="status"></p><textarea id="stx" readonly hidden aria-label="Texte du son à copier"></textarea>
+<ul id="sl"></ul><button class="all" id="sa" hidden></button>
+</section>
+<style>
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px 36px;margin-top:48px}
 .notes h2{font-size:19px;line-height:1.2;margin:0 0 6px;font-weight:800}.notes p{margin:0}
 </style>
@@ -160,9 +178,25 @@ const zone=e=>{const q=document.elementFromPoint(e.clientX,e.clientY)?.closest?.
 {const b=$('bD');b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const z=zone(e);if(S.dsL){if(z>=0)lat^=1<<z}else{lat=0;F1.set(e.pointerId,z)}setD()};
  b.onpointermove=e=>{if(F1.has(e.pointerId)){const z=zone(e);if(z>=0){F1.set(e.pointerId,z);setD()}}};b.onpointerup=b.onpointercancel=e=>{F1.delete(e.pointerId);if(!S.dsL)lat=0;setD()}}
 const KEY={f:'bF',r:'bR',m:'bM'};
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(KEY[k])down[KEY[k]]();else if(k==='d'){F1.set('d',R()*9|0);setD()}else if(/^[1-9]$/.test(k)){F1.set(k,k-1);setD()}});
+addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(KEY[k])down[KEY[k]]();else if(k==='d'){F1.set('d',R()*9|0);setD()}else if(/^[1-9]$/.test(k)){F1.set(k,k-1);setD()}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='f')upF();if(F1.delete(k))setD()});
 addEventListener('blur',()=>{F1.clear();setD();upF()});
+
+/* ---------- Tes sons : une ligne de texte par son, relue par firmware/outils/sons.py ---------- */
+{let L=[];try{const q=JSON.parse(localStorage.getItem('chaos-seed-sons')||'[]');if(Array.isArray(q))L=q.filter(p=>p&&typeof p.name==='string'&&p.v?.length===8).slice(0,8)}catch(e){}
+const n3=x=>+(+x).toFixed(3),clean=t=>t.normalize('NFD').replace(/[^\x20-\x7e]/g,'').toUpperCase().replace(/[^A-Z0-9 +!?.-]/g,'').replace(/ +/g,' ').trim().slice(0,13);
+const line1=p=>'CHAOS1;'+p.name+';'+p.v.map(n3).join(',')+';'+[p.mode,p.type,n3(p.speed),n3(p.slew),p.osc2,p.wire,n3(p.wamt),n3(p.mut)].join(',');
+const copy=async(t,ok)=>{const x=$('stx');x.value=t;x.hidden=false;let y=0;try{await navigator.clipboard.writeText(t);y=1}catch(e){x.focus();x.select();try{y=document.execCommand('copy')}catch(q){}if(y)x.blur()}
+ $('sst').textContent=y?ok:'Ton navigateur bloque la copie. Tiens le doigt sur le texte, puis choisis Tout sélectionner et Copier.'};
+const keep=()=>{try{localStorage.setItem('chaos-seed-sons',JSON.stringify(L))}catch(e){}};
+const list=()=>{const u=$('sl');u.replaceChildren(...L.map((p,i)=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=(i+1)+'. '+p.name;li.append(b);
+ for(const [t,f] of [['Écouter',()=>{S.v=[...p.v];for(const k of PK)S[k]=p[k];say(p.name);push();$('sst').textContent=S.on?p.name+' joue.':p.name+" est chargé. Allume la machine pour l'entendre."}],['Enlever',()=>{L.splice(i,1);keep();list();$('sst').textContent=p.name+' est enlevé.'}]]){const q=document.createElement('button');q.type='button';q.textContent=t;q.setAttribute('aria-label',t+' '+p.name);q.onclick=f;li.append(q)}return li}));
+ $('sa').hidden=L.length<2;$('sa').textContent='Copier mes '+L.length+' sons'};
+$('sf').onsubmit=e=>{e.preventDefault();let n=clean($('sn').value);if(!n){let k=1;while(L.some(p=>p.name==='SON '+k))k++;n='SON '+k}
+ const p={name:n,v:[...S.v]};for(const k of PK)p[k]=S[k];const i=L.findIndex(q=>q.name===n);let m=n+' est copié.';
+ if(i>=0){L[i]=p;m=n+' est copié. Il remplace ton ancien '+n+'.'}else if(L.length<8)L.push(p);else m=n+" est copié, mais ta liste a déjà 8 sons. Enlève-en un pour le garder ici.";
+ keep();list();$('sn').value='';copy(line1(p),m)};
+$('sa').onclick=()=>copy(L.map(line1).join('\n'),'Tes '+L.length+' sons sont copiés.');list()}
 
 /* ---------- OLED : police 5 x 7, et un oeil ---------- */
 const F='000000000000005F00000007000700147F147F14242A7F2A12231308646236495620500008070300001C2241000041221C002A1C7F1C2A08083E08080080703000080808080800006060002010080402'+
