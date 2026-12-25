@@ -14,13 +14,14 @@ Looper granulaire stéréo sur **Daisy Seed3 65 MB** : un anneau tactile autour 
 |---|---|
 | `simulateur/` | L'instrument jouable dans un navigateur : ouvrir `index.html`. `dsp.js` et `presets.js` sont les sources du son et des presets, déjà incluses dans la page |
 | [`cartes/`](cartes/LISEZMOI.md) | Schéma, façade et carte principale (KiCad 7), listes de composants, générateur Python |
+| [`firmware/`](firmware/LISEZMOI.md) | L'instrument pour la Daisy Seed3 : même moteur et mêmes gestes que le simulateur |
 | [`firmware-test/`](firmware-test/LISEZMOI.md) | Firmware de test pour la Daisy seule, avec l'écran, puis avec les cartes |
 | [`boitier/`](boitier/LISEZMOI.md) | Boîtier imprimé en 3D : 3MF, STL, STEP et sources |
 | `liste-de-pieces.csv` | Pièces et prix estimés, sans livraison ni taxes |
 
 ## Statut : prototype, **ne pas commander encore**
 
-Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son est à juger à l'oreille. Il y a un **firmware de test** (écran, son, mémoire, commandes), pas encore essayé sur une vraie Daisy. Celui de l'instrument reste à écrire.
+Rien n'a été fabriqué ni monté. Le simulateur passe ses tests, mais le son est à juger à l'oreille. Il y a un **firmware de test** (écran, son, mémoire, commandes), pas encore essayé sur une vraie Daisy. Le **firmware de l'instrument** est écrit aussi (version 0.1), mais il n'a pas encore tourné sur une vraie Daisy non plus.
 
 Avant de commander les cartes :
 

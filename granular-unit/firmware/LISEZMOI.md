@@ -1,0 +1,61 @@
+# Granular unit : firmware 0.1
+
+`GranularUnit.bin` est l'instrument complet du simulateur, pour la Daisy Seed3 65 MB : les 5 blocs, les 40 réglages, les 4 modulateurs, MORPH, SNAP et les 12 textures.
+
+**Il n'a pas encore tourné sur une vraie Daisy.** Il compile, ses essais passent sur ordinateur, et son moteur donne le même son que le simulateur. Commence par le [firmware de test](../firmware-test/LISEZMOI.md) : il vérifie le branchement.
+
+![Écrans](ecrans.png)
+
+## 1. Installer
+
+Le branchement et l'installation sont les mêmes que pour le [firmware de test](../firmware-test/LISEZMOI.md), avec `GranularUnit.bin`. Sur la machine montée : tiens MENU en branchant l'USB pendant une seconde, puis envoie le fichier.
+
+## 2. La Daisy seule
+
+Sans les cartes, elle joue une démonstration : une texture toutes les 14 secondes, avec un geste au milieu. L'écran fonctionne s'il est branché. On peut aussi jouer du clavier de l'ordinateur, avec un terminal série par USB :
+
+| Touche | Effet |
+|---|---|
+| `r p f t s m n u` | REC, PLAY, FREEZE, STUTTER, SCATTER, MUTATE, SNAP, UNDO |
+| `1` à `5`, `6`, `7` | les cinq blocs, MOD, MORPH |
+| `a b c d` | aller aux scènes A, B, C, D |
+| `[` et `]` | texture précédente, suivante |
+| `l` | autre son d'usine |
+| `+` `-` | volume |
+| `o` | relancer la démonstration |
+| `?` | état : cartes, texture, charge du processeur |
+
+## 3. Sur la machine montée
+
+Tout se joue comme dans le simulateur. Ce qui est différent :
+
+- **Mémoire :** 2 minutes 30 en stéréo, avec UNDO (60 secondes dans le simulateur).
+- **Au départ, la mémoire est vide.** REC enregistre ce qui entre dans IN L et IN R. MENU, SONS charge un son d'usine.
+- **Ce qui reste quand on débranche :** les réglages, les quatre scènes et le menu, sauvés 5 secondes après le dernier geste. **La boucle enregistrée est perdue.**
+- **Tourner vite** un encodeur va plus loin.
+- **POWER** met en veille : le son descend, l'écran s'éteint. L'USB reste alimenté.
+- « TACTILE ? » : une des trois puces de la façade ne répond pas. Vérifie le petit câble.
+
+## 4. À vérifier au premier allumage
+
+En haut de `main.cpp` : `kEncDir` (sens des encodeurs), `kPerDetent` (4 si un cran compte pour deux, probable avec les EC11 génériques), `kVolReverse`, `kTouchOn` et `kTouchOff` (sensibilité).
+
+## 5. Ce qui a été contrôlé
+
+- **Même son que le simulateur :** 25 passages joués par les deux avec le même hasard. Le niveau est le même partout, et 23 passages sont presque identiques. Les deux autres (SOUS LA GLACE et MEDUSE) placent leurs grains autrement après une seconde, à cause des arrondis.
+- **Interface :** gestes, menus, scènes, sauvegarde, puis 9000 gestes au hasard sans erreur.
+- **Charge du processeur, estimée en émulateur :** 1200 à 2200 instructions par échantillon pour les 12 textures, environ 4300 tout au maximum, sur 10 000 cycles disponibles. Les accès à la mémoire externe s'ajoutent. Si le processeur approche du plein, le firmware joue moins de grains à la fois plutôt que de craquer.
+- **Pas contrôlé :** le vrai son, le bruit de fond, le toucher et la charge réelle.
+
+## 6. Recompiler
+
+Il faut `arm-none-eabi-gcc` et libDaisy compilée en version compacte (`make OPT=-Os` dans libDaisy), sinon le programme ne rentre pas dans les 128 ko. Ensuite : `make LIBDAISY_DIR=../libDaisy`.
+
+Essais sur ordinateur :
+
+```
+g++ -std=c++17 -O2 -DGU_SECONDS=20 -o t tests/ui_test.cpp && ./t
+mkdir s && node tests/compare.js s && g++ -O2 -o c tests/compare.cpp && ./c s && python3 tests/compare.py s
+```
+
+`tests/cortex-m7/` compte les instructions dans QEMU (`-M mps2-an500 -semihosting -icount shift=0`).
